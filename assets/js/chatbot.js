@@ -826,7 +826,7 @@ function showProximosEventos() {
     // ========== AÇÕES EXTERNAS ==========
     const externalActions = {
         'openCalendar': () => window.location.href = '../../calendario/',
-        'openGaleria': () => window.location.href = '../../eventos/#galeria',
+        'openGaleria': () => window.location.href = '../../galeria/',
         'openEventsPage': () => window.location.href = '../../eventos/', 
         'callSchool': () => window.location.href = `tel:${escola.telefone.replace(/\D/g, '')}`,
         'sendEmail': () => window.location.href = `mailto:${escola.email}?subject=Contato via Site - ${escola.nome}`,
