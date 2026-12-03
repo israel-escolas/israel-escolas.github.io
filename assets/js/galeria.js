@@ -9,34 +9,34 @@ window.initGaleria = function () {
 
     const $ = (id) => document.getElementById(id);
 
-    const container     = $('albunsContainer');
-    const searchInput   = $('searchEvento');
-    const filterAno     = $('filterAno');
-    const statusEl      = $('galeriaStatus');
+    const container      = $('albunsContainer');
+    const searchInput    = $('searchEvento');
+    const filterAno      = $('filterAno');
+    const statusEl       = $('galeriaStatus');
 
     // Elementos do Visualizador (<dialog>)
-    const modalEl       = $('albumViewerModal');
-    const viewerTitulo  = $('viewerTitulo');
-    const viewerTipo    = $('viewerTipo');
-    const viewerData    = $('viewerData');
-    const viewerTotal   = $('viewerTotal');
-    const viewerDesc    = $('viewerDescricao');
-    const btnBackGrid   = $('viewerBackToGrid');
-    const btnClose      = $('viewerClose');
+    const modalEl        = $('albumViewerModal');
+    const viewerTitulo   = $('viewerTitulo');
+    const viewerTipo     = $('viewerTipo');
+    const viewerData     = $('viewerData');
+    const viewerTotal    = $('viewerTotal');
+    const viewerDesc     = $('viewerDescricao');
+    const btnBackGrid    = $('viewerBackToGrid');
+    const btnClose       = $('viewerClose');
 
     // Modo 1: Grade
-    const gridView      = $('viewerGridView');
-    const thumbsGrid    = $('viewerThumbsGrid');
+    const gridView       = $('viewerGridView');
+    const thumbsGrid     = $('viewerThumbsGrid');
 
     // Modo 2: Spotlight + Filmstrip
-    const spotlightView = $('viewerSpotlightView');
+    const spotlightView  = $('viewerSpotlightView');
     const spotlightStage = $('spotlightStage');
-    const spotlightBg   = $('spotlightBackdrop');
-    const spotlightImg  = $('spotlightImg');
+    const spotlightBg    = $('spotlightBackdrop');
+    const spotlightImg   = $('spotlightImg');
     const spotlightCount = $('spotlightCounter');
-    const btnPrev       = $('spotlightPrev');
-    const btnNext       = $('spotlightNext');
-    const filmstripEl   = $('spotlightFilmstrip');
+    const btnPrev        = $('spotlightPrev');
+    const btnNext        = $('spotlightNext');
+    const filmstripEl    = $('spotlightFilmstrip');
 
     if (!container || !searchInput || !filterAno) return;
 
@@ -180,6 +180,7 @@ window.initGaleria = function () {
         gridView.hidden = false;
         spotlightView.hidden = true;
         btnBackGrid.hidden = true;
+        modalEl.classList.remove('modo-spotlight');
     }
 
     function alternarParaSpotlight(idx) {
@@ -187,6 +188,7 @@ window.initGaleria = function () {
         gridView.hidden = true;
         spotlightView.hidden = false;
         btnBackGrid.hidden = fotosAtuais.length <= 1;
+        modalEl.classList.add('modo-spotlight');
         mostrarFotoSpotlight(idx);
     }
 
@@ -295,6 +297,7 @@ window.initGaleria = function () {
 
     function fecharVisualizador() {
         if (!modalEl) return;
+        modalEl.classList.remove('modo-spotlight');
         if (typeof modalEl.close === 'function') modalEl.close();
         else modalEl.removeAttribute('open');
     }

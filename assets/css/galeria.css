@@ -617,6 +617,24 @@
         padding: 1rem;
     }
 
+    /* No celular, ao abrir uma foto ampliada (Spotlight), esconde o texto/descrição
+       e deixa só a barra superior compacta para a foto ocupar a tela inteira */
+    .galeria-page .album-viewer-dialog.modo-spotlight .viewer-header {
+        padding: 0.65rem 1rem;
+        align-items: center;
+        background: #0b1120;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .galeria-page .album-viewer-dialog.modo-spotlight .viewer-title-group {
+        display: none;
+    }
+
+    .galeria-page .album-viewer-dialog.modo-spotlight .viewer-actions {
+        width: 100%;
+        justify-content: space-between;
+    }
+
     .galeria-page .viewer-thumbs-grid {
         grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
         gap: 0.6rem;
