@@ -1,273 +1,296 @@
-document.addEventListener('DOMContentLoaded', function() {
-    const container = document.getElementById('comunicadosContainer');
-    const filtroDestinatario = document.getElementById('filtroDestinatario');
-    const filtroUrgencia = document.getElementById('filtroUrgencia');
-    const filtroStatus = document.getElementById('filtroStatus');
-    const limparFiltrosBtn = document.getElementById('limparFiltros');
+/**
+ * comunicados.js
+ * - Adaptado para arquitetura SPA (window.initComunicados)
+ * - Controla as abas (Comunicados / Notícias)
+ * - Sem innerHTML com dados externos (evita XSS vindo da planilha)
+ */
+window.initComunicados = function () {
+    'use strict';
+
+    const $ = (id) => document.getElementById(id);
+
+    // Abas
+    const tabComunicados    = $('tabBtnComunicados');
+    const tabNoticias       = $('tabBtnNoticias');
+    const painelComunicados = $('painelComunicados');
+    const painelNoticias    = $('painelNoticias');
+    const badgeCountCom     = $('badgeCountComunicados');
+
+    // Filtros e lista de comunicados
+    const container         = $('comunicadosContainer');
+    const buscaInput        = $('buscaComunicado');
+    const filtroDest        = $('filtroDestinatario');
+    const filtroUrg         = $('filtroUrgencia');
+    const filtroStatus      = $('filtroStatus');
+    const limparFiltrosBtn  = $('limparFiltros');
+    const statusEl          = $('comunicadosStatus');
+
+    if (!container || !filtroDest || !filtroUrg || !filtroStatus) return;
 
     let todosComunicados = [];
-    
-    // Inicialização
-    async function init() {
-        await carregarComunicados();
-        // Aplica o filtro de ativos por padrão
-        filtrarComunicados();
+
+    /* =====================================================
+       AUXILIARES DOM E DATA
+       ===================================================== */
+    function el(tag, classe, texto, atributos) {
+        const n = document.createElement(tag);
+        if (classe) n.className = classe;
+        if (texto != null) n.textContent = texto;
+        if (atributos) Object.keys(atributos).forEach((k) => n.setAttribute(k, atributos[k]));
+        return n;
     }
-    
-    // Carrega comunicados da planilha
-    async function carregarComunicados() {
-        container.innerHTML = `
-            <div class="loading-comunicados">
-                <i class="fas fa-spinner fa-spin"></i>
-                <p>Carregando comunicados...</p>
-            </div>
-        `;
-        
-        try {
-            todosComunicados = await fetchData('COMUNICADOS', 'COMUNICADOS');
-            console.log('Comunicados carregados:', todosComunicados);
-            
-            if (todosComunicados.length === 0) {
-                mostrarSemComunicados();
-                return;
-            }
-            
-            exibirComunicados(todosComunicados);
-        } catch (error) {
-            console.error('Erro ao carregar comunicados:', error);
-            container.innerHTML = `
-                <div class="error">
-                    <i class="fas fa-exclamation-triangle"></i>
-                    <p>Erro ao carregar comunicados.</p>
-                    <p><small>${error.message}</small></p>
-                </div>
-            `;
+
+    function hojeSemHora() {
+        const d = new Date();
+        return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    }
+
+    function converterData(dataString) {
+        if (!dataString || String(dataString).trim() === '') return null;
+        const s = String(dataString).trim();
+
+        // dd/mm/aaaa
+        let m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+        if (m) {
+            let ano = parseInt(m[3], 10);
+            if (ano < 100) ano += 2000;
+            return new Date(ano, parseInt(m[2], 10) - 1, parseInt(m[1], 10));
         }
+
+        // yyyy-mm-dd (com ou sem hora ISO)
+        m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (m) {
+            return new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10));
+        }
+
+        const d = new Date(s);
+        return isNaN(d.getTime()) ? null : d;
     }
-    
-    // Exibe comunicados na tela
-    function exibirComunicados(comunicados) {
-        if (comunicados.length === 0) {
+
+    function formatarDataBR(dataString) {
+        if (!dataString || String(dataString).trim() === '') return 'Não informada';
+        const d = converterData(dataString);
+        if (!d) return String(dataString);
+        return d.toLocaleDateString('pt-BR');
+    }
+
+    function estaExpirado(comunicado) {
+        const validade = converterData(comunicado.VALIDADE);
+        return Boolean(validade && validade < hojeSemHora());
+    }
+
+    /* =====================================================
+       CONTROLE DE ABAS
+       ===================================================== */
+    function ativarAba(aba) {
+        const isNoticias = aba === 'noticias';
+
+        tabComunicados.classList.toggle('active', !isNoticias);
+        tabComunicados.setAttribute('aria-selected', String(!isNoticias));
+        painelComunicados.hidden = isNoticias;
+
+        tabNoticias.classList.toggle('active', isNoticias);
+        tabNoticias.setAttribute('aria-selected', String(isNoticias));
+        painelNoticias.hidden = !isNoticias;
+    }
+
+    if (tabComunicados && tabNoticias) {
+            tabComunicados.onclick = () => ativarAba('comunicados');
+            tabNoticias.onclick    = () => ativarAba('noticias');
+
+            const abaSolicitada = sessionStorage.getItem('mural_aba_inicial');
+            if (abaSolicitada) {
+                sessionStorage.removeItem('mural_aba_inicial'); // Limpa para não afetar próximos acessos
+            }
+
+            if (abaSolicitada === 'noticias' || window.location.hash.includes('news')) {
+                ativarAba('noticias');
+            } else {
+                ativarAba('comunicados');
+            }
+    }
+
+    /* =====================================================
+       RENDERIZAÇÃO DOS COMUNICADOS
+       ===================================================== */
+    function mostrarCarregando() {
+        const box = el('div', 'loading-box');
+        box.appendChild(el('i', 'fas fa-spinner fa-spin', null, { 'aria-hidden': 'true' }));
+        box.appendChild(el('p', null, 'Carregando comunicados...'));
+        container.replaceChildren(box);
+    }
+
+    function mostrarSemComunicados() {
+        const box = el('div', 'empty-box');
+        box.appendChild(el('i', 'far fa-folder-open', null, { 'aria-hidden': 'true' }));
+        box.appendChild(el('p', null, 'Nenhum comunicado encontrado com os filtros atuais.'));
+        container.replaceChildren(box);
+        if (statusEl) statusEl.textContent = 'Nenhum comunicado encontrado.';
+    }
+
+    function ordenarComunicados(lista, mostrandoTodos) {
+        return [...lista].sort((a, b) => {
+            if (mostrandoTodos) {
+                const expA = estaExpirado(a);
+                const expB = estaExpirado(b);
+                if (!expA && expB) return -1;
+                if (expA && !expB) return 1;
+            }
+
+            const urgA = String(a.URGENTE || '').trim().toUpperCase() === 'SIM';
+            const urgB = String(b.URGENTE || '').trim().toUpperCase() === 'SIM';
+            if (urgA && !urgB) return -1;
+            if (!urgA && urgB) return 1;
+
+            const dA = converterData(a.DATA) || new Date(0);
+            const dB = converterData(b.DATA) || new Date(0);
+            return dB - dA;
+        });
+    }
+
+    function criarCardComunicado(com) {
+        const urgente  = String(com.URGENTE || '').trim().toUpperCase() === 'SIM';
+        const expirado = estaExpirado(com);
+
+        const card = el('article', 'comunicado-card');
+        if (urgente)  card.classList.add('urgente');
+        if (expirado) card.classList.add('expirado');
+
+        // Cabeçalho
+        const header = el('div', 'comunicado-header');
+        header.appendChild(el('h3', 'comunicado-titulo', com.TITULO || 'Sem título'));
+
+        const meta = el('div', 'comunicado-meta');
+        if (urgente) {
+            const bUrg = el('span', 'comunicado-badge badge-urgente');
+            bUrg.appendChild(el('i', 'fas fa-exclamation-circle', null, { 'aria-hidden': 'true' }));
+            bUrg.appendChild(document.createTextNode(' Urgente'));
+            meta.appendChild(bUrg);
+        }
+
+        meta.appendChild(el('span', 'comunicado-badge badge-destinatario', com.DESTINATARIO || 'TODOS'));
+        meta.appendChild(el('span', 'comunicado-badge badge-data', `Publicado: ${formatarDataBR(com.DATA)}`));
+
+        if (com.VALIDADE) {
+            meta.appendChild(
+                el('span', `comunicado-badge badge-validade${expirado ? ' expirado' : ''}`, `Válido até: ${formatarDataBR(com.VALIDADE)}`)
+            );
+        }
+
+        header.appendChild(meta);
+        card.appendChild(header);
+
+        // Conteúdo (white-space: pre-line no CSS preserva as quebras de linha com segurança)
+        card.appendChild(el('div', 'comunicado-conteudo', com.MENSAGEM || 'Sem conteúdo'));
+
+        // Rodapé
+        const footer = el('div', 'comunicado-footer');
+        footer.appendChild(el('span', 'comunicado-id', `Comunicado #${com.ID || 'S/N'}`));
+
+        const statusPill = el('span', `status-pill ${expirado ? 'expirado' : 'ativo'}`);
+        statusPill.appendChild(el('i', expirado ? 'far fa-clock' : 'fas fa-check-circle', null, { 'aria-hidden': 'true' }));
+        statusPill.appendChild(document.createTextNode(expirado ? ' Expirado' : ' Ativo'));
+        footer.appendChild(statusPill);
+
+        card.appendChild(footer);
+        return card;
+    }
+
+    function exibirComunicados(lista) {
+        if (!lista.length) {
             mostrarSemComunicados();
             return;
         }
-        
-        // Verifica se está mostrando "Todos"
-        const mostrandoTodos = filtroStatus.value === 'all';
-        
-        // Ordena os comunicados
-        const comunicadosOrdenados = ordenarComunicados(comunicados, mostrandoTodos);
-        
-        container.innerHTML = '';
-        
-        comunicadosOrdenados.forEach(comunicado => {
-            const card = criarCardComunicado(comunicado);
-            container.appendChild(card);
-        });
+
+        const ordenados = ordenarComunicados(lista, filtroStatus.value === 'all');
+        const frag = document.createDocumentFragment();
+        ordenados.forEach((c) => frag.appendChild(criarCardComunicado(c)));
+        container.replaceChildren(frag);
+
+        if (statusEl) {
+            statusEl.textContent = `${ordenados.length} ${ordenados.length === 1 ? 'comunicado exibido' : 'comunicados exibidos'}.`;
+        }
     }
-    
-    // Função de ordenação dos comunicados
-    function ordenarComunicados(comunicados, mostrandoTodos) {
-        // Cria uma cópia para não modificar o original
-        const ordenados = [...comunicados];
-        
-        ordenados.sort((a, b) => {
-            // 1º critério: Se mostrando TODOS, ativos primeiro
-            if (mostrandoTodos) {
-                const hoje = new Date();
-                const expiradoA = converterData(a.VALIDADE) && converterData(a.VALIDADE) < hoje;
-                const expiradoB = converterData(b.VALIDADE) && converterData(b.VALIDADE) < hoje;
-                
-                // Ativos (não expirados) primeiro
-                if (!expiradoA && expiradoB) return -1;
-                if (expiradoA && !expiradoB) return 1;
-            }
-            
-            // 2º critério: Urgentes primeiro
-            if (a.URGENTE === 'SIM' && b.URGENTE !== 'SIM') return -1;
-            if (a.URGENTE !== 'SIM' && b.URGENTE === 'SIM') return 1;
-            
-            // 3º critério: Data mais recente primeiro
-            const dataA = converterData(a.DATA);
-            const dataB = converterData(b.DATA);
-            return dataB - dataA;
-        });
-        
-        return ordenados;
-    }
-    
-    // Cria card de comunicado
-    function criarCardComunicado(comunicado) {
-        const card = document.createElement('div');
-        
-        // Classes base
-        card.className = 'comunicado-card';
-        
-        // Verifica se é urgente
-        if (comunicado.URGENTE === 'SIM') {
-            card.classList.add('urgente');
-        }
-        
-        // Verifica se está expirado
-        const hoje = new Date();
-        const validoAte = converterData(comunicado.VALIDADE);
-        const isExpirado = validoAte && validoAte < hoje;
-        
-        if (isExpirado) {
-            card.classList.add('expirado');
-        }
-        
-        // Formata datas
-        const dataFormatada = formatarDataBR(comunicado.DATA);
-        const validadeFormatada = formatarDataBR(comunicado.VALIDADE);
-        
-        // Destinatário
-        const destinatario = comunicado.DESTINATARIO || 'TODOS';
-        
-        // Conteúdo HTML
-        card.innerHTML = `
-            <div class="comunicado-header">
-                <h3 class="comunicado-titulo">${comunicado.TITULO || 'Sem título'}</h3>
-                <div class="comunicado-meta">
-                    <span class="comunicado-badge badge-destinatario">${destinatario}</span>
-                    ${comunicado.URGENTE === 'SIM' ? '<span class="comunicado-badge badge-urgente">Urgente</span>' : ''}
-                    <span class="comunicado-badge badge-data">${dataFormatada}</span>
-                    <span class="comunicado-badge badge-validade ${isExpirado ? 'expirado' : ''}">Válido até: ${validadeFormatada}</span>
-                </div>
-            </div>
-            
-            <div class="comunicado-conteudo">
-                ${(comunicado.MENSAGEM || 'Sem conteúdo').replace(/\n/g, '<br>')}
-            </div>
-            
-            <div class="comunicado-footer">
-                <span class="comunicado-id">Comunicado #${comunicado.ID || 'N/A'}</span>
-                <span>${isExpirado ? '⏰ Expirado' : '✅ Ativo'}</span>
-            </div>
-        `;
-        
-        return card;
-    }
-    
-    // Converte data para objeto Date
-    function converterData(dataString) {
-        if (!dataString || dataString.trim() === '') return null;
-        
-        // Remove espaços extras
-        dataString = dataString.trim();
-        
-        // Tenta formato dd/mm/aaaa
-        if (dataString.includes('/')) {
-            const partes = dataString.split('/');
-            if (partes.length === 3) {
-                // Remove espaços em branco
-                const dia = parseInt(partes[0].trim(), 10);
-                const mes = parseInt(partes[1].trim(), 10) - 1;
-                let ano = parseInt(partes[2].trim(), 10);
-                
-                // Verifica se é ano com 2 dígitos
-                if (ano < 100) {
-                    ano += 2000; // Assume anos 2000+
-                }
-                
-                return new Date(ano, mes, dia);
-            }
-        }
-        
-        // Tenta formato ISO (2026-01-28T03:00:00.000Z)
-        if (dataString.includes('T')) {
-            return new Date(dataString);
-        }
-        
-        // Tenta formato yyyy-mm-dd
-        if (dataString.includes('-')) {
-            const partes = dataString.split('-');
-            if (partes.length === 3) {
-                const ano = parseInt(partes[0], 10);
-                const mes = parseInt(partes[1], 10) - 1;
-                const dia = parseInt(partes[2], 10);
-                return new Date(ano, mes, dia);
-            }
-        }
-        
-        // Tenta criar Date normalmente
-        const data = new Date(dataString);
-        return isNaN(data.getTime()) ? null : data;
-    }
-    
-    // Formata data para exibição BR (dd/mm/aaaa)
-    function formatarDataBR(dataString) {
-        if (!dataString || dataString.trim() === '') return 'Não informada';
-        
-        const dataObj = converterData(dataString);
-        
-        // Se não conseguiu converter, retorna o valor original
-        if (!dataObj) {
-            return dataString;
-        }
-        
-        // Formata para dd/mm/aaaa
-        const dia = String(dataObj.getDate()).padStart(2, '0');
-        const mes = String(dataObj.getMonth() + 1).padStart(2, '0');
-        const ano = dataObj.getFullYear();
-        
-        return `${dia}/${mes}/${ano}`;
-    }
-    
-    // Filtra comunicados
+
+    /* =====================================================
+       FILTROS
+       ===================================================== */
     function filtrarComunicados() {
         let filtrados = [...todosComunicados];
-        
-        // Filtro por destinatário
-        if (filtroDestinatario.value !== 'all') {
-            filtrados = filtrados.filter(c => 
-                (c.DESTINATARIO || 'TODOS') === filtroDestinatario.value
+        const termo = (buscaInput ? buscaInput.value : '').trim().toLowerCase();
+
+        if (termo) {
+            filtrados = filtrados.filter((c) =>
+                String(c.TITULO || '').toLowerCase().includes(termo) ||
+                String(c.MENSAGEM || '').toLowerCase().includes(termo)
             );
         }
-        
-        // Filtro por urgência
-        if (filtroUrgencia.value !== 'all') {
-            filtrados = filtrados.filter(c => 
-                c.URGENTE === filtroUrgencia.value
+
+        if (filtroDest.value !== 'all') {
+            filtrados = filtrados.filter((c) =>
+                String(c.DESTINATARIO || 'TODOS').trim().toUpperCase() === filtroDest.value
             );
         }
-        
-        // Filtro por status (ativo/expirado)
+
+        if (filtroUrg.value !== 'all') {
+            filtrados = filtrados.filter((c) =>
+                String(c.URGENTE || 'NÃO').trim().toUpperCase() === filtroUrg.value
+            );
+        }
+
         if (filtroStatus.value !== 'all') {
-            const hoje = new Date();
-            filtrados = filtrados.filter(c => {
-                const validoAte = converterData(c.VALIDADE);
-                const isExpirado = validoAte && validoAte < hoje;
-                return filtroStatus.value === 'expirado' ? isExpirado : !isExpirado;
+            filtrados = filtrados.filter((c) => {
+                const exp = estaExpirado(c);
+                return filtroStatus.value === 'expirado' ? exp : !exp;
             });
         }
-        
+
         exibirComunicados(filtrados);
     }
-    
-    // Mensagem quando não há comunicados
-    function mostrarSemComunicados() {
-        container.innerHTML = `
-            <div class="sem-comunicados">
-                <i class="far fa-newspaper fa-3x"></i>
-                <p>Nenhum comunicado encontrado.</p>
-                ${todosComunicados.length === 0 ? '<p><small>Adicione comunicados na planilha.</small></p>' : ''}
-            </div>
-        `;
+
+    if (buscaInput) buscaInput.oninput = filtrarComunicados;
+    filtroDest.onchange   = filtrarComunicados;
+    filtroUrg.onchange    = filtrarComunicados;
+    filtroStatus.onchange = filtrarComunicados;
+
+    if (limparFiltrosBtn) {
+        limparFiltrosBtn.onclick = () => {
+            if (buscaInput) buscaInput.value = '';
+            filtroDest.value   = 'all';
+            filtroUrg.value    = 'all';
+            filtroStatus.value = 'ativo';
+            filtrarComunicados();
+        };
     }
-    
-    // Event Listeners
-    filtroDestinatario.addEventListener('change', filtrarComunicados);
-    filtroUrgencia.addEventListener('change', filtrarComunicados);
-    filtroStatus.addEventListener('change', filtrarComunicados);
-    
-    limparFiltrosBtn.addEventListener('click', () => {
-        filtroDestinatario.value = 'all';
-        filtroUrgencia.value = 'all';
-        filtroStatus.value = 'all';
-        exibirComunicados(todosComunicados);
-    });
-    
-    // Inicializa
+
+    /* =====================================================
+       CARREGAMENTO INICIAL
+       ===================================================== */
+    async function init() {
+        mostrarCarregando();
+
+        if (typeof window.fetchData === 'function') {
+            try {
+                const dados = await window.fetchData('COMUNICADOS', 'COMUNICADOS');
+                if (Array.isArray(dados)) todosComunicados = dados;
+            } catch (erro) {
+                console.warn('Comunicados: erro ao carregar planilha.', erro);
+            }
+        }
+
+        // Atualiza contador da aba com total de comunicados ativos
+        if (badgeCountCom) {
+            const ativos = todosComunicados.filter((c) => !estaExpirado(c)).length;
+            badgeCountCom.textContent = String(ativos);
+        }
+
+        filtrarComunicados();
+
+        // Se o módulo de notícias estiver disponível no escopo global, inicializa também
+        if (typeof window.initTodasNoticias === 'function') {
+            window.initTodasNoticias();
+        }
+    }
+
     init();
-});
+};

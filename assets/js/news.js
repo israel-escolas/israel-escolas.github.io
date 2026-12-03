@@ -1,561 +1,397 @@
-// news.js 
-class NewsManager {
-    constructor() {
-        this.noticias = [];
-        this.currentSlide = 0;
-        this.carousel = document.getElementById('newsCarousel');
-        this.indicators = document.getElementById('newsIndicators');
-        this.currentSlideSpan = document.getElementById('currentSlide');
-        this.totalSlidesSpan = document.getElementById('totalSlides');
-        this.autoPlayInterval = null;
-        this.isTransitioning = false;
-        
-        this.MIN_NOTICIAS = 6;
-        this.usouFallback = false;
-        
-        if (!this.carousel) {
-            console.warn('⚠️ Carrossel de notícias não encontrado no DOM');
-            return;
+/**
+ * todas-noticias.js
+ * - Controla a aba "Notícias da Escola" dentro de pages/comunicados.html
+ * - Lê da planilha ('NEWS', 'news') com fallback para 'assets/txt/news.json'
+ * - Usa <dialog id="noticiaModal"> nativo com carrossel de fotos e navegação por teclado/swipe
+ */
+window.initTodasNoticias = function () {
+    'use strict';
+
+    const $ = (id) => document.getElementById(id);
+
+    const galleryEl      = $('todasNoticiasContent');
+    const searchInput    = $('searchTodasNoticias');
+    const limparBtn      = $('limparFiltrosTodas');
+    const countTotalEl   = $('countTodasNoticias');
+    const countRecentesEl = $('countRecentes');
+
+    // Elementos do Modal (<dialog id="noticiaModal">)
+    const modalEl        = $('noticiaModal');
+    const modalClose     = $('modalClose');
+    const modalTrack     = $('modalCarouselTrack');
+    const modalPrev      = $('modalPrev');
+    const modalNext      = $('modalNext');
+    const modalCounter   = $('modalCounter');
+    const modalDots      = $('modalIndicators');
+    const modalTitulo    = $('modalTitulo');
+    const modalData      = $('modalData');
+    const modalLegenda   = $('modalLegenda');
+    const modalConteudo  = $('modalConteudo');
+    const modalLink      = $('modalLink');
+
+    if (!galleryEl) return;
+
+    let todasNoticias = [];
+    let fotosAtuais   = [];
+    let slideAtual    = 0;
+
+    const PLACEHOLDER_IMG = 'assets/img/LOGO.png';
+
+    /* =====================================================
+       AUXILIARES DOM E DATA
+       ===================================================== */
+    function el(tag, classe, texto, atributos) {
+        const n = document.createElement(tag);
+        if (classe) n.className = classe;
+        if (texto != null) n.textContent = texto;
+        if (atributos) Object.keys(atributos).forEach((k) => n.setAttribute(k, atributos[k]));
+        return n;
+    }
+
+    function parseData(valor) {
+        if (!valor) return null;
+        const s = String(valor).trim();
+
+        // dd/mm/aaaa
+        let m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+        if (m) {
+            let ano = parseInt(m[3], 10);
+            if (ano < 100) ano += 2000;
+            return new Date(ano, parseInt(m[2], 10) - 1, parseInt(m[1], 10));
         }
-        
-        this.init();
-    }
 
-    async init() {
-        await this.loadNews();
-        this.setupEventListeners();
-        this.startAutoPlay();
-    }
-
-    async loadNews() {
-        try {
-            console.log('📰 Buscando notícias da planilha...');
-            
-            let noticiasOriginais = [];
-            
-            if (typeof window.fetchData === 'function') {
-                try {
-                    const dadosPlanilha = await window.fetchData('NEWS', 'news');
-                    
-                    if (dadosPlanilha && Array.isArray(dadosPlanilha)) {
-                        noticiasOriginais = dadosPlanilha
-                            .filter(item => item.titulo && item.titulo.trim() !== '')
-                            .map((item, index) => ({
-                                id: index + 1,
-                                titulo: item.titulo || 'Notícia sem título',
-                                conteudo: item.conteudo || 'Conteúdo não disponível',
-                                imagem: item.imagem || '',
-                                data: item.data || new Date().toISOString().split('T')[0],
-                                legenda: item.legenda || '',
-                                link: item.link || ''
-                            }));
-                        
-                        console.log(`✅ ${noticiasOriginais.length} notícias carregadas da planilha NEWS`);
-                    } else {
-                        console.warn('⚠️ Nenhuma notícia encontrada na planilha');
-                        noticiasOriginais = [];
-                    }
-                } catch (planilhaError) {
-                    console.error('❌ Erro ao buscar da planilha:', planilhaError);
-                    console.log('🔄 Tentando fallback para news.json...');
-                    noticiasOriginais = await this.loadFromJson();
-                }
-            } else {
-                console.warn('⚠️ Função fetchData não encontrada, tentando JSON...');
-                noticiasOriginais = await this.loadFromJson();
-            }
-
-            noticiasOriginais = this.filtrarNoticiasRecentes(noticiasOriginais);
-
-            if (noticiasOriginais.length < this.MIN_NOTICIAS) {
-                console.log(`📸 Apenas ${noticiasOriginais.length} notícias. Buscando fotos da escola...`);
-                
-                if (typeof window.buscarFotosEscola === 'function') {
-                    const fotosEscola = await window.buscarFotosEscola();
-                    
-                    if (fotosEscola && fotosEscola.length > 0) {
-                        const faltam = this.MIN_NOTICIAS - noticiasOriginais.length;
-                        const fotosNecessarias = Math.min(faltam, fotosEscola.length);
-                        
-                        const fotosComoNoticias = fotosEscola.slice(0, fotosNecessarias).map((foto, index) => ({
-                            id: `fallback_${index + 1}`,
-                            titulo: "📸 Conheça Nossa Escola",
-                            conteudo: foto.DESCRICAO || "Venha conhecer as instalações da Escola Estadual Mariana Cavalcanti",
-                            imagem: foto.LINK || "assets/img/Escola_Entrada.jpg",
-                            data: foto.DATA || new Date().toISOString().split('T')[0],
-                            legenda: foto.LEGENDA || "Foto da estrutura escolar",
-                            isFallback: true
-                        }));
-                        
-                        this.noticias = [...noticiasOriginais, ...fotosComoNoticias];
-                        this.usouFallback = fotosNecessarias > 0;
-                    } else {
-                        this.noticias = noticiasOriginais;
-                    }
-                } else {
-                    this.noticias = noticiasOriginais;
-                }
-            } else {
-                this.noticias = noticiasOriginais;
-            }
-            
-            console.log(`🎯 Total: ${this.noticias.length} itens no carrossel`);
-            this.renderNews();
-            
-        } catch (error) {
-            console.error('❌ Erro ao carregar notícias:', error);
-            this.showError('Erro ao carregar notícias. Tente novamente mais tarde.');
+        // yyyy-mm-dd
+        m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (m) {
+            return new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10));
         }
+
+        const d = new Date(s);
+        return isNaN(d.getTime()) ? null : d;
     }
-    
-    async loadFromJson() {
-        try {
-            const response = await fetch('assets/txt/news.json');
-            if (response.ok) {
-                const data = await response.json();
-                if (data.noticias && Array.isArray(data.noticias)) {
-                    console.log(`📄 ${data.noticias.length} notícias carregadas do JSON (fallback)`);
-                    return data.noticias;
-                }
-            }
-            return [];
-        } catch (error) {
-            console.error('❌ Erro ao carregar JSON de fallback:', error);
-            return [];
+
+    function formatarDataBR(valor) {
+        if (!valor) return 'Data não informada';
+        const d = parseData(valor);
+        return d ? d.toLocaleDateString('pt-BR') : String(valor);
+    }
+
+    function extrairImagens(imagemRaw) {
+        if (!imagemRaw || String(imagemRaw).trim() === '') return [PLACEHOLDER_IMG];
+
+        if (typeof window.converterLinksDrive === 'function') {
+            const convertidas = window.converterLinksDrive(String(imagemRaw));
+            if (convertidas && convertidas.length > 0) return convertidas;
         }
+
+        const urls = String(imagemRaw)
+            .split(',')
+            .map((u) => u.trim())
+            .filter(Boolean);
+
+        return urls.length ? urls : [PLACEHOLDER_IMG];
     }
-    filtrarNoticiasRecentes(noticias) {
+
+    function ehRecente(dataValor) {
+        const d = parseData(dataValor);
+        if (!d) return false;
         const hoje = new Date();
-        hoje.setHours(23, 59, 59, 999); 
-        
-        const dezDiasAtras = new Date();
-        dezDiasAtras.setDate(hoje.getDate() - 10);
-        dezDiasAtras.setHours(0, 0, 0, 0); 
-        
-        const noticiasFiltradas = noticias.filter(noticia => {
-            if (!noticia.data) return false;
-            
-            try {
-                let dataNoticia;
-                if (noticia.data.includes('/')) {
-                    const partes = noticia.data.split('/');
-                    if (partes.length === 3) {
-                        dataNoticia = new Date(partes[2], partes[1] - 1, partes[0]);
-                    } else {
-                        return false;
-                    }
-                } 
-                else {
-                    dataNoticia = new Date(noticia.data);
-                }
-                
-                if (isNaN(dataNoticia.getTime())) return false;
-                return dataNoticia >= dezDiasAtras && dataNoticia <= hoje;
-                
-            } catch (error) {
-                return false;
-            }
-        });
-        
-        const removidas = noticias.length - noticiasFiltradas.length;
-        if (removidas > 0) {
-            console.log(`🗑️ ${removidas} notícias removidas (mais de 10 dias ou data futura)`);
-        }
-        console.log(`📅 ${noticiasFiltradas.length} notícias dentro do período de 10 dias`);
-        
-        return noticiasFiltradas;
+        hoje.setHours(23, 59, 59, 999);
+        const duasSemanasAtras = new Date();
+        duasSemanasAtras.setDate(hoje.getDate() - 14);
+        duasSemanasAtras.setHours(0, 0, 0, 0);
+        return d >= duasSemanasAtras && d <= hoje;
     }
 
-    renderNews() {
-        if (!this.carousel) return;
+    /* =====================================================
+       RENDERIZAÇÃO DA GALERIA
+       ===================================================== */
+    function mostrarCarregando() {
+        const box = el('div', 'loading-box');
+        box.style.gridColumn = '1 / -1';
+        box.appendChild(el('i', 'fas fa-spinner fa-spin', null, { 'aria-hidden': 'true' }));
+        box.appendChild(el('p', null, 'Carregando notícias...'));
+        galleryEl.replaceChildren(box);
+    }
 
-        this.carousel.innerHTML = '';
-        
-        if (this.noticias.length === 0) {
-            this.renderEmptyState();
+    function criarCardNoticia(noticia) {
+        const imagens = extrairImagens(noticia.imagem);
+        const card = el('article', 'noticia-card', null, { tabindex: '0', role: 'button' });
+
+        // Imagem de capa
+        const imgBox = el('div', 'noticia-card-image');
+        const img = el('img', null, null, {
+            src: imagens[0],
+            alt: noticia.titulo,
+            loading: 'lazy'
+        });
+        img.onerror = () => { img.onerror = null; img.src = PLACEHOLDER_IMG; };
+        imgBox.appendChild(img);
+        card.appendChild(imgBox);
+
+        // Corpo
+        const body = el('div', 'noticia-card-body');
+        body.appendChild(el('h3', null, noticia.titulo));
+        body.appendChild(el('p', 'noticia-card-text', noticia.conteudo));
+
+        // Metadados
+        const meta = el('div', 'noticia-card-meta');
+
+        const spanData = el('span');
+        spanData.appendChild(el('i', 'far fa-calendar-alt', null, { 'aria-hidden': 'true' }));
+        spanData.appendChild(document.createTextNode(' ' + formatarDataBR(noticia.data)));
+        meta.appendChild(spanData);
+
+        if (imagens.length > 1) {
+            const spanFotos = el('span');
+            spanFotos.appendChild(el('i', 'fas fa-images', null, { 'aria-hidden': 'true' }));
+            spanFotos.appendChild(document.createTextNode(` ${imagens.length} fotos`));
+            meta.appendChild(spanFotos);
+        } else if (noticia.legenda) {
+            const spanLeg = el('span');
+            spanLeg.appendChild(el('i', 'fas fa-camera', null, { 'aria-hidden': 'true' }));
+            spanLeg.appendChild(document.createTextNode(' ' + noticia.legenda));
+            meta.appendChild(spanLeg);
+        }
+
+        body.appendChild(meta);
+        card.appendChild(body);
+
+        // Abertura do modal por clique ou Enter/Espaço
+        const abrir = () => abrirModalNoticia(noticia, imagens);
+        card.onclick = abrir;
+        card.onkeydown = (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                abrir();
+            }
+        };
+
+        return card;
+    }
+
+    function renderizarNoticias(lista) {
+        if (!lista.length) {
+            const vazio = el('div', 'empty-box');
+            vazio.style.gridColumn = '1 / -1';
+            vazio.appendChild(el('i', 'far fa-newspaper', null, { 'aria-hidden': 'true' }));
+            vazio.appendChild(el('p', null, 'Nenhuma notícia encontrada.'));
+            galleryEl.replaceChildren(vazio);
             return;
         }
-        
-        this.noticias.forEach((noticia, index) => {
-            const slide = document.createElement('div');
-            slide.className = `news-slide ${index === 0 ? 'active' : ''}`;
-            
-            let imagemUrl = noticia.imagem;
-            
-            if (imagemUrl && imagemUrl.includes('drive.google.com')) {
-                if (typeof window.converterLinksDrive === 'function') {
-                    const urlsConvertidas = window.converterLinksDrive(imagemUrl);
-                    if (urlsConvertidas && urlsConvertidas.length > 0) {
-                        imagemUrl = urlsConvertidas[0];
-                    }
-                } else {
-                    const match = imagemUrl.match(/[-\w]{25,}/);
-                    if (match) {
-                        imagemUrl = `https://drive.google.com/uc?export=view&id=${match[0]}`;
-                    }
+
+        const frag = document.createDocumentFragment();
+        lista.forEach((n) => frag.appendChild(criarCardNoticia(n)));
+        galleryEl.replaceChildren(frag);
+    }
+
+    /* =====================================================
+       BUSCA E CONTADORES
+       ===================================================== */
+    function atualizarContadores() {
+        if (countTotalEl) countTotalEl.textContent = String(todasNoticias.length);
+        if (countRecentesEl) {
+            const recentes = todasNoticias.filter((n) => ehRecente(n.data)).length;
+            countRecentesEl.textContent = String(recentes);
+        }
+    }
+
+    function filtrarNoticias() {
+        const termo = (searchInput ? searchInput.value : '').trim().toLowerCase();
+        if (!termo) {
+            renderizarNoticias(todasNoticias);
+            return;
+        }
+
+        const filtradas = todasNoticias.filter((n) =>
+            n.titulo.toLowerCase().includes(termo) ||
+            n.conteudo.toLowerCase().includes(termo) ||
+            n.legenda.toLowerCase().includes(termo)
+        );
+        renderizarNoticias(filtradas);
+    }
+
+    if (searchInput) searchInput.oninput = filtrarNoticias;
+    if (limparBtn) {
+        limparBtn.onclick = () => {
+            if (searchInput) searchInput.value = '';
+            renderizarNoticias(todasNoticias);
+        };
+    }
+
+    /* =====================================================
+       MODAL DE NOTÍCIA COM CARROSSEL
+       ===================================================== */
+    function atualizarSlideModal(idx) {
+        if (!fotosAtuais.length) return;
+        slideAtual = (idx + fotosAtuais.length) % fotosAtuais.length;
+
+        if (modalTrack) {
+            modalTrack.style.transform = `translateX(-${slideAtual * 100}%)`;
+        }
+        if (modalCounter) {
+            modalCounter.textContent = `${slideAtual + 1} / ${fotosAtuais.length}`;
+        }
+        if (modalDots) {
+            modalDots.querySelectorAll('.modal-carousel-indicator').forEach((dot, i) => {
+                dot.classList.toggle('active', i === slideAtual);
+            });
+        }
+    }
+
+    function abrirModalNoticia(noticia, imagens) {
+        if (!modalEl) return;
+
+        fotosAtuais = imagens && imagens.length ? imagens : [PLACEHOLDER_IMG];
+        slideAtual = 0;
+
+        // Monta slides do carrossel
+        if (modalTrack) {
+            modalTrack.style.transform = 'translateX(0%)';
+            const fragSlides = document.createDocumentFragment();
+            fotosAtuais.forEach((url, i) => {
+                const slide = el('div', 'modal-carousel-slide');
+                const img = el('img', null, null, {
+                    src: url,
+                    alt: `${noticia.titulo} - foto ${i + 1}`
+                });
+                img.onerror = () => { img.onerror = null; img.src = PLACEHOLDER_IMG; };
+                slide.appendChild(img);
+                fragSlides.appendChild(slide);
+            });
+            modalTrack.replaceChildren(fragSlides);
+        }
+
+        // Indicadores (bolinhas)
+        const temVarias = fotosAtuais.length > 1;
+        if (modalDots) {
+            modalDots.replaceChildren();
+            if (temVarias) {
+                fotosAtuais.forEach((_, i) => {
+                    const dot = el('span', `modal-carousel-indicator${i === 0 ? ' active' : ''}`);
+                    dot.onclick = () => atualizarSlideModal(i);
+                    modalDots.appendChild(dot);
+                });
+            }
+        }
+
+        if (modalPrev)    modalPrev.style.display    = temVarias ? 'flex' : 'none';
+        if (modalNext)    modalNext.style.display    = temVarias ? 'flex' : 'none';
+        if (modalCounter) {
+            modalCounter.style.display = temVarias ? 'block' : 'none';
+            modalCounter.textContent   = `1 / ${fotosAtuais.length}`;
+        }
+
+        // Preenche textos
+        if (modalTitulo)   modalTitulo.textContent   = noticia.titulo;
+        if (modalConteudo) modalConteudo.textContent = noticia.conteudo;
+
+        if (modalData) {
+            modalData.replaceChildren(
+                el('i', 'far fa-calendar-alt', null, { 'aria-hidden': 'true' }),
+                document.createTextNode(' ' + formatarDataBR(noticia.data))
+            );
+        }
+
+        if (modalLegenda) {
+            if (noticia.legenda) {
+                modalLegenda.style.display = 'inline-flex';
+                modalLegenda.replaceChildren(
+                    el('i', 'fas fa-camera', null, { 'aria-hidden': 'true' }),
+                    document.createTextNode(' ' + noticia.legenda)
+                );
+            } else {
+                modalLegenda.style.display = 'none';
+            }
+        }
+
+        if (modalLink) {
+            if (noticia.link && noticia.link.trim() !== '') {
+                modalLink.href = noticia.link.trim();
+                modalLink.style.display = 'inline-flex';
+            } else {
+                modalLink.style.display = 'none';
+            }
+        }
+
+        if (typeof modalEl.showModal === 'function') modalEl.showModal();
+        else modalEl.setAttribute('open', '');
+    }
+
+    function fecharModalNoticia() {
+        if (!modalEl) return;
+        if (typeof modalEl.close === 'function') modalEl.close();
+        else modalEl.removeAttribute('open');
+    }
+
+    if (modalPrev)  modalPrev.onclick  = () => atualizarSlideModal(slideAtual - 1);
+    if (modalNext)  modalNext.onclick  = () => atualizarSlideModal(slideAtual + 1);
+    if (modalClose) modalClose.onclick = fecharModalNoticia;
+
+    if (modalEl) {
+        modalEl.onclick = (e) => { if (e.target === modalEl) fecharModalNoticia(); };
+        modalEl.onkeydown = (e) => {
+            if (e.key === 'ArrowLeft')  atualizarSlideModal(slideAtual - 1);
+            if (e.key === 'ArrowRight') atualizarSlideModal(slideAtual + 1);
+        };
+
+        // Suporte a swipe no carrossel do modal
+        let startX = 0;
+        modalEl.ontouchstart = (e) => { startX = e.changedTouches[0].screenX; };
+        modalEl.ontouchend = (e) => {
+            const diff = e.changedTouches[0].screenX - startX;
+            if (Math.abs(diff) < 50 || fotosAtuais.length <= 1) return;
+            atualizarSlideModal(diff > 0 ? slideAtual - 1 : slideAtual + 1);
+        };
+    }
+
+    /* =====================================================
+       CARREGAMENTO DOS DADOS
+       ===================================================== */
+    async function carregarNoticias() {
+        mostrarCarregando();
+        let listaBruta = [];
+
+        if (typeof window.fetchData === 'function') {
+            try {
+                const dados = await window.fetchData('NEWS', 'news');
+                if (Array.isArray(dados)) listaBruta = dados;
+            } catch (erro) {
+                console.warn('Notícias: falha na planilha, tentando JSON local.', erro);
+            }
+        }
+
+        // Fallback para JSON local se a planilha não retornar nada
+        if (!listaBruta.length) {
+            try {
+                const resp = await fetch('assets/txt/news.json');
+                if (resp.ok) {
+                    const json = await resp.json();
+                    if (Array.isArray(json.noticias)) listaBruta = json.noticias;
                 }
-            }
-            
-            if (!imagemUrl || imagemUrl.trim() === '') {
-                imagemUrl = 'assets/img/Escola_Entrada.jpg';
-            }
-            
-            const dataFormatada = this.formatDate(noticia.data);
-            const fallbackClass = noticia.isFallback ? 'news-fallback' : '';
-            
-            slide.innerHTML = `
-                <div class="news-card ${fallbackClass}">
-                    <div class="news-content">
-                        ${noticia.isFallback ? '<span class="fallback-badge">📸 Conheça a Escola</span>' : ''}
-                        <h2>${this.escapeHtml(noticia.titulo)}</h2>
-                        <p>${this.escapeHtml(noticia.conteudo)}</p>
-                        
-                        <div class="news-meta">
-                            <small class="news-date">
-                                <i class="far fa-calendar-alt"></i> 
-                                ${dataFormatada}
-                            </small>
-                            
-                            ${noticia.legenda ? `
-                                <small class="news-caption">
-                                    <i class="fas fa-camera"></i> 
-                                    ${this.escapeHtml(noticia.legenda)}
-                                </small>
-                            ` : ''}
-                        </div>
-                        
-                    ${!noticia.isFallback && noticia.link ? `
-                        <a href="${noticia.link}" 
-                        class="view-details-btn" 
-                        style="margin-top: 15px;"
-                        target="_blank" rel="noopener noreferrer">
-                            Saiba mais <i class="fas fa-external-link-alt"></i>
-                        </a>
-                    ` : noticia.isFallback ? `
-                        <a href="../../informacoes/#estrutura" class="view-details-btn" style="margin-top: 15px;">
-                            Ver galeria completa <i class="fas fa-images"></i>
-                        </a>
-                    ` : ''}
-                    </div>
-                    <div class="news-image">
-                        <img src="${imagemUrl}" 
-                             alt="${this.escapeHtml(noticia.titulo)}" 
-                             onerror="this.onerror=null; this.src='assets/img/Escola_Entrada.jpg';"
-                             loading="lazy">
-                    </div>
-                </div>
-            `;
-            
-            this.carousel.appendChild(slide);
-        });
-
-        if (this.usouFallback) {
-            this.addFallbackNotice();
+            } catch (_) { /* ignora se não existir */ }
         }
 
-        this.updateIndicators(this.noticias.length);
-        if (this.totalSlidesSpan) this.totalSlidesSpan.textContent = this.noticias.length;
-        if (this.currentSlideSpan) this.currentSlideSpan.textContent = '1';
-    }
-
-    renderEmptyState() {
-        if (!this.carousel) return;
-        
-        this.carousel.innerHTML = `
-            <div class="news-slide active">
-                <div class="news-card">
-                    <div class="news-content">
-                        <h2>📰 Nenhuma notícia disponível</h2>
-                        <p>Em breve teremos novidades para compartilhar com você!</p>
-                        <p style="font-size: 0.9rem; color: #666; margin-top: 15px;">
-                            <i class="fas fa-school"></i> Escola Estadual Mariana Cavalcanti
-                        </p>
-                    </div>
-                    <div class="news-image">
-                        <img src="assets/img/Escola_Entrada.jpg" 
-                             alt="Escola Mariana Cavalcanti" 
-                             onerror="this.onerror=null; this.src='https://via.placeholder.com/800x400?text=Escola+Mariana+Cavalcanti'"
-                             loading="lazy">
-                    </div>
-                </div>
-            </div>
-        `;
-        
-        this.updateIndicators(1);
-        if (this.totalSlidesSpan) this.totalSlidesSpan.textContent = '1';
-        if (this.currentSlideSpan) this.currentSlideSpan.textContent = '1';
-    }
-
-    addFallbackNotice() {
-        const notice = document.createElement('div');
-        notice.className = 'fallback-notice';
-        notice.innerHTML = `
-            <div class="fallback-notice-content">
-                <i class="fas fa-info-circle"></i>
-                <span>Complementamos com fotos da escola para melhor experiência</span>
-            </div>
-        `;
-        
-        const container = document.querySelector('.news-carousel-container');
-        if (container && !document.querySelector('.fallback-notice')) {
-            container.appendChild(notice);
-            
-            setTimeout(() => {
-                notice.style.opacity = '0';
-                setTimeout(() => notice.remove(), 500);
-            }, 5000);
-        }
-    }
-
-    updateIndicators(totalSlides) {
-        if (!this.indicators) return;
-        
-        this.indicators.innerHTML = '';
-        const numSlides = totalSlides || this.noticias.length || 1;
-        
-        for (let i = 0; i < numSlides; i++) {
-            const indicator = document.createElement('div');
-            indicator.className = `indicator ${i === this.currentSlide ? 'active' : ''}`;
-            
-            if (this.noticias[i] && this.noticias[i].isFallback) {
-                indicator.classList.add('indicator-fallback');
-                indicator.setAttribute('aria-label', `Slide ${i + 1} - Conteúdo da galeria da escola`);
-            } else {
-                indicator.setAttribute('aria-label', `Ir para slide ${i + 1}`);
-            }
-            
-            indicator.dataset.slide = i;
-            indicator.addEventListener('click', () => this.goToSlide(i));
-            
-            this.indicators.appendChild(indicator);
-        }
-    }
-
-    updateCounter() {
-        if (this.currentSlideSpan) {
-            this.currentSlideSpan.textContent = this.currentSlide + 1;
-        }
-    }
-
-    formatDate(dateString) {
-        if (!dateString) return 'Data não informada';
-        
-        try {
-            if (typeof dateString === 'string' && dateString.includes('/')) {
-                return dateString;
-            }
-            
-            const date = new Date(dateString);
-            if (isNaN(date.getTime())) {
-                return dateString;
-            }
-            
-            return date.toLocaleDateString('pt-BR', {
-                day: '2-digit',
-                month: '2-digit',
-                year: 'numeric'
+        todasNoticias = listaBruta
+            .filter((item) => item && item.titulo && String(item.titulo).trim() !== '')
+            .map((item, idx) => ({
+                id: item.id || idx + 1,
+                titulo: String(item.titulo).trim(),
+                conteudo: String(item.conteudo || 'Conteúdo não disponível').trim(),
+                imagem: String(item.imagem || '').trim(),
+                data: item.data || '',
+                legenda: String(item.legenda || '').trim(),
+                link: String(item.link || '').trim()
+            }))
+            .sort((a, b) => {
+                const dA = parseData(a.data) || new Date(0);
+                const dB = parseData(b.data) || new Date(0);
+                return dB - dA;
             });
-        } catch (e) {
-            return dateString;
-        }
+
+        atualizarContadores();
+        renderizarNoticias(todasNoticias);
     }
 
-    escapeHtml(text) {
-        if (!text) return '';
-        const div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML;
-    }
-
-    goToSlide(index) {
-        if (this.isTransitioning) return;
-        
-        const slides = document.querySelectorAll('.news-slide');
-        const indicators = document.querySelectorAll('.indicator');
-        
-        if (!slides.length) return;
-        
-        if (index < 0) index = 0;
-        if (index >= slides.length) index = slides.length - 1;
-        
-        this.isTransitioning = true;
-        
-        slides.forEach(slide => {
-            slide.classList.remove('active');
-        });
-        
-        slides[index].classList.add('active');
-        
-        indicators.forEach((ind, i) => {
-            ind.classList.toggle('active', i === index);
-        });
-        
-        this.currentSlide = index;
-        this.updateCounter();
-        
-        setTimeout(() => {
-            this.isTransitioning = false;
-        }, 500);
-    }
-
-    nextSlide() {
-        const slides = document.querySelectorAll('.news-slide');
-        if (!slides.length) return;
-        
-        const nextIndex = (this.currentSlide + 1) % slides.length;
-        this.goToSlide(nextIndex);
-    }
-
-    prevSlide() {
-        const slides = document.querySelectorAll('.news-slide');
-        if (!slides.length) return;
-        
-        const prevIndex = (this.currentSlide - 1 + slides.length) % slides.length;
-        this.goToSlide(prevIndex);
-    }
-
-    setupEventListeners() {
-        const nextBtn = document.querySelector('.news-next');
-        const prevBtn = document.querySelector('.news-prev');
-        
-        if (nextBtn) {
-            nextBtn.addEventListener('click', (e) => {
-                e.preventDefault();
-                this.nextSlide();
-                this.resetAutoPlay();
-            });
-        }
-        
-        if (prevBtn) {
-            prevBtn.addEventListener('click', (e) => {
-                e.preventDefault();
-                this.prevSlide();
-                this.resetAutoPlay();
-            });
-        }
-
-        document.addEventListener('keydown', (e) => {
-            const carouselContainer = document.querySelector('.news-carousel-container');
-            if (!carouselContainer) return;
-            
-            const rect = carouselContainer.getBoundingClientRect();
-            const isVisible = rect.top < window.innerHeight && rect.bottom > 0;
-            
-            if (isVisible) {
-                if (e.key === 'ArrowLeft') {
-                    e.preventDefault();
-                    this.prevSlide();
-                    this.resetAutoPlay();
-                } else if (e.key === 'ArrowRight') {
-                    e.preventDefault();
-                    this.nextSlide();
-                    this.resetAutoPlay();
-                }
-            }
-        });
-
-        const container = document.querySelector('.news-carousel-container');
-        if (container) {
-            container.addEventListener('mouseenter', () => this.stopAutoPlay());
-            container.addEventListener('mouseleave', () => this.startAutoPlay());
-        }
-
-        document.addEventListener('visibilitychange', () => {
-            if (document.hidden) {
-                this.stopAutoPlay();
-            } else {
-                this.startAutoPlay();
-            }
-        });
-        
-        let touchStartX = 0;
-        let touchEndX = 0;
-        
-        if (this.carousel) {
-            this.carousel.addEventListener('touchstart', (e) => {
-                this.touchStartX = e.changedTouches[0].screenX;
-            }, { passive: true });
-            
-            this.carousel.addEventListener('touchend', (e) => {
-                this.touchEndX = e.changedTouches[0].screenX;
-                this.handleSwipe();
-            }, { passive: true });
-        }
-    }
-
-    handleSwipe() {
-        const slides = document.querySelectorAll('.news-slide');
-        if (!slides.length) return;
-        
-        const swipeThreshold = 50;
-        const diffX = this.touchEndX - this.touchStartX;
-        
-        if (Math.abs(diffX) > swipeThreshold) {
-            if (diffX > 0) {
-                this.prevSlide();
-            } else {
-                this.nextSlide();
-            }
-            this.resetAutoPlay();
-        }
-    }
-
-    startAutoPlay() {
-        const slides = document.querySelectorAll('.news-slide');
-        if (slides.length <= 1) return;
-        
-        this.stopAutoPlay();
-        
-        this.autoPlayInterval = setInterval(() => {
-            this.nextSlide();
-        }, 6000);
-    }
-
-    stopAutoPlay() {
-        if (this.autoPlayInterval) {
-            clearInterval(this.autoPlayInterval);
-            this.autoPlayInterval = null;
-        }
-    }
-
-    resetAutoPlay() {
-        this.stopAutoPlay();
-        this.startAutoPlay();
-    }
-
-    showError(message) {
-        if (!this.carousel) return;
-        
-        this.carousel.innerHTML = `
-            <div class="news-slide active">
-                <div class="news-card">
-                    <div class="news-content">
-                        <h2>😕 Ops! Algo deu errado</h2>
-                        <p>${this.escapeHtml(message)}</p>
-                        <button onclick="window.location.reload()" class="retry-btn">
-                            <i class="fas fa-redo"></i> Tentar novamente
-                        </button>
-                    </div>
-                    <div class="news-image">
-                        <img src="assets/img/Escola_Entrada.jpg" 
-                             alt="Escola Mariana Cavalcanti" 
-                             onerror="this.onerror=null; this.src='https://via.placeholder.com/800x400?text=Erro'"
-                             loading="lazy">
-                    </div>
-                </div>
-            </div>
-        `;
-        
-        this.updateIndicators(1);
-        if (this.totalSlidesSpan) this.totalSlidesSpan.textContent = '1';
-        if (this.currentSlideSpan) this.currentSlideSpan.textContent = '1';
-    }
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-    if (!window.newsManager) {
-        window.newsManager = new NewsManager();
-        console.log('🚀 NewsManager inicializado com integração Google Sheets');
-    }
-});
-
+    carregarNoticias();
+};

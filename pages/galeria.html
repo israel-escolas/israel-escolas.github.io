@@ -1,0 +1,92 @@
+<!-- pages/galeria.html -->
+<div class="galeria-page">
+    <section class="page-hero">
+        <div class="container">
+            <h1><i class="fas fa-camera-retro" aria-hidden="true"></i> Galeria de Fotos</h1>
+            <p>Explore os álbuns de eventos, atividades e instalações da nossa escola.</p>
+        </div>
+    </section>
+
+    <section class="container section galeria-section" aria-label="Álbuns de fotos">
+        <!-- Barra de busca e filtros -->
+        <div class="galeria-toolbar" role="region" aria-label="Filtros da galeria">
+            <div class="search-box">
+                <i class="fas fa-search" aria-hidden="true"></i>
+                <input type="text"
+                       id="searchEvento"
+                       placeholder="Buscar álbum por nome, tipo ou descrição..."
+                       aria-label="Buscar álbum">
+            </div>
+
+            <div class="filter-box">
+                <label for="filterAno" class="sr-only">Filtrar por ano</label>
+                <select id="filterAno" class="filter-ano">
+                    <option value="all">Todos os anos</option>
+                </select>
+            </div>
+        </div>
+
+        <p id="galeriaStatus" class="sr-only" role="status" aria-live="polite"></p>
+
+        <!-- Grade de Álbuns -->
+        <div id="albunsContainer" class="albuns-grid"></div>
+    </section>
+
+    <!-- VISUALIZADOR DINÂMICO DE ÁLBUM (Grade + Modo Destaque) -->
+    <dialog id="albumViewerModal" class="album-viewer-dialog" aria-labelledby="viewerTitulo">
+        <div class="viewer-shell">
+            <!-- Cabeçalho do Álbum -->
+            <header class="viewer-header">
+                <div class="viewer-title-group">
+                    <div class="viewer-badges">
+                        <span id="viewerTipo" class="viewer-badge-tipo">Evento</span>
+                        <span id="viewerData" class="viewer-badge-data"></span>
+                        <span id="viewerTotal" class="viewer-badge-total"></span>
+                    </div>
+                    <h2 id="viewerTitulo">Nome do Álbum</h2>
+                    <p id="viewerDescricao" class="viewer-descricao"></p>
+                </div>
+
+                <div class="viewer-actions">
+                    <button type="button" id="viewerBackToGrid" class="viewer-btn-grid" hidden>
+                        <i class="fas fa-th" aria-hidden="true"></i>
+                        <span>Todas as fotos</span>
+                    </button>
+                    <button type="button" id="viewerClose" class="viewer-btn-close" aria-label="Fechar álbum">
+                        <i class="fas fa-times" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- MODO 1: GRADE DE FOTOS DO ÁLBUM -->
+            <div id="viewerGridView" class="viewer-grid-view">
+                <div id="viewerThumbsGrid" class="viewer-thumbs-grid"></div>
+            </div>
+
+            <!-- MODO 2: VISUALIZAÇÃO EM DESTAQUE + FILMSTRIP -->
+            <div id="viewerSpotlightView" class="viewer-spotlight-view" hidden>
+                <div class="spotlight-stage" id="spotlightStage">
+                    <div class="spotlight-backdrop" id="spotlightBackdrop"></div>
+
+                    <button type="button" id="spotlightPrev" class="spotlight-nav prev" aria-label="Foto anterior">
+                        <i class="fas fa-chevron-left" aria-hidden="true"></i>
+                    </button>
+
+                    <figure class="spotlight-figure">
+                        <img id="spotlightImg" class="spotlight-img" src="" alt="">
+                        <figcaption id="spotlightCounter" class="spotlight-counter">1 / 1</figcaption>
+                    </figure>
+
+                    <button type="button" id="spotlightNext" class="spotlight-nav next" aria-label="Próxima foto">
+                        <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                    </button>
+                </div>
+
+                <!-- Tira de miniaturas (Filmstrip) -->
+                <div class="spotlight-filmstrip-wrap">
+                    <div id="spotlightFilmstrip" class="spotlight-filmstrip" role="listbox" aria-label="Miniaturas do álbum"></div>
+                </div>
+            </div>
+        </div>
+    </dialog>
+</div>

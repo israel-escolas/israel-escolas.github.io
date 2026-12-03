@@ -1,0 +1,246 @@
+<!-- pages/biblioteca.html -->
+<div class="biblioteca-page">
+
+    <!-- HERO -->
+    <section class="hero-bib" aria-labelledby="bib-titulo">
+        <div class="container">
+            <span class="bib-tag"><i class="fas fa-book-reader" aria-hidden="true"></i> Espaço de Leitura</span>
+            <h1 id="bib-titulo">Biblioteca Escolar</h1>
+            <p>Explore o acervo completo da escola. Clique em qualquer livro para ver seus detalhes ou registrar um empréstimo.</p>
+        </div>
+    </section>
+
+    <section class="bib-section">
+        <div class="container">
+
+            <div id="bibStatusMsg" class="bib-msg" role="status" aria-live="polite"></div>
+
+            <!-- ABAS PRINCIPAIS -->
+            <div class="bib-tabs" role="tablist">
+                <button type="button" class="bib-tab ativo" data-tab="tabAcervo">
+                    <i class="fas fa-book"></i> Acervo de Livros
+                </button>
+                <button type="button" class="bib-tab" data-tab="tabEmprestimos">
+                    <i class="fas fa-exchange-alt"></i> Empréstimos &amp; Devoluções
+                </button>
+            </div>
+
+            <!-- ========================================================= -->
+            <!-- ABA 1: ACERVO INTERATIVO DE LIVROS                        -->
+            <!-- ========================================================= -->
+            <div id="tabAcervo" class="bib-tab-painel">
+
+                <div class="bib-filtros">
+                    <div class="bib-busca-box">
+                        <i class="fas fa-search" aria-hidden="true"></i>
+                        <input type="search" id="bibInputBusca" placeholder="Buscar por título, autor ou CBL/ISBN...">
+                    </div>
+
+                    <select id="bibSelectCategoria" aria-label="Filtrar por categoria">
+                        <option value="">Todas as categorias</option>
+                    </select>
+
+                    <button type="button" class="btn-bib-refresh" id="btnAtualizarAcervo">
+                        <i class="fas fa-sync-alt"></i> Atualizar
+                    </button>
+                </div>
+
+                <div class="bib-stats">
+                    <span id="bibContadorLivros">Carregando acervo...</span>
+                </div>
+
+                <div class="bib-grid" id="bibGridAcervo">
+                    <p class="bib-vazio"><i class="fas fa-spinner fa-pulse"></i> Carregando catálogo da biblioteca...</p>
+                </div>
+            </div>
+
+            <!-- ========================================================= -->
+            <!-- ABA 2: HISTÓRICO E DEVOLUÇÃO DE EMPRÉSTIMOS               -->
+            <!-- ========================================================= -->
+            <div id="tabEmprestimos" class="bib-tab-painel" hidden>
+
+                <!-- Mini estatísticas (igual ao sistema antigo) -->
+                <div class="bib-emp-stats">
+                    <div class="bib-stat-box">
+                        <span class="stat-label">Em andamento</span>
+                        <strong id="statEmpAtivos">0</strong>
+                    </div>
+                    <div class="bib-stat-box">
+                        <span class="stat-label">Hoje</span>
+                        <strong id="statEmpHoje">0</strong>
+                    </div>
+                    <div class="bib-stat-box alerta">
+                        <span class="stat-label">Atrasados</span>
+                        <strong id="statEmpAtrasados">0</strong>
+                    </div>
+                    <div class="bib-stat-box">
+                        <span class="stat-label">Total registrados</span>
+                        <strong id="statEmpTotal">0</strong>
+                    </div>
+                </div>
+
+                <div class="emp-card">
+                    <div class="emp-card-header emp-lista-topo">
+                        <div style="display:flex; align-items:center; gap:0.8rem;">
+                            <i class="fas fa-clipboard-list"></i>
+                            <div>
+                                <h3>Controle de Empréstimos</h3>
+                                <p>Consulte retiradas e confirme devoluções com validação de usuário autorizado.</p>
+                            </div>
+                        </div>
+
+                        <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+                            <input type="search" id="buscaEmprestimoInput" class="filtro-status-emp" placeholder="Buscar livro ou aluno...">
+                            <select id="filtroStatusEmp" class="filtro-status-emp">
+                                <option value="todos">Todos os status</option>
+                                <option value="ATIVO">Em andamento</option>
+                                <option value="ATRASADO">Atrasados</option>
+                                <option value="DEVOLVIDO">Devolvidos</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="listaEmprestimosBib" class="emp-lista">
+                        <p class="bib-vazio">Carregando empréstimos...</p>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- MODAL 1: DETALHES INTERATIVOS DO LIVRO                            -->
+    <!-- ================================================================= -->
+    <div id="modalDetalhesLivro" class="bib-modal-overlay" hidden>
+        <div class="bib-modal-box bib-modal-livro">
+            <button type="button" class="bib-modal-fechar" id="btnFecharDetalhesLivro" aria-label="Fechar">
+                <i class="fas fa-times"></i>
+            </button>
+
+            <div class="livro-detalhe-grid">
+                <div class="livro-detalhe-capa" id="detalheLivroCapaBox"></div>
+
+                <div class="livro-detalhe-corpo">
+                    <span class="livro-cat" id="detalheLivroCategoria">Categoria</span>
+                    <h2 id="detalheLivroTitulo">Título do Livro</h2>
+                    <p class="livro-detalhe-autor" id="detalheLivroAutor">Autor</p>
+
+                    <div class="livro-meta-grid">
+                        <div>
+                            <small>CBL / ISBN</small>
+                            <strong id="detalheLivroCbl">-</strong>
+                        </div>
+                        <div>
+                            <small>Editora</small>
+                            <strong id="detalheLivroEditora">-</strong>
+                        </div>
+                        <div>
+                            <small>Ano / Edição</small>
+                            <strong id="detalheLivroAnoEdicao">-</strong>
+                        </div>
+                        <div>
+                            <small>Disponibilidade</small>
+                            <strong id="detalheLivroQtd">-</strong>
+                        </div>
+                    </div>
+
+                    <div class="livro-detalhe-acoes">
+                        <button type="button" class="btn-emp-submit" id="btnAbrirFormEmprestimo">
+                            <i class="fas fa-hand-holding-heart"></i> Emprestar este livro
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- MODAL 2: FORMULÁRIO DE EMPRÉSTIMO                                 -->
+    <!-- ================================================================= -->
+    <div id="modalFormEmprestimo" class="bib-modal-overlay" hidden>
+        <div class="bib-modal-box">
+            <div class="bib-modal-topo">
+                <h3><i class="fas fa-hand-holding-heart"></i> Registrar Empréstimo</h3>
+                <button type="button" class="bib-modal-fechar" id="btnFecharFormEmprestimo" aria-label="Fechar">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <form id="formEmprestimoBib" class="emp-form">
+                <div class="form-grupo">
+                    <label for="empLivroTitulo">Livro</label>
+                    <input type="text" id="empLivroTitulo" readonly>
+                    <small id="empDispInfo" style="display:block; margin-top:4px; font-weight:600;"></small>
+                </div>
+
+                <div class="form-row-2">
+                    <div class="form-grupo">
+                        <label for="empTurma">Turma *</label>
+                        <select id="empTurma" required>
+                            <option value="">Carregando turmas...</option>
+                        </select>
+                    </div>
+
+                    <div class="form-grupo">
+                        <label for="empEstudante">Estudante *</label>
+                        <input type="text" id="empEstudante" list="bibListaEstudantes" placeholder="Selecione a turma primeiro" disabled required>
+                        <datalist id="bibListaEstudantes"></datalist>
+                    </div>
+                </div>
+
+                <div class="form-row-2">
+                    <div class="form-grupo">
+                        <label for="empDataRetirada">Data do Empréstimo *</label>
+                        <input type="date" id="empDataRetirada" required>
+                    </div>
+
+                    <div class="form-grupo">
+                        <label for="empDataPrevista">Previsão de Devolução *</label>
+                        <input type="date" id="empDataPrevista" required>
+                    </div>
+                </div>
+
+                <div class="form-grupo">
+                    <label for="empObservacoes">Observações</label>
+                    <input type="text" id="empObservacoes" placeholder="Ex: Livro em bom estado, capa encapada...">
+                </div>
+
+                <div id="empFeedback" class="bib-msg" role="status" aria-live="polite"></div>
+
+                <div class="bib-modal-rodape">
+                    <button type="button" class="btn-bib-cancelar" id="btnCancelarFormEmp">Cancelar</button>
+                    <button type="submit" class="btn-emp-submit" id="btnConfirmarEmp">
+                        <i class="fas fa-check-circle"></i> Confirmar Empréstimo
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- MODAL 3: VERIFICAÇÃO PONTUAL COM GOOGLE (ABA USUARIOS)            -->
+    <!-- ================================================================= -->
+    <div id="modalAuthAcao" class="bib-modal-overlay" hidden>
+        <div class="bib-modal-box bib-modal-auth">
+            <button type="button" class="bib-modal-fechar" id="btnFecharAuthAcao" aria-label="Fechar">
+                <i class="fas fa-times"></i>
+            </button>
+
+            <div class="auth-acao-conteudo">
+                <div class="auth-acao-icone">
+                    <i class="fas fa-user-check"></i>
+                </div>
+                <h3>Confirmação de Responsável</h3>
+                <p id="authAcaoDescricao">
+                    Entre com seu e-mail institucional autorizado na aba <strong>USUARIOS</strong> para concluir esta operação. A sessão será encerrada logo após salvar.
+                </p>
+
+                <div id="authGoogleBtnContainer" class="auth-google-center"></div>
+                <div id="authAcaoFeedback" class="bib-msg" role="status" aria-live="polite"></div>
+            </div>
+        </div>
+    </div>
+
+</div>

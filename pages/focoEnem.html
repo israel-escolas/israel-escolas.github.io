@@ -1,0 +1,463 @@
+<!-- pages/focoEnem.html -->
+<div class="enem-page">
+    <!-- Hero Section -->
+    <section class="page-hero enem-hero">
+        <div class="container">
+            <h1><i class="fas fa-graduation-cap" aria-hidden="true"></i> ENEM 2026</h1>
+            <p>Tudo o que você precisa saber para se preparar para o Exame Nacional do Ensino Médio</p>
+
+            <div class="hero-info">
+                <div class="info-item">
+                    <i class="far fa-calendar" aria-hidden="true"></i>
+                    <span>Provas: 08 e 15 de Novembro</span>
+                </div>
+                <div class="info-item">
+                    <i class="far fa-clock" aria-hidden="true"></i>
+                    <span>Abertura dos portões: 12h</span>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-pen" aria-hidden="true"></i>
+                    <span>Início da prova: 13h</span>
+                </div>
+            </div>
+
+            <!-- Contador Regressivo -->
+            <div id="contadorEnemContainer" class="contador-container" aria-live="off"></div>
+        </div>
+    </section>
+
+    <!-- Seção de Isenção do ENEM 2026 -->
+    <section class="enem-section isencao-section" aria-labelledby="secIsencao">
+        <div class="container">
+            <h2 id="secIsencao"><i class="fas fa-file-invoice-dollar" aria-hidden="true"></i> Isenção da Taxa de Inscrição ENEM 2026</h2>
+
+            <!-- Cards de Prazos -->
+            <div class="prazos-isencao">
+                <article class="prazo-card destaque">
+                    <div class="prazo-data">13 a 24 de Abril</div>
+                    <div class="prazo-titulo">
+                        <i class="fas fa-calendar-alt" aria-hidden="true"></i>
+                        <h3>Período de Solicitação</h3>
+                    </div>
+                    <p>Justificativa de ausência 2025 e solicitação de isenção 2026</p>
+                </article>
+
+                <article class="prazo-card">
+                    <div class="prazo-data">8 de Maio</div>
+                    <div class="prazo-titulo">
+                        <i class="fas fa-chart-line" aria-hidden="true"></i>
+                        <h3>Resultado das Solicitações</h3>
+                    </div>
+                    <p>Consulta individual na Página do Participante</p>
+                </article>
+
+                <article class="prazo-card">
+                    <div class="prazo-data">11 a 15 de Maio</div>
+                    <div class="prazo-titulo">
+                        <i class="fas fa-gavel" aria-hidden="true"></i>
+                        <h3>Período de Recursos</h3>
+                    </div>
+                    <p>Para solicitações indeferidas</p>
+                </article>
+
+                <article class="prazo-card">
+                    <div class="prazo-data">22 de Maio</div>
+                    <div class="prazo-titulo">
+                        <i class="fas fa-check-circle" aria-hidden="true"></i>
+                        <h3>Resultado dos Recursos</h3>
+                    </div>
+                    <p>Resultado final das solicitações</p>
+                </article>
+            </div>
+
+            <!-- Quem tem direito -->
+            <div class="direito-isencao">
+                <h3><i class="fas fa-users" aria-hidden="true"></i> Quem tem direito à isenção?</h3>
+                <div class="direito-grid">
+                    <div class="direito-item">
+                        <i class="fas fa-school" aria-hidden="true"></i>
+                        <div>
+                            <strong>Matriculados no 3º ano do ensino médio</strong>
+                            <p>Em escola pública em 2026</p>
+                        </div>
+                    </div>
+                    <div class="direito-item">
+                        <i class="fas fa-chart-line" aria-hidden="true"></i>
+                        <div>
+                            <strong>Renda familiar de até 1,5 salário-mínimo</strong>
+                            <p>Ensino médio completo em escola pública ou bolsista integral</p>
+                        </div>
+                    </div>
+                    <div class="direito-item">
+                        <i class="fas fa-hand-holding-heart" aria-hidden="true"></i>
+                        <div>
+                            <strong>CadÚnico</strong>
+                            <p>Famílias de baixa renda com cadastro regular</p>
+                        </div>
+                    </div>
+                    <div class="direito-item">
+                        <i class="fas fa-graduation-cap" aria-hidden="true"></i>
+                        <div>
+                            <strong>Programa Pé-de-Meia</strong>
+                            <p>Participantes do programa do MEC</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Aviso Importante -->
+            <div class="aviso-isencao" role="note">
+                <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+                <div>
+                    <strong>Importante:</strong> A aprovação da isenção não garante a inscrição no ENEM 2026.
+                    É necessário ficar atento ao edital específico de inscrição.
+                </div>
+            </div>
+
+            <!-- Botão Página do Participante -->
+            <div class="btn-container">
+                <a href="https://enem.inep.gov.br/participante/#!" target="_blank" rel="noopener noreferrer" class="participante-btn" data-site-nome="Página do Participante — INEP">
+                    <i class="fas fa-user-check" aria-hidden="true"></i>
+                    <span>Acessar Página do Participante</span>
+                    <i class="fas fa-external-link-alt" aria-hidden="true"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Cronograma ENEM -->
+    <section class="enem-section cronograma-section" aria-labelledby="secCronograma">
+        <div class="container">
+            <h2 id="secCronograma"><i class="fas fa-calendar-check" aria-hidden="true"></i> Cronograma ENEM 2026</h2>
+            <div class="cronograma-grid">
+                <article class="cronograma-card isencao-card">
+                    <div class="cronograma-data">13 a 24 de Abril</div>
+                    <h3><i class="fas fa-file-invoice-dollar" aria-hidden="true"></i> Isenção da Taxa</h3>
+                    <ul>
+                        <li><i class="fas fa-calendar-alt" aria-hidden="true"></i> Solicitação de Isenção</li>
+                        <li><i class="fas fa-chart-line" aria-hidden="true"></i> Resultado: 8 de Maio</li>
+                        <li><i class="fas fa-gavel" aria-hidden="true"></i> Recursos: 11 a 15 de Maio</li>
+                        <li><i class="fas fa-check-circle" aria-hidden="true"></i> Resultado Final: 22 de Maio</li>
+                    </ul>
+                </article>
+
+                <article class="cronograma-card">
+                    <div class="cronograma-data">Previsão 08/11</div>
+                    <h3>1º Dia de Prova</h3>
+                    <ul>
+                        <li><i class="fas fa-book" aria-hidden="true"></i> Linguagens e Códigos</li>
+                        <li><i class="fas fa-globe-americas" aria-hidden="true"></i> Ciências Humanas</li>
+                        <li><i class="fas fa-file-alt" aria-hidden="true"></i> Redação</li>
+                    </ul>
+                    <div class="cronograma-tempo">5h30 de duração</div>
+                </article>
+
+                <article class="cronograma-card">
+                    <div class="cronograma-data">Previsão 15/11</div>
+                    <h3>2º Dia de Prova</h3>
+                    <ul>
+                        <li><i class="fas fa-calculator" aria-hidden="true"></i> Matemática</li>
+                        <li><i class="fas fa-flask" aria-hidden="true"></i> Ciências da Natureza</li>
+                    </ul>
+                    <div class="cronograma-tempo">5h de duração</div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Estatísticas de Inscritos no ENEM -->
+    <section class="enem-section estatisticas-enem" aria-labelledby="secEstatisticas">
+        <div class="container">
+            <h2 id="secEstatisticas"><i class="fas fa-chart-bar" aria-hidden="true"></i> Nossos Alunos Inscritos no ENEM 2026</h2>
+            <p class="estatisticas-subtitle">Acompanhe a participação dos nossos alunos por série</p>
+
+            <div class="estatisticas-grid" id="estatisticasGrid"></div>
+            <div class="resumo-geral" id="resumoGeral"></div>
+        </div>
+    </section>
+
+    <!-- Materiais de Estudo -->
+    <section class="enem-section materiais-section" aria-labelledby="secMateriais">
+        <div class="container">
+            <h2 id="secMateriais"><i class="fas fa-book-open" aria-hidden="true"></i> Materiais de Estudo</h2>
+            <div class="materiais-grid">
+                <article class="material-card">
+                    <div class="material-icon"><i class="fas fa-file-pdf" aria-hidden="true"></i></div>
+                    <h3>Provas Anteriores</h3>
+                    <p>Provas dos anos anteriores com gabaritos oficiais</p>
+                    <a href="https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos" target="_blank" rel="noopener noreferrer" class="material-btn" data-site-nome="Provas e Gabaritos — INEP">
+                        <i class="fas fa-download" aria-hidden="true"></i> Acessar
+                    </a>
+                </article>
+
+                <article class="material-card">
+                    <div class="material-icon"><i class="fas fa-video" aria-hidden="true"></i></div>
+                    <h3>Aulas Online</h3>
+                    <p>Videoaulas gratuitas de todas as matérias</p>
+                    <a href="https://www.youtube.com/@CursoEnemGratuito" target="_blank" rel="noopener noreferrer" class="material-btn" data-site-nome="Curso ENEM Gratuito (YouTube)">
+                        <i class="fas fa-play-circle" aria-hidden="true"></i> Assistir
+                    </a>
+                </article>
+
+                <article class="material-card">
+                    <div class="material-icon"><i class="fas fa-clipboard-check" aria-hidden="true"></i></div>
+                    <h3>Simulados</h3>
+                    <p>Teste seus conhecimentos com simulados oficiais</p>
+                    <a href="https://www.gov.br/mec/pt-br/mec-enem" target="_blank" rel="noopener noreferrer" class="material-btn" data-site-nome="MEC ENEM — Simulados">
+                        <i class="fas fa-pen" aria-hidden="true"></i> Fazer Simulado
+                    </a>
+                </article>
+
+                <article class="material-card">
+                    <div class="material-icon"><i class="fas fa-chart-line" aria-hidden="true"></i></div>
+                    <h3>Redação Nota 1000</h3>
+                    <p>Modelos e dicas para uma redação perfeita</p>
+                    <a href="https://portal.mec.gov.br/component/tags/tag/40141-redacao-nota-mil" target="_blank" rel="noopener noreferrer" class="material-btn" data-site-nome="Portal MEC — Redação Nota Mil">
+                        <i class="fas fa-pen-fancy" aria-hidden="true"></i> Ver Dicas
+                    </a>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Conteúdos por Área -->
+    <section class="enem-section conteudos-section" aria-labelledby="secConteudos">
+        <div class="container">
+            <h2 id="secConteudos"><i class="fas fa-graduation-cap" aria-hidden="true"></i> Conteúdos por Área</h2>
+            <div class="conteudos-accordion">
+                <!-- Linguagens -->
+                <div class="accordion-item">
+                    <button type="button" class="accordion-header" aria-expanded="true">
+                        <span><i class="fas fa-book" aria-hidden="true"></i> Linguagens, Códigos e suas Tecnologias</span>
+                        <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                    </button>
+                    <div class="accordion-content">
+                        <h4>Conteúdos principais:</h4>
+                        <ul>
+                            <li>Língua Portuguesa e Literatura</li>
+                            <li>Língua Estrangeira (Inglês / Espanhol)</li>
+                            <li>Artes e Educação Física</li>
+                            <li>Tecnologias da Informação e Comunicação</li>
+                        </ul>
+                        <div class="accordion-links">
+                            <a href="https://www.youtube.com/watch?v=xPi9MqssWCI&list=PL_6IWx7t-_KSzjdPLHhEzVvxw1eGKEYmc" target="_blank" rel="noopener noreferrer">
+                                <i class="fab fa-youtube" aria-hidden="true"></i> Videoaulas
+                            </a>
+                            <a href="https://exercicios.brasilescola.uol.com.br/exercicios-gramatica" target="_blank" rel="noopener noreferrer">
+                                <i class="fas fa-list-check" aria-hidden="true"></i> Exercícios
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Humanas -->
+                <div class="accordion-item">
+                    <button type="button" class="accordion-header" aria-expanded="false">
+                        <span><i class="fas fa-globe-americas" aria-hidden="true"></i> Ciências Humanas e suas Tecnologias</span>
+                        <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                    </button>
+                    <div class="accordion-content" hidden>
+                        <h4>Conteúdos principais:</h4>
+                        <ul>
+                            <li>História</li>
+                            <li>Geografia</li>
+                            <li>Filosofia</li>
+                            <li>Sociologia</li>
+                        </ul>
+                        <div class="accordion-links">
+                            <a href="https://www.youtube.com/watch?v=NyddW5n8MSk&list=PL_6IWx7t-_KRj75LmpnoTZip4eHo8jJ0f" target="_blank" rel="noopener noreferrer">
+                                <i class="fab fa-youtube" aria-hidden="true"></i> Videoaulas
+                            </a>
+                            <a href="https://exercicios.brasilescola.uol.com.br/exercicios-historia" target="_blank" rel="noopener noreferrer">
+                                <i class="fas fa-list-check" aria-hidden="true"></i> Exercícios
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Natureza -->
+                <div class="accordion-item">
+                    <button type="button" class="accordion-header" aria-expanded="false">
+                        <span><i class="fas fa-flask" aria-hidden="true"></i> Ciências da Natureza e suas Tecnologias</span>
+                        <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                    </button>
+                    <div class="accordion-content" hidden>
+                        <h4>Conteúdos principais:</h4>
+                        <ul>
+                            <li>Química</li>
+                            <li>Física</li>
+                            <li>Biologia</li>
+                        </ul>
+                        <div class="accordion-links">
+                            <a href="https://www.youtube.com/watch?v=vm0L0qrsqVE&list=PL_6IWx7t-_KRFTN2xO7x_NA0sv5fUOF_9" target="_blank" rel="noopener noreferrer">
+                                <i class="fab fa-youtube" aria-hidden="true"></i> Videoaulas
+                            </a>
+                            <a href="https://exercicios.brasilescola.uol.com.br/exercicios-quimica" target="_blank" rel="noopener noreferrer">
+                                <i class="fas fa-list-check" aria-hidden="true"></i> Exercícios
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Matemática -->
+                <div class="accordion-item">
+                    <button type="button" class="accordion-header" aria-expanded="false">
+                        <span><i class="fas fa-calculator" aria-hidden="true"></i> Matemática e suas Tecnologias</span>
+                        <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                    </button>
+                    <div class="accordion-content" hidden>
+                        <h4>Conteúdos principais:</h4>
+                        <ul>
+                            <li>Álgebra e Funções</li>
+                            <li>Geometria Plana e Espacial</li>
+                            <li>Estatística e Probabilidade</li>
+                            <li>Trigonometria</li>
+                            <li>Matemática Financeira</li>
+                        </ul>
+                        <div class="accordion-links">
+                            <a href="https://www.youtube.com/watch?v=NzVB_HJ_IDc&list=PL_6IWx7t-_KSU8HuJQBS_GuElsaCfkDp_" target="_blank" rel="noopener noreferrer">
+                                <i class="fab fa-youtube" aria-hidden="true"></i> Videoaulas
+                            </a>
+                            <a href="https://exercicios.brasilescola.uol.com.br/exercicios-matematica" target="_blank" rel="noopener noreferrer">
+                                <i class="fas fa-list-check" aria-hidden="true"></i> Exercícios
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Redação -->
+    <section class="enem-section redacao-section" aria-labelledby="secRedacao">
+        <div class="container">
+            <h2 id="secRedacao"><i class="fas fa-pen-fancy" aria-hidden="true"></i> Redação ENEM</h2>
+            <div class="redacao-grid">
+                <div class="redacao-info">
+                    <h3>Competências Avaliadas</h3>
+                    <ul class="competencia-list">
+                        <li>
+                            <strong>1. Domínio da norma padrão</strong>
+                            <p>Uso correto da língua portuguesa escrita formal</p>
+                        </li>
+                        <li>
+                            <strong>2. Compreensão da proposta</strong>
+                            <p>Desenvolvimento do tema solicitado em texto dissertativo-argumentativo</p>
+                        </li>
+                        <li>
+                            <strong>3. Seleção e organização</strong>
+                            <p>Argumentação coerente, coesa e bem estruturada</p>
+                        </li>
+                        <li>
+                            <strong>4. Conhecimento linguístico</strong>
+                            <p>Uso adequado dos conectivos e mecanismos de coesão</p>
+                        </li>
+                        <li>
+                            <strong>5. Proposta de intervenção</strong>
+                            <p>Solução detalhada respeitando os direitos humanos</p>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="redacao-dicas">
+                    <h3>Dicas Essenciais</h3>
+                    <div class="dica-card">
+                        <div class="dica-icon"><i class="fas fa-lightbulb" aria-hidden="true"></i></div>
+                        <div class="dica-content">
+                            <h4>Estrutura Ideal</h4>
+                            <p>Introdução (1 parágrafo) + Desenvolvimento (2 parágrafos) + Conclusão (1 parágrafo)</p>
+                        </div>
+                    </div>
+                    <div class="dica-card">
+                        <div class="dica-icon"><i class="fas fa-clock" aria-hidden="true"></i></div>
+                        <div class="dica-content">
+                            <h4>Gerenciamento de Tempo</h4>
+                            <p>Separe pelo menos 1 hora para planejar, rascunhar e passar a limpo</p>
+                        </div>
+                    </div>
+                    <div class="dica-card">
+                        <div class="dica-icon"><i class="fas fa-book" aria-hidden="true"></i></div>
+                        <div class="dica-content">
+                            <h4>Repertório Sociocultural</h4>
+                            <p>Use citações, dados históricos, filmes e livros legitimados para fortalecer seus argumentos</p>
+                        </div>
+                    </div>
+                    <a href="https://download.inep.gov.br/publicacoes/institucionais/avaliacoes_e_exames_da_educacao_basica/a_redacao_no_enem_2025_cartilha_do_participante.pdf" target="_blank" rel="noopener noreferrer" class="redacao-btn" data-site-nome="Cartilha do Participante — Redação INEP">
+                        <i class="fas fa-external-link-alt" aria-hidden="true"></i> Acessar Guia Oficial de Redação
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Links Úteis -->
+    <section class="enem-section links-section" aria-labelledby="secLinks">
+        <div class="container">
+            <h2 id="secLinks"><i class="fas fa-link" aria-hidden="true"></i> Links Úteis</h2>
+            <div class="links-grid">
+                <a href="https://enem.inep.gov.br/" target="_blank" rel="noopener noreferrer" class="link-card oficial" data-site-nome="Site Oficial do ENEM (INEP)">
+                    <i class="fas fa-university" aria-hidden="true"></i>
+                    <h3>Site Oficial do ENEM</h3>
+                    <p>Informações oficiais, editais e inscrições</p>
+                </a>
+                <a href="https://acessounico.mec.gov.br/sisu" target="_blank" rel="noopener noreferrer" class="link-card sisu" data-site-nome="Portal SISU — MEC">
+                    <i class="fas fa-university" aria-hidden="true"></i>
+                    <h3>SISU</h3>
+                    <p>Sistema de Seleção Unificada</p>
+                </a>
+                <a href="https://acessounico.mec.gov.br/prouni" target="_blank" rel="noopener noreferrer" class="link-card prouni" data-site-nome="Portal ProUni — MEC">
+                    <i class="fas fa-graduation-cap" aria-hidden="true"></i>
+                    <h3>ProUni</h3>
+                    <p>Programa Universidade para Todos</p>
+                </a>
+                <a href="https://acessounico.mec.gov.br/fies" target="_blank" rel="noopener noreferrer" class="link-card fies" data-site-nome="Portal FIES — MEC">
+                    <i class="fas fa-hand-holding-usd" aria-hidden="true"></i>
+                    <h3>FIES</h3>
+                    <p>Financiamento Estudantil</p>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dicas Finais -->
+    <section class="enem-section dicas-section" aria-labelledby="secDicasFinais">
+        <div class="container">
+            <h2 id="secDicasFinais"><i class="fas fa-star" aria-hidden="true"></i> Dicas para o Dia da Prova</h2>
+            <div class="dicas-grid">
+                <article class="dica-final">
+                    <div class="dica-numero">01</div>
+                    <h3>Controle o Tempo</h3>
+                    <p>Reserve média de 3 minutos por questão e não fique preso em itens muito difíceis</p>
+                </article>
+                <article class="dica-final">
+                    <div class="dica-numero">02</div>
+                    <h3>Leia com Atenção</h3>
+                    <p>Leia o comando da questão antes do texto-base para focar no que está sendo pedido</p>
+                </article>
+                <article class="dica-final">
+                    <div class="dica-numero">03</div>
+                    <h3>Alimentação</h3>
+                    <p>Leve garrafa de água transparente sem rótulo e lanches leves</p>
+                </article>
+                <article class="dica-final">
+                    <div class="dica-numero">04</div>
+                    <h3>Documentos e Caneta</h3>
+                    <p>Documento oficial original com foto e caneta esferográfica preta de tubo transparente</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modal de Confirmação de Link Externo -->
+    <dialog id="enemExternalDialog" class="enem-dialog" aria-labelledby="enemDialogTitulo">
+        <div class="enem-dialog-body">
+            <div class="enem-dialog-icon"><i class="fas fa-external-link-alt" aria-hidden="true"></i></div>
+            <h3 id="enemDialogTitulo">Sair do portal da escola?</h3>
+            <p>Você será redirecionado para <strong id="enemDialogDestino">um site externo</strong> em uma nova aba.</p>
+            <div class="enem-dialog-actions">
+                <button type="button" id="enemDialogCancelar" class="btn-dialog-sec">Cancelar</button>
+                <a id="enemDialogConfirmar" href="#" target="_blank" rel="noopener noreferrer" class="btn-dialog-pri">Continuar</a>
+            </div>
+        </div>
+    </dialog>
+</div>

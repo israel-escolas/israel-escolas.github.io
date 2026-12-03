@@ -1,0 +1,145 @@
+<!-- pages/oportunidades.html -->
+<div class="oportunidades-page">
+
+    <!-- 1. HERO -->
+    <section class="hero-oportunidades" aria-labelledby="oportunidades-titulo">
+        <div class="container">
+            <span class="hero-tag">
+                <i class="fas fa-trophy" aria-hidden="true"></i> Mural de Oportunidades Estudantis
+            </span>
+            <h1 id="oportunidades-titulo">Olimpíadas, Concursos e Competições</h1>
+            <p>Confira as competições científicas, artísticas, esportivas e programas abertos para estudantes da escola se inscreverem e participarem.</p>
+
+            <!-- Resumo numérico dinâmico -->
+            <div class="oportunidades-stats" aria-label="Resumo de oportunidades">
+                <div class="stat-pill">
+                    <strong id="statAbertas">0</strong>
+                    <span>Inscrições abertas</span>
+                </div>
+                <div class="stat-pill">
+                    <strong id="statEncerradas">0</strong>
+                    <span>Encerradas</span>
+                </div>
+                <div class="stat-pill">
+                    <strong id="statTotal">0</strong>
+                    <span>Total no mural</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. BARRA DE FILTROS E BUSCA -->
+    <section class="filtros-section" aria-label="Filtrar oportunidades">
+        <div class="container">
+            <div class="filtros-box">
+                <div class="busca-wrapper">
+                    <i class="fas fa-search" aria-hidden="true"></i>
+                    <input type="search" id="buscaOportunidade" placeholder="Buscar competição por nome, local ou descrição...">
+                </div>
+
+                <div class="filtros-selects">
+                    <select id="filtroStatus" aria-label="Filtrar por situação">
+                        <option value="todos">Todas as situações</option>
+                        <option value="abertas" selected>Inscrições abertas</option>
+                        <option value="encerradas">Encerradas</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. GRADE DE CARDS -->
+    <section class="lista-section" aria-label="Lista de competições">
+        <div class="container">
+            <div class="lista-header">
+                <p id="contadorResultados">Carregando competições da planilha...</p>
+                <button type="button" class="btn-limpar-filtros" id="btnLimparFiltros" hidden>
+                    <i class="fas fa-undo" aria-hidden="true"></i> Limpar filtros
+                </button>
+            </div>
+
+            <div class="oportunidades-grid" id="oportunidadesGrid"></div>
+
+            <!-- Estado vazio -->
+            <div class="estado-vazio" id="estadoVazio" hidden>
+                <i class="fas fa-search-minus" aria-hidden="true"></i>
+                <h3>Nenhuma competição encontrada</h3>
+                <p id="estadoVazioTexto">Tente mudar o filtro de situação para <strong>"Todas as situações"</strong> ou limpar a busca.</p>
+                <button type="button" class="btn-primario" id="btnVerTodasOportunidades">
+                    Mostrar todas as competições
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. AVISO PARA DÚVIDAS NA SECRETARIA -->
+    <section class="container" aria-label="Orientação aos estudantes">
+        <div class="orientacao-banner">
+            <div class="orientacao-icon">
+                <i class="fab fa-whatsapp" aria-hidden="true"></i>
+            </div>
+            <div class="orientacao-texto">
+                <h3>Precisa de ajuda para se inscrever ou confirmar dados na escola?</h3>
+                <p>Entre em contato diretamente com a secretaria da escola pelo WhatsApp antes do prazo final da competição.</p>
+            </div>
+            <a href="#" id="btnWhatsappGeral" target="_blank" rel="noopener noreferrer" class="btn-orientacao btn-whatsapp">
+                <i class="fab fa-whatsapp" aria-hidden="true"></i> Tirar dúvida na secretaria
+            </a>
+        </div>
+    </section>
+
+    <!-- 5. MODAL DE DETALHES DA COMPETIÇÃO -->
+    <dialog id="oportunidadeModal" class="op-modal" aria-labelledby="opModalTitulo">
+        <div class="op-modal-box">
+            <button type="button" class="op-modal-close" id="opModalClose" aria-label="Fechar detalhes">
+                <i class="fas fa-times" aria-hidden="true"></i>
+            </button>
+
+            <div class="op-modal-capa" id="opModalCapa" hidden>
+                <img id="opModalImg" src="" alt="" referrerpolicy="no-referrer">
+            </div>
+
+            <div class="op-modal-header">
+                <div class="op-modal-badges" id="opModalBadges"></div>
+                <h2 id="opModalTitulo"></h2>
+            </div>
+
+            <div class="op-modal-body">
+                <p class="op-modal-desc" id="opModalDesc"></p>
+
+                <div class="op-modal-info-grid">
+                    <div class="op-info-item">
+                        <span class="label"><i class="fas fa-calendar-check" aria-hidden="true"></i> Prazo de inscrição</span>
+                        <strong id="opModalPrazo"></strong>
+                    </div>
+                    <div class="op-info-item">
+                        <span class="label"><i class="fas fa-calendar-day" aria-hidden="true"></i> Data da competição</span>
+                        <strong id="opModalData"></strong>
+                    </div>
+                    <div class="op-info-item op-info-full" id="opModalLocalBox">
+                        <span class="label"><i class="fas fa-map-marker-alt" aria-hidden="true"></i> Local</span>
+                        <strong id="opModalLocal"></strong>
+                    </div>
+                </div>
+
+                <div class="op-modal-bloco" id="opModalObsBox">
+                    <h4><i class="fas fa-info-circle" aria-hidden="true"></i> Observações</h4>
+                    <p id="opModalObs"></p>
+                </div>
+
+                <div class="op-modal-actions">
+                    <a href="#" id="opModalLinkOficial" target="_blank" rel="noopener noreferrer" class="btn-primario">
+                        Ir para página oficial <i class="fas fa-external-link-alt" aria-hidden="true"></i>
+                    </a>
+                    <a href="#" id="opModalLinkRegulamento" target="_blank" rel="noopener noreferrer" class="btn-secundario">
+                        <i class="fas fa-file-alt" aria-hidden="true"></i> Regulamento
+                    </a>
+                    <a href="#" id="opModalWhatsapp" target="_blank" rel="noopener noreferrer" class="btn-whatsapp">
+                        <i class="fab fa-whatsapp" aria-hidden="true"></i> Tirar dúvida na secretaria
+                    </a>
+                </div>
+            </div>
+        </div>
+    </dialog>
+
+</div>

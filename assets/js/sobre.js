@@ -1,177 +1,54 @@
-document.addEventListener('DOMContentLoaded', async function() {
-    const timelineContainer = document.getElementById('timelineContainer');
-    const professoresContainer = document.getElementById('professoresContainer');
-    const filtroDisciplina = document.getElementById('filtroDisciplina');
-    
-    // Dados da linha do tempo
-    const timelineData = [
-        {
-            ano: "1990",
-            titulo: "Fundação da Escola",
-            descricao: "A Escola Estadual Mariana Cavalcanti foi fundada com apenas 4 salas de aula e 120 alunos. O nome homenageia a educadora Mariana Cavalcanti, pioneira no ensino público na região."
-        },
-        {
-            ano: "1998",
-            titulo: "Expansão e Modernização",
-            descricao: "Ampliação do prédio com construção de laboratório de ciências, biblioteca e quadra esportiva. Implementação do primeiro laboratório de informática."
-        },
-        {
-            ano: "2005",
-            titulo: "Primeira Formatura",
-            descricao: "Realizada a primeira formatura do ensino fundamental, com 45 alunos concluindo o 9º ano. Início de programa de atividades extracurriculares."
-        },
-        {
-            ano: "2012",
-            titulo: "Reconhecimento Estadual",
-            descricao: "A escola recebe o selo 'Escola Referência' pelo desempenho no IDEB. Implantação do projeto pedagógico 'Educação Integral'."
-        },
-        {
-            ano: "2020",
-            titulo: "Inovação Digital",
-            descricao: "Implementação completa do ensino híbrido durante a pandemia. Digitalização de processos e criação da plataforma de ensino online da escola."
-        },
-        {
-            ano: "2024",
-            titulo: "Presente e Futuro",
-            descricao: "Consolidação como referência educacional na região. Projetos de sustentabilidade e tecnologia aplicada à educação."
-        }
-    ];
-    
-    // Inicialização
-    async function init() {
-        renderizarTimeline();
-        await carregarProfessores();
+/**
+ * sobre.js
+ * - Adaptado para arquitetura SPA (window.initSobre)
+ * - Carrega professores da planilha ('HORARIOS', 'PROFESSORES') com cache local para filtragem instantânea
+ * - Sem innerHTML com dados externos (proteção contra XSS)
+ */
+window.initSobre = function () {
+    'use strict';
+
+    const $ = (id) => document.getElementById(id);
+
+    const professoresContainer = $('professoresContainer');
+    const filtroDisciplina     = $('filtroDisciplina');
+    const searchProfessor      = $('searchProfessor');
+    const statusEl             = $('professoresStatus');
+    const pageRoot             = document.querySelector('.sobre-page');
+
+    if (!professoresContainer || !filtroDisciplina || !pageRoot) return;
+
+    let professoresCache = [];
+
+    function el(tag, classe, texto, atributos) {
+        const n = document.createElement(tag);
+        if (classe) n.className = classe;
+        if (texto != null) n.textContent = texto;
+        if (atributos) Object.keys(atributos).forEach((k) => n.setAttribute(k, atributos[k]));
+        return n;
     }
-    
-    // Renderiza linha do tempo
-    function renderizarTimeline() {
-        timelineContainer.innerHTML = '';
-        
-        timelineData.forEach((item, index) => {
-            const isEven = index % 2 === 0;
-            
-            const timelineItem = document.createElement('div');
-            timelineItem.className = 'timeline-item';
-            
-            timelineItem.innerHTML = `
-                <div class="timeline-content">
-                    <div class="timeline-year">${item.ano}</div>
-                    <h4 class="timeline-title">${item.titulo}</h4>
-                    <p class="timeline-description">${item.descricao}</p>
-                </div>
-            `;
-            
-            timelineContainer.appendChild(timelineItem);
+
+    /* =====================================================
+       FALLBACK NAS FOTOS DA DIRETORIA
+       ===================================================== */
+    function initDiretoriaFallbacks() {
+        pageRoot.querySelectorAll('.diretoria-avatar').forEach((avatar) => {
+            const img = avatar.querySelector('img');
+            const iniciais = avatar.getAttribute('data-iniciais') || 'EC';
+            if (!img) return;
+            img.onerror = () => {
+                avatar.textContent = iniciais;
+            };
         });
     }
-    
-    // Carrega professores da planilha
-    async function carregarProfessores() {
-        professoresContainer.innerHTML = `
-            <div class="loading">
-                <i class="fas fa-spinner fa-spin"></i>
-                <p>Carregando professores...</p>
-            </div>
-        `;
-        
-        try {
-            const professores = await fetchData('HORARIOS', 'PROFESSORES');
-            console.log('Professores carregados:', professores);
-            
-            if (!professores || professores.length === 0) {
-                mostrarSemProfessores();
-                return;
-            }
-            
-            // Extrai disciplinas únicas para o filtro
-            const disciplinasUnicas = new Set();
-            professores.forEach(prof => {
-                // Pega todas as disciplinas (colunas 01-04)
-                const disciplinas = [
-                    prof['DISCIPLINA 01'],
-                    prof['DISCIPLINA 02'],
-                    prof['DISCIPLINA 03'],
-                    prof['DISCIPLINA 04'],
-                    prof['DISCIPLINA 05'],
-                    prof['DISCIPLINA 06'],
-                    prof['DISCIPLINA 07'],
-                    prof['DISCIPLINA 08']
-                ];
-                
-                // Adiciona ao set depois de corrigir
-                disciplinas.forEach(d => {
-                    if (d && d.trim() !== '') {
-                        const disciplinaCorrigida = corrigirDisciplina(d);
-                        disciplinasUnicas.add(disciplinaCorrigida);
-                    }
-                });
-            });
-            
-            // Ordena disciplinas alfabeticamente
-            const disciplinasOrdenadas = Array.from(disciplinasUnicas).sort();
-            
-            // Preenche filtro
-            filtroDisciplina.innerHTML = '<option value="all">Todas as disciplinas</option>';
-            disciplinasOrdenadas.forEach(disciplina => {
-                filtroDisciplina.innerHTML += `<option value="${disciplina}">${disciplina}</option>`;
-            });
-            
-            // Processa professores antes de exibir
-            const professoresProcessados = processarProfessores(professores);
-            exibirProfessores(professoresProcessados);
-            
-        } catch (error) {
-            console.error('Erro ao carregar professores:', error);
-            professoresContainer.innerHTML = `
-                <div class="error">
-                    <i class="fas fa-exclamation-triangle"></i>
-                    <p>Erro ao carregar professores.</p>
-                    <p><small>${error.message || 'Verifique a conexão ou a estrutura dos dados'}</small></p>
-                </div>
-            `;
-        }
-    }
-    
-    // Processa professores - corrige dados e formata
-    function processarProfessores(professores) {
-        return professores.map(prof => {
-            // Cria uma cópia para não alterar os dados originais
-            const professorProcessado = { ...prof };
-            
-            // Corrige disciplinas
-            professorProcessado['DISCIPLINA 01'] = corrigirDisciplina(prof['DISCIPLINA 01']);
-            professorProcessado['DISCIPLINA 02'] = corrigirDisciplina(prof['DISCIPLINA 02']);
-            professorProcessado['DISCIPLINA 03'] = corrigirDisciplina(prof['DISCIPLINA 03']);
-            professorProcessado['DISCIPLINA 04'] = corrigirDisciplina(prof['DISCIPLINA 04']);
-            professorProcessado['DISCIPLINA 05'] = corrigirDisciplina(prof['DISCIPLINA 05']);
-            professorProcessado['DISCIPLINA 06'] = corrigirDisciplina(prof['DISCIPLINA 06']);
-            professorProcessado['DISCIPLINA 07'] = corrigirDisciplina(prof['DISCIPLINA 07']);
-            professorProcessado['DISCIPLINA 08'] = corrigirDisciplina(prof['DISCIPLINA 08']);
-            
-            // Processa a foto usando a função converterLinksDrive do api.js
-            if (prof.FOTO && prof.FOTO.trim() !== '') {
-                const fotosConvertidas = converterLinksDrive(prof.FOTO);
-                if (fotosConvertidas.length > 0) {
-                    professorProcessado.FOTO = fotosConvertidas[0]; // Pega a primeira foto
-                }
-            }
-            
-            // Formata experiência
-            if (prof.EXPERIENCIA) {
-                professorProcessado.EXPERIENCIA = formatarExperiencia(prof.EXPERIENCIA);
-            }
-            
-            return professorProcessado;
-        });
-    }
-    
-    // Corrige nomes de disciplinas
+
+    /* =====================================================
+       NORMALIZAÇÃO DE DADOS DOS PROFESSORES
+       ===================================================== */
     function corrigirDisciplina(disciplina) {
         if (!disciplina) return '';
-        
-        const disciplinaTrim = disciplina.trim();
-        if (disciplinaTrim === '') return '';
-        
+        const trim = String(disciplina).trim();
+        if (!trim) return '';
+
         const correcoes = {
             'SOLCIOLOGIA': 'SOCIOLOGIA',
             'RADOSÍNIO LÓGICO': 'RACIOCÍNIO LÓGICO',
@@ -192,230 +69,247 @@ document.addEventListener('DOMContentLoaded', async function() {
             'EDUCAÇÃO AMBIENTAL': 'EDUCAÇÃO AMBIENTAL',
             'LETRAS': 'LÍNGUA PORTUGUESA'
         };
-        
-        const disciplinaUpper = disciplinaTrim.toUpperCase();
-        return correcoes[disciplinaUpper] || disciplinaTrim;
+
+        return correcoes[trim.toUpperCase()] || trim;
     }
-    
-    // Formata experiência
-    function formatarExperiencia(experiencia) {
-        if (!experiencia) return '';
-        
-        // Se já estiver formatado, retorna como está
-        if (typeof experiencia === 'string' && experiencia.includes('anos')) {
-            return experiencia;
-        }
-        
-        // Extrai números da string
-        const match = experiencia.toString().match(/\d+/);
-        if (match) {
-            const anos = match[0];
-            return `${anos} anos de experiência na instituição.`;
-        }
-        
-        return experiencia.toString();
+
+    function formatarExperiencia(exp) {
+        if (!exp) return '';
+        const s = String(exp).trim();
+        if (!s) return '';
+        if (s.toLowerCase().includes('ano')) return s;
+        const match = s.match(/\d+/);
+        return match ? `${match[0]} anos de experiência na instituição.` : s;
     }
-    
-    // Exibe professores
-    function exibirProfessores(professores) {
-        if (!professores || professores.length === 0) {
-            mostrarSemProfessores();
-            return;
-        }
-        
-        professoresContainer.innerHTML = '';
-        
-        professores.forEach(professor => {
-            const professorCard = criarCardProfessor(professor);
-            if (professorCard) {
-                professoresContainer.appendChild(professorCard);
+
+    function extrairDisciplinas(prof) {
+        const lista = [];
+        for (let i = 1; i <= 8; i++) {
+            const chave = `DISCIPLINA 0${i}`;
+            const corrigida = corrigirDisciplina(prof[chave]);
+            if (corrigida && !lista.includes(corrigida)) {
+                lista.push(corrigida);
             }
-        });
+        }
+        return lista;
     }
-    
-    // Cria card de professor
-    function criarCardProfessor(professor) {
-        // Verifica se temos dados mínimos
-        if (!professor.PROFESSORES && !professor.NOME) {
-            console.warn('Professor sem nome:', professor);
-            return null;
+
+    function processarProfessores(listaBruta) {
+        return listaBruta
+            .filter((p) => (p.PROFESSORES && String(p.PROFESSORES).trim()) || (p.NOME && String(p.NOME).trim()))
+            .map((prof) => {
+                const nomeBruto = String(prof.NOME || prof.PROFESSORES || '').trim();
+                const nomeUpper = nomeBruto.toUpperCase();
+
+                const nomesFemininos = [
+                    'MARIA', 'ANA', 'SOLANGE', 'CLARA', 'LUCIA', 'LÚCIA',
+                    'SOFIA', 'JULIA', 'JÚLIA', 'BEATRIZ', 'LUIZA', 'CARLA',
+                    'PATRICIA', 'PATRÍCIA', 'JOSEFA', 'CRISTIANY', 'SHEYLA', 'SOCORRO'
+                ];
+                const ehFeminino =
+                    nomeUpper.startsWith('PROFª') ||
+                    nomeUpper.includes(' PROFA') ||
+                    nomesFemininos.some((n) => nomeUpper.includes(n));
+
+                const titulo = ehFeminino ? 'Profª.' : 'Prof.';
+                const nomeDisplay = nomeBruto.replace(/Profª?\.?\s*/i, '').trim();
+
+                const partes = nomeDisplay.split(/\s+/).filter(Boolean);
+                let iniciais = 'PR';
+                if (partes.length >= 2) {
+                    iniciais = (partes[0][0] + partes[partes.length - 1][0]).toUpperCase();
+                } else if (partes.length === 1) {
+                    iniciais = partes[0].slice(0, 2).toUpperCase();
+                }
+
+                let fotoUrl = '';
+                if (prof.FOTO && String(prof.FOTO).trim() !== '' && typeof window.converterLinksDrive === 'function') {
+                    const convertidas = window.converterLinksDrive(String(prof.FOTO));
+                    if (convertidas && convertidas.length > 0) fotoUrl = convertidas[0];
+                }
+
+                return {
+                    titulo,
+                    nomeDisplay,
+                    iniciais,
+                    fotoUrl,
+                    formacao: String(prof.FORMACAO || '').trim(),
+                    experiencia: formatarExperiencia(prof.EXPERIENCIA),
+                    disciplinas: extrairDisciplinas(prof)
+                };
+            });
+    }
+
+    /* =====================================================
+       RENDERIZAÇÃO DOS CARDS DE PROFESSORES
+       ===================================================== */
+    function mostrarEstado(classe, icone, titulo, detalhe) {
+        const box = el('div', classe);
+        box.appendChild(el('i', `fas ${icone}`, null, { 'aria-hidden': 'true' }));
+        box.appendChild(el('p', null, titulo));
+        if (detalhe) {
+            const pSub = el('p');
+            pSub.appendChild(el('small', null, detalhe));
+            box.appendChild(pSub);
         }
-        
-        const card = document.createElement('div');
-        card.className = 'professor-card';
-        
-        // Extrai disciplinas válidas
-        const disciplinas = [
-            professor['DISCIPLINA 01'],
-            professor['DISCIPLINA 02'], 
-            professor['DISCIPLINA 03'],
-            professor['DISCIPLINA 04'],
-            professor['DISCIPLINA 05'],
-            professor['DISCIPLINA 06'],
-            professor['DISCIPLINA 07'],
-            professor['DISCIPLINA 08']
-        ].filter(d => d && d.trim() !== '');
-        
-        // Usa o nome completo da coluna PROFESSORES
-        let nomeCompleto = professor.NOME || professor.PROFESSORES || 'Professor';
-        
-        // Determina título (Prof./Profª.) baseado no nome
-        let titulo = 'Prof.';
-        const nomeUpper = nomeCompleto.toUpperCase();
-        
-        // Detecção automática de gênero pelo nome
-        const nomesFemininos = ['MARIA', 'ANA', 'SOLANGE', 'CLARA', 'LUCIA', 'LÚCIA', 'SOFIA', 'JULIA', 'JÚLIA', 'BEATRIZ', 'LUIZA', 'CARLA', 'PATRICIA', 'PATRÍCIA'];
-        const contemNomeFeminino = nomesFemininos.some(nome => nomeUpper.includes(nome));
-        
-        if (contemNomeFeminino) {
-            titulo = 'Profª.';
-        }
-        
-        // Se já começar com Profª no nome, usa Profª.
-        if (nomeUpper.startsWith('PROFª') || nomeUpper.includes(' PROFA')) {
-            titulo = 'Profª.';
-        }
-        
-        // Remove qualquer prefixo do nome
-        let nomeDisplay = nomeCompleto.replace(/Profª?\.?\s*/i, '').trim();
-        
-        // Calcula iniciais para fallback
-        const nomePartes = nomeDisplay.split(' ').filter(n => n.trim() !== '');
-        let iniciais = '';
-        if (nomePartes.length >= 2) {
-            iniciais = (nomePartes[0][0] + nomePartes[nomePartes.length - 1][0]).toUpperCase();
-        } else if (nomePartes.length === 1) {
-            iniciais = nomePartes[0].substring(0, 2).toUpperCase();
-        } else {
-            iniciais = 'PR';
-        }
-        
-        // Verifica se tem foto processada
-        const temFoto = professor.FOTO && professor.FOTO.trim() !== '';
-        
-        // Determina área principal (primeira disciplina)
-        const areaPrincipal = disciplinas.length > 0 ? disciplinas[0] : '';
-        
-        // Monta o HTML do card
-        card.innerHTML = `
-            <div class="professor-header">
-                <div class="professor-avatar ${temFoto ? 'has-foto' : 'no-foto'}">
-                    ${temFoto ? 
-                        `<img src="${professor.FOTO}" alt="${nomeDisplay}" class="professor-foto-real">` 
-                        : iniciais
-                    }
-                </div>
-                <h3 class="professor-nome">${titulo} ${nomeDisplay}</h3>
-                <p class="professor-area">${areaPrincipal}</p>
-            </div>
-            <div class="professor-info">
-                ${professor.FORMACAO ? `
-                    <div class="professor-formacao">
-                        <i class="fas fa-graduation-cap"></i>
-                        <span>${professor.FORMACAO}</span>
-                    </div>
-                ` : ''}
-                
-                ${professor.EXPERIENCIA ? `
-                    <div class="professor-experiencia">
-                        <i class="fas fa-calendar-alt"></i>
-                        <span>${professor.EXPERIENCIA}</span>
-                    </div>
-                ` : ''}
-                
-                ${disciplinas.length > 0 ? `
-                    <div class="professor-disciplinas">
-                        <h4><i class="fas fa-book"></i> Disciplinas:</h4>
-                        <div class="disciplinas-list">
-                            ${disciplinas.map(d => `
-                                <div class="disciplina-item">
-                                    <i class="fas fa-check"></i>
-                                    <span>${d}</span>
-                                </div>
-                            `).join('')}
-                        </div>
-                    </div>
-                ` : '<p class="sem-disciplinas">Disciplinas não informadas</p>'}
-            </div>
-        `;
-        
-        // Adiciona classe baseada na área principal para diferentes cores
+        professoresContainer.replaceChildren(box);
+    }
+
+    function criarCardProfessor(prof) {
+        const card = el('article', 'professor-card');
+        const areaPrincipal = prof.disciplinas[0] || '';
         const areaUpper = areaPrincipal.toUpperCase();
-        if (areaUpper.includes('PORTUGUÊS') || areaUpper.includes('LITERATURA') || areaUpper.includes('REDAÇÃO') || areaUpper.includes('LETRAS')) {
+
+        if (/PORTUGUÊS|LITERATURA|REDAÇÃO|LETRAS|INGLÊS|ESPANHOL/.test(areaUpper)) {
             card.classList.add('professor-linguas');
-        } else if (areaUpper.includes('MATEMÁTICA') || areaUpper.includes('FÍSICA') || areaUpper.includes('RACIOCÍNIO') || areaUpper.includes('QUÍMICA')) {
+        } else if (/MATEMÁTICA|FÍSICA|RACIOCÍNIO|QUÍMICA/.test(areaUpper)) {
             card.classList.add('professor-exatas');
-        } else if (areaUpper.includes('HISTÓRIA') || areaUpper.includes('SOCIOLOGIA') || areaUpper.includes('FILOSOFIA') || areaUpper.includes('GEOGRAFIA')) {
+        } else if (/HISTÓRIA|SOCIOLOGIA|FILOSOFIA|GEOGRAFIA/.test(areaUpper)) {
             card.classList.add('professor-humanas');
-        } else if (areaUpper.includes('CIÊNCIAS') || areaUpper.includes('BIOLOGIA') || areaUpper.includes('EDUCAÇÃO AMBIENTAL')) {
+        } else if (/CIÊNCIAS|BIOLOGIA|AMBIENTAL/.test(areaUpper)) {
             card.classList.add('professor-ciencias');
         }
-        
-        // Se tem foto, adiciona tratamento de erro
-        if (temFoto) {
-            const avatarImg = card.querySelector('.professor-foto-real');
-            if (avatarImg) {
-                avatarImg.addEventListener('error', function() {
-                    // Se a foto falhar, mostra as iniciais
-                    const avatarDiv = this.parentElement;
-                    avatarDiv.classList.remove('has-foto');
-                    avatarDiv.classList.add('no-foto');
-                    avatarDiv.innerHTML = iniciais;
-                });
-            }
+
+        // Cabeçalho do card
+        const header = el('div', 'professor-header');
+        const avatar = el('div', `professor-avatar ${prof.fotoUrl ? 'has-foto' : 'no-foto'}`);
+
+        if (prof.fotoUrl) {
+            const img = el('img', 'professor-foto-real', null, {
+                src: prof.fotoUrl,
+                alt: `${prof.titulo} ${prof.nomeDisplay}`,
+                loading: 'lazy'
+            });
+            img.onerror = () => {
+                avatar.classList.remove('has-foto');
+                avatar.classList.add('no-foto');
+                avatar.textContent = prof.iniciais;
+            };
+            avatar.appendChild(img);
+        } else {
+            avatar.textContent = prof.iniciais;
         }
-        
+
+        header.appendChild(avatar);
+        header.appendChild(el('h3', 'professor-nome', `${prof.titulo} ${prof.nomeDisplay}`));
+        if (areaPrincipal) {
+            header.appendChild(el('p', 'professor-area', areaPrincipal));
+        }
+        card.appendChild(header);
+
+        // Corpo com formação, experiência e disciplinas
+        const info = el('div', 'professor-info');
+
+        if (prof.formacao) {
+            const formRow = el('div', 'professor-formacao');
+            formRow.appendChild(el('i', 'fas fa-graduation-cap', null, { 'aria-hidden': 'true' }));
+            formRow.appendChild(el('span', null, prof.formacao));
+            info.appendChild(formRow);
+        }
+
+        if (prof.experiencia) {
+            const expRow = el('div', 'professor-experiencia');
+            expRow.appendChild(el('i', 'fas fa-calendar-alt', null, { 'aria-hidden': 'true' }));
+            expRow.appendChild(el('span', null, prof.experiencia));
+            info.appendChild(expRow);
+        }
+
+        if (prof.disciplinas.length > 0) {
+            const discWrap = el('div', 'professor-disciplinas');
+            const h4 = el('h4');
+            h4.appendChild(el('i', 'fas fa-book', null, { 'aria-hidden': 'true' }));
+            h4.appendChild(document.createTextNode(' Disciplinas:'));
+            discWrap.appendChild(h4);
+
+            const list = el('div', 'disciplinas-list');
+            prof.disciplinas.forEach((d) => {
+                const tag = el('span', 'disciplina-item');
+                tag.appendChild(el('i', 'fas fa-check', null, { 'aria-hidden': 'true' }));
+                tag.appendChild(document.createTextNode(' ' + d));
+                list.appendChild(tag);
+            });
+            discWrap.appendChild(list);
+            info.appendChild(discWrap);
+        } else {
+            info.appendChild(el('p', 'sem-disciplinas', 'Disciplinas não informadas'));
+        }
+
+        card.appendChild(info);
         return card;
     }
-    
-    // Filtra professores por disciplina
-    filtroDisciplina.addEventListener('change', async function() {
-        try {
-            const professores = await fetchData('HORARIOS', 'PROFESSORES');
-            const professoresProcessados = processarProfessores(professores);
-            
-            if (this.value === 'all') {
-                exibirProfessores(professoresProcessados);
-            } else {
-                const filtrados = professoresProcessados.filter(prof => {
-                    const disciplinas = [
-                        prof['DISCIPLINA 01'],
-                        prof['DISCIPLINA 02'],
-                        prof['DISCIPLINA 03'],
-                        prof['DISCIPLINA 04'],
-                        prof['DISCIPLINA 05'],
-                        prof['DISCIPLINA 06'],
-                        prof['DISCIPLINA 07'],
-                        prof['DISCIPLINA 08']
-                    ];
-                    return disciplinas.some(d => d && d.trim() === this.value);
-                });
-                
-                exibirProfessores(filtrados);
-            }
-        } catch (error) {
-            console.error('Erro ao filtrar professores:', error);
-            professoresContainer.innerHTML = `
-                <div class="error">
-                    <i class="fas fa-exclamation-triangle"></i>
-                    <p>Erro ao filtrar professores.</p>
-                    <p><small>${error.message}</small></p>
-                </div>
-            `;
+
+    function exibirProfessores(lista) {
+        if (!lista.length) {
+            mostrarEstado('sem-dados', 'fa-user-graduate', 'Nenhum professor encontrado com esse filtro.');
+            if (statusEl) statusEl.textContent = 'Nenhum professor encontrado.';
+            return;
         }
-    });
-    
-    // Mensagem sem professores
-    function mostrarSemProfessores() {
-        professoresContainer.innerHTML = `
-            <div class="sem-dados">
-                <i class="fas fa-user-graduate fa-3x"></i>
-                <p>Nenhum professor cadastrado.</p>
-                <p><small>Adicione professores na aba PROFESSORES da planilha HORARIOS</small></p>
-            </div>
-        `;
+
+        const frag = document.createDocumentFragment();
+        lista.forEach((prof) => frag.appendChild(criarCardProfessor(prof)));
+        professoresContainer.replaceChildren(frag);
+
+        if (statusEl) {
+            statusEl.textContent = `${lista.length} ${lista.length === 1 ? 'professor exibido' : 'professores exibidos'}.`;
+        }
     }
-    
-    // Inicializa
-    init();
-});
+
+    /* =====================================================
+       FILTRAGEM EM MEMÓRIA
+       ===================================================== */
+    function aplicarFiltros() {
+        const discSel = filtroDisciplina.value;
+        const termo = (searchProfessor ? searchProfessor.value : '').trim().toLowerCase();
+
+        const filtrados = professoresCache.filter((prof) => {
+            const bateDisc = discSel === 'all' || prof.disciplinas.includes(discSel);
+            const bateNome = !termo || prof.nomeDisplay.toLowerCase().includes(termo);
+            return bateDisc && bateNome;
+        });
+
+        exibirProfessores(filtrados);
+    }
+
+    filtroDisciplina.onchange = aplicarFiltros;
+    if (searchProfessor) searchProfessor.oninput = aplicarFiltros;
+
+    /* =====================================================
+       CARREGAMENTO INICIAL
+       ===================================================== */
+    async function carregarProfessores() {
+        mostrarEstado('loading', 'fa-spinner fa-spin', 'Carregando professores...');
+
+        if (typeof window.fetchData !== 'function') {
+            mostrarEstado('error', 'fa-exclamation-triangle', 'Serviço de dados indisponível no momento.');
+            return;
+        }
+
+        try {
+            const dados = await window.fetchData('HORARIOS', 'PROFESSORES');
+            if (!Array.isArray(dados) || dados.length === 0) {
+                mostrarEstado('sem-dados', 'fa-user-graduate', 'Nenhum professor cadastrado.', 'Adicione professores na aba PROFESSORES da planilha HORARIOS.');
+                return;
+            }
+
+            professoresCache = processarProfessores(dados);
+
+            const disciplinasUnicas = new Set();
+            professoresCache.forEach((p) => p.disciplinas.forEach((d) => disciplinasUnicas.add(d)));
+
+            const fragOpts = document.createDocumentFragment();
+            fragOpts.appendChild(el('option', null, 'Todas as disciplinas', { value: 'all' }));
+            Array.from(disciplinasUnicas)
+                .sort((a, b) => a.localeCompare(b, 'pt-BR'))
+                .forEach((d) => fragOpts.appendChild(el('option', null, d, { value: d })));
+            filtroDisciplina.replaceChildren(fragOpts);
+
+            exibirProfessores(professoresCache);
+        } catch (error) {
+            console.error('Sobre: erro ao carregar professores:', error);
+            mostrarEstado('error', 'fa-exclamation-triangle', 'Erro ao carregar professores.', error.message || 'Verifique a conexão ou a estrutura dos dados.');
+        }
+    }
+
+    initDiretoriaFallbacks();
+    carregarProfessores();
+};

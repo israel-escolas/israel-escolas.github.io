@@ -1,0 +1,226 @@
+<!-- pages/home.html -->
+
+<!-- 1. HERO (teaser grande) -->
+<section class="hero" style="--img:url('/assets/img/EE_MARIANA_CAVALCANTI.webp')" aria-labelledby="hero-titulo">
+    <div class="container hero-inner">
+        <h1 id="hero-titulo">Escola Estadual Mariana Cavalcanti</h1>
+        <a class="btn-cta" href="#/sobre" data-page="sobre">Saiba +</a>
+    </div>
+</section>
+
+<!-- 2. TRÊS CARDS PRINCIPAIS -->
+<section class="container section" aria-label="Acessos principais">
+    <div class="cards-3">
+        <a class="card" href="#documentos" data-page="documentos">
+            <span class="card-icon"><i class="fas fa-graduation-cap"></i></span>
+            <h2>Documentos</h2>
+            <p>Solicite declarações, históricos escolares, certificados e outros documentos da vida escolar.</p>
+        </a>
+        <a class="card" href="#/informacoes" data-page="informacoes">
+            <span class="card-icon"><i class="fas fa-user-plus"></i></span>
+            <h2>Matrículas</h2>
+            <p>Veja prazos, documentos e como garantir a vaga do estudante.</p>
+        </a>
+        <a class="card" href="#/eventos" data-page="eventos">
+            <span class="card-icon"><i class="fas fa-calendar-alt"></i></span>
+            <h2>Eventos</h2>
+            <p>Feira de ciências, laboratório, preparação para o ENEM e ações da comunidade.</p>
+        </a>
+    </div>
+</section>
+
+<!-- 3. FAIXA ESCURA: ACESSO RÁPIDO -->
+<section class="band-dark" aria-labelledby="rapido-titulo">
+    <div class="container">
+        <h2 id="rapido-titulo" class="sr-only">Acesso rápido</h2>
+        <div class="quick">
+            <a href="#/horarios" data-page="horarios"><i class="fas fa-clock"></i><span>Horários</span></a>
+            <a href="#/calendario" data-page="calendario"><i class="fas fa-calendar-alt"></i><span>Calendário</span></a>
+            <a href="#/focoEnem" data-page="focoEnem"><i class="fas fa-clipboard-check"></i><span>ENEM</span></a>
+            <a href="#/contato" data-page="contato"><i class="fas fa-envelope"></i><span>Contato</span></a>
+        </div>
+    </div>
+</section>
+
+<!-- 4. SLIDER DE DESTAQUES -->
+<section class="container section" aria-roledescription="carrossel" aria-label="Destaques">
+    <div class="slider" id="slider">
+        <button class="slider-btn prev" type="button" aria-label="Slide anterior"><i class="fas fa-chevron-left"></i></button>
+        <button class="slider-btn next" type="button" aria-label="Próximo slide"><i class="fas fa-chevron-right"></i></button>
+
+        <div class="slider-viewport">
+            <div class="slider-track">
+                <article class="slide" style="--img:url('/assets/img/eventos/matriculas.png')">
+                    <div class="slide-caption">
+                        <h2>Matrículas abertas</h2>
+                        <p>Acompanhe prazos e documentos necessários.</p>
+                        <a class="btn-cta" href="#/informacoes" data-page="informacoes" data-section="matriculas" tabindex="-1">Saiba como</a>
+                    </div>
+                </article>
+                <article class="slide" style="--img:url('/assets/img/Escola_Entrada.jpg')">
+                    <div class="slide-caption">
+                        <h2>Conheça a nossa estrutura</h2>
+                        <p>Salas, laboratório e espaços de convivência.</p>
+                        <a class="btn-cta" href="#/informacoes" data-page="informacoes" data-section="estrutura" tabindex="-1">Ver estrutura</a>
+                    </div>
+                </article>
+                <article class="slide" style="--img:url('/assets/img/eventos/enem.jpg')">
+                    <div class="slide-caption">
+                        <h2>Prepare-se para o ENEM</h2>
+                        <p>Materiais e vídeos para estudar com a escola.</p>
+                        <a class="btn-cta" href="#/focoEnem" data-page="focoEnem" tabindex="-1">Estudar agora</a>
+                    </div>
+                </article>
+            </div>
+        </div>
+
+        <div class="slider-dots" role="tablist" aria-label="Escolher slide"></div>
+    </div>
+</section>
+
+<!-- 5. CHAMADA ESCURA (Comunicados Ativos Dinâmicos) -->
+<section class="band-dark band-link" aria-labelledby="homeComunicadosHeading">
+    <div class="container">
+        <div class="home-comunicado-bar" id="homeComunicadoBar">
+            <div class="home-comunicado-main">
+                <div class="home-comunicado-top">
+                    <span class="highlight-label" id="homeComBadge">
+                        <i class="fas fa-bullhorn" aria-hidden="true"></i> Comunicados
+                    </span>
+                    <span class="home-comunicado-data" id="homeComData"></span>
+                </div>
+
+                <a href="#/comunicados" data-page="comunicados" class="home-comunicado-link" id="homeComLink">
+                    <h2 id="homeComunicadosHeading" class="highlight-title">
+                        Confira os avisos para estudantes e famílias
+                    </h2>
+                    <p class="home-comunicado-resumo" id="homeComResumo" hidden></p>
+                </a>
+            </div>
+
+            <div class="home-comunicado-actions">
+                <div class="home-comunicado-nav" id="homeComNav" hidden>
+                    <button type="button" class="home-com-nav-btn" id="homeComPrev" aria-label="Comunicado anterior">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <span class="home-com-counter" id="homeComCounter">1 / 1</span>
+                    <button type="button" class="home-com-nav-btn" id="homeComNext" aria-label="Próximo comunicado">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+
+                <a href="#/comunicados" data-page="comunicados" class="btn-cta home-com-btn-todos">
+                    Ver avisos <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 6. NOTÍCIAS -->
+<section class="container section" aria-labelledby="noticias-titulo">
+    <h2 id="noticias-titulo" class="section-title">Notícias</h2>
+
+    <div class="news" id="homeNewsGrid">
+        <a class="news-card" href="#/comunicados" data-page="comunicados">
+            <div class="media" ></div>
+            <div class="news-body">
+                <time datetime="">Carregando...</time>
+                <h3>Carregando notícias...</h3>
+                <p>Aguarde enquanto buscamos as últimas novidades da escola.</p>
+            </div>
+        </a>
+        <a class="news-card" href="#/comunicados" data-page="comunicados">
+            <div class="media" "></div>
+            <div class="news-body">
+                <time datetime="">Carregando...</time>
+                <h3>Carregando notícias...</h3>
+                <p>Aguarde enquanto buscamos as últimas novidades da escola.</p>
+            </div>
+        </a>
+        <a class="news-card" href="#/comunicados" data-page="comunicados">
+            <div class="media"></div>
+            <div class="news-body">
+                <time datetime="">Carregando...</time>
+                <h3>Carregando notícias...</h3>
+                <p>Aguarde enquanto buscamos as últimas novidades da escola.</p>
+            </div>
+        </a>
+        <a class="news-card" href="#/comunicados" data-page="comunicados">
+            <div class="media"></div>
+            <div class="news-body">
+                <time datetime="">Carregando...</time>
+                <h3>Carregando notícias...</h3>
+                <p>Aguarde enquanto buscamos as últimas novidades da escola.</p>
+            </div>
+        </a>
+    </div>
+
+    <div class="center">
+        <a href="#/comunicados" data-page="comunicados" data-tab="noticias" class="btn-mais-noticias btn-outline">
+            + Notícias
+        </a>
+    </div>
+</section>
+
+<!-- MODAL PARA LEITURA COMPLETA DA NOTÍCIA NA HOME -->
+<dialog id="homeNoticiaModal" class="home-noticia-modal" aria-labelledby="homeModalTitulo">
+    <div class="home-modal-box">
+        <button type="button" class="home-modal-close" id="homeModalClose" aria-label="Fechar notícia">
+            <i class="fas fa-times" aria-hidden="true"></i>
+        </button>
+
+        <div class="home-modal-carousel">
+            <div class="home-modal-track" id="homeModalTrack"></div>
+
+            <button type="button" class="home-modal-arrow prev" id="homeModalPrev" aria-label="Foto anterior">
+                <i class="fas fa-chevron-left" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="home-modal-arrow next" id="homeModalNext" aria-label="Próxima foto">
+                <i class="fas fa-chevron-right" aria-hidden="true"></i>
+            </button>
+
+            <span class="home-modal-counter" id="homeModalCounter">1 / 1</span>
+
+            <button type="button" class="home-modal-expand" id="homeModalExpand" aria-label="Ampliar foto em tela cheia" title="Ampliar imagem">
+                <i class="fas fa-expand" aria-hidden="true"></i>
+            </button>
+        </div>
+
+        <div class="home-modal-thumbs" id="homeModalThumbs"></div>
+
+        <div class="home-modal-body">
+            <div class="home-modal-meta">
+                <span id="homeModalData"></span>
+                <span id="homeModalLegenda"></span>
+            </div>
+            <h3 id="homeModalTitulo"></h3>
+            <p id="homeModalConteudo"></p>
+            <div class="home-modal-actions">
+                <a href="#" id="homeModalLink" target="_blank" rel="noopener noreferrer" class="btn-cta">
+                    Acessar matéria completa <i class="fas fa-external-link-alt" aria-hidden="true"></i>
+                </a>
+                <a href="#/comunicados" data-page="comunicados" data-tab="noticias" id="homeModalVerTodas" class="btn-outline">
+                    Ver todas as notícias
+                </a>
+            </div>
+        </div>
+    </div>
+</dialog>
+
+<!-- 8. BANNERS DE LINKS EXTERNOS -->
+<section class="container section" aria-label="Links úteis">
+    <div class="banners">
+        <a href="https://sigeduc.rn.gov.br/matricula/"
+        class="banner"
+        target="_blank"
+        rel="noopener noreferrer">
+
+            <img src="assets/img/logo-sigeduc.png" class="iconCardHome" alt="SIGEduc">
+            <span>SIGEDUC</span>
+
+        </a>
+        <a href="#documentos" data-page="documentos" class="banner"><i class="fas fa-comments"></i><span>Solicitação de documentos</span></a>
+        <a href="#portal"  data-page="portal" class="banner"><i class="fas fa-laptop"></i><span>Área do Usuário</span></a>
+    </div>
+</section>

@@ -1,0 +1,247 @@
+<!-- pages/contato.html -->
+<div class="contato-page">
+
+    <!-- 1. HERO -->
+    <section class="hero-contato" aria-labelledby="contato-titulo">
+        <div class="container">
+            <span class="contato-badge" id="statusAtendimento">
+                <i class="fas fa-circle" aria-hidden="true"></i> Verificando horário...
+            </span>
+            <h1 id="contato-titulo"><i class="fas fa-headset" aria-hidden="true"></i> Fale Conosco</h1>
+            <p>Estamos à disposição para atender estudantes, famílias e a comunidade escolar.</p>
+        </div>
+    </section>
+
+    <!-- 2. INFORMAÇÕES E FORMULÁRIO -->
+    <section class="contato-section">
+        <div class="container">
+            <div class="contato-grid">
+
+                <!-- Coluna Esquerda: Canais de Atendimento -->
+                <div class="contato-info">
+                    <h2><i class="fas fa-address-book" aria-hidden="true"></i> Canais de Atendimento</h2>
+
+                    <div class="info-card">
+                        <div class="info-icon"><i class="fas fa-school" aria-hidden="true"></i></div>
+                        <div class="info-content">
+                            <h3>Escola Estadual Mariana Cavalcanti</h3>
+                            <p id="textoEndereco">Av. Senhora Santana, 09 - Centro, Luís Gomes - RN, CEP: 59940-000</p>
+                            <div class="info-actions">
+                                <button type="button" class="btn-mini" data-copy="Av. Senhora Santana, 09 - Centro, Luís Gomes - RN, CEP: 59940-000">
+                                    <i class="far fa-copy" aria-hidden="true"></i> Copiar endereço
+                                </button>
+                                <a href="#mapaEscola" class="btn-mini" id="btnIrMapa">
+                                    <i class="fas fa-map-pin" aria-hidden="true"></i> Ver no mapa
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="info-card">
+                        <div class="info-icon"><i class="fas fa-phone-alt" aria-hidden="true"></i></div>
+                        <div class="info-content">
+                            <h3>Telefone &amp; WhatsApp</h3>
+                            <p><strong>(84) 3382-2270</strong> / <strong>(84) 99974-6224</strong></p>
+                            <div class="info-actions">
+                                <a href="tel:+558433822270" class="btn-mini">
+                                    <i class="fas fa-phone" aria-hidden="true"></i> Ligar
+                                </a>
+                                <a href="https://wa.me/5584999746224" target="_blank" rel="noopener noreferrer" class="btn-mini whatsapp">
+                                    <i class="fab fa-whatsapp" aria-hidden="true"></i> WhatsApp
+                                </a>
+                                <button type="button" class="btn-mini" data-copy="(84) 3382-2270">
+                                    <i class="far fa-copy" aria-hidden="true"></i> Copiar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="info-card">
+                        <div class="info-icon"><i class="fas fa-envelope" aria-hidden="true"></i></div>
+                        <div class="info-content">
+                            <h3>E-mail Institucional</h3>
+                            <p class="email-quebra"><strong>eemarianacavalcanti@educar.rn.gov.br</strong></p>
+                            <div class="info-actions">
+                                <a href="mailto:eemarianacavalcanti@educar.rn.gov.br" class="btn-mini">
+                                    <i class="fas fa-paper-plane" aria-hidden="true"></i> Enviar e-mail
+                                </a>
+                                <button type="button" class="btn-mini" data-copy="eemarianacavalcanti@educar.rn.gov.br">
+                                    <i class="far fa-copy" aria-hidden="true"></i> Copiar e-mail
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="info-card">
+                        <div class="info-icon"><i class="fas fa-clock" aria-hidden="true"></i></div>
+                        <div class="info-content">
+                            <h3>Horário de Funcionamento</h3>
+                            <p><strong>Secretaria, Biblioteca e Direção:</strong></p>
+                            <p>Segunda a Sexta-feira, das <strong>07h00 às 17h15</strong></p>
+                        </div>
+                    </div>
+
+                    <!-- Redes Sociais -->
+                    <div class="redes-sociais">
+                        <h3><i class="fas fa-share-alt" aria-hidden="true"></i> Redes Sociais</h3>
+                        <div class="redes-links">
+                            <a href="https://www.facebook.com/profile.php?id=100057498128093" class="rede-social facebook" title="Facebook" aria-label="Facebook" target="_blank" rel="noopener noreferrer">
+                                <i class="fab fa-facebook-f" aria-hidden="true"></i>
+                            </a>
+                            <a href="https://www.instagram.com/eemarianacavalcanti/" class="rede-social instagram" title="Instagram" aria-label="Instagram" target="_blank" rel="noopener noreferrer">
+                                <i class="fab fa-instagram" aria-hidden="true"></i>
+                            </a>
+                            <a href="https://www.youtube.com/@E.E.MarianaCavalcanti/shorts" class="rede-social youtube" title="YouTube" aria-label="YouTube" target="_blank" rel="noopener noreferrer">
+                                <i class="fab fa-youtube" aria-hidden="true"></i>
+                            </a>
+                            <a href="https://wa.me/5584999746224" class="rede-social whatsapp" title="WhatsApp" aria-label="WhatsApp" target="_blank" rel="noopener noreferrer">
+                                <i class="fab fa-whatsapp" aria-hidden="true"></i>
+                            </a>
+                            <a href="mailto:eemarianacavalcanti@educar.rn.gov.br" class="rede-social email" title="E-mail" aria-label="E-mail">
+                                <i class="fas fa-envelope" aria-hidden="true"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Coluna Direita: Formulário Inteligente -->
+                <div class="contato-form">
+                    <h2><i class="fas fa-paper-plane" aria-hidden="true"></i> Envie uma Mensagem</h2>
+                    <p>Preencha os dados abaixo para iniciar o atendimento direto pelo WhatsApp da escola.</p>
+
+                    <div id="contatoFeedback" class="contato-feedback" role="status" aria-live="polite"></div>
+
+                    <form id="formContato" novalidate>
+                        <div class="form-group">
+                            <label for="nome"><i class="fas fa-user" aria-hidden="true"></i> Nome Completo *</label>
+                            <input type="text" id="nome" name="nome" required placeholder="Digite seu nome completo">
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="telefone"><i class="fas fa-phone" aria-hidden="true"></i> Telefone / WhatsApp</label>
+                                <input type="tel" id="telefone" name="telefone" placeholder="(84) 99999-9999" maxlength="15">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="email"><i class="fas fa-envelope" aria-hidden="true"></i> E-mail</label>
+                                <input type="email" id="email" name="email" placeholder="seu@email.com">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="assunto"><i class="fas fa-tag" aria-hidden="true"></i> Assunto *</label>
+                            <select id="assunto" name="assunto" required>
+                                <option value="" disabled selected>Selecione um assunto</option>
+                                <option value="Matrícula / Transferência">Matrícula / Transferência</option>
+                                <option value="Declaração / Histórico Escolar">Declaração / Histórico Escolar</option>
+                                <option value="Informações Gerais">Informações Gerais</option>
+                                <option value="Contato com Coordenação / Professor">Contato com Coordenação / Professor</option>
+                                <option value="Contato com Direção">Contato com Direção</option>
+                                <option value="Sugestão ou Reclamação">Sugestão ou Reclamação</option>
+                                <option value="Outro Assunto">Outro Assunto</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="label-between">
+                                <label for="mensagem"><i class="fas fa-comment-dots" aria-hidden="true"></i> Mensagem *</label>
+                                <span class="char-counter" id="charCounter">0 / 600</span>
+                            </div>
+                            <textarea id="mensagem" name="mensagem" rows="5" maxlength="600" required placeholder="Escreva sua dúvida ou solicitação..."></textarea>
+                        </div>
+
+                        <div class="form-group checkbox-group">
+                            <input type="checkbox" id="newsletter" name="newsletter">
+                            <label for="newsletter">Desejo receber avisos e comunicados da escola pelo WhatsApp</label>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn-enviar">
+                                <i class="fab fa-whatsapp" aria-hidden="true"></i> Enviar via WhatsApp
+                            </button>
+                            <button type="button" class="btn-secundario" id="btnCopiarMensagem" title="Copiar mensagem formatada">
+                                <i class="far fa-copy" aria-hidden="true"></i> Copiar texto
+                            </button>
+                        </div>
+
+                        <p class="form-nota"><small>* Campos obrigatórios. O envio abre o WhatsApp com sua mensagem já preenchida.</small></p>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. PERGUNTAS FREQUENTES (FAQ) -->
+    <section class="faq-section" aria-labelledby="faq-titulo">
+        <div class="container">
+            <h2 id="faq-titulo"><i class="fas fa-question-circle" aria-hidden="true"></i> Dúvidas Frequentes</h2>
+            <div class="faq-container" id="faqContainer">
+                <div class="faq-item">
+                    <button type="button" class="faq-pergunta" aria-expanded="false">
+                        <span>Quais documentos são necessários para matrícula ou transferência?</span>
+                        <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                    </button>
+                    <div class="faq-resposta">
+                        <p>Certidão de nascimento ou RG, CPF do estudante, comprovante de residência atualizado, histórico escolar (ou declaração provisória) e documentos do responsável legal (para menores de 18 anos).</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button type="button" class="faq-pergunta" aria-expanded="false">
+                        <span>Como solicitar declaração de vínculo ou histórico escolar?</span>
+                        <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                    </button>
+                    <div class="faq-resposta">
+                        <p>Você pode solicitar presencialmente na secretaria da escola (segunda a sexta, das 07h00 às 17h15) ou enviar uma mensagem pelo formulário acima selecionando o assunto "Declaração / Histórico Escolar".</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button type="button" class="faq-pergunta" aria-expanded="false">
+                        <span>Onde acompanho os horários de aula e o calendário escolar?</span>
+                        <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                    </button>
+                    <div class="faq-resposta">
+                        <p>Os horários de todas as turmas e o calendário letivo ficam disponíveis diretamente aqui no portal, nas abas <strong>Horários</strong> e <strong>Calendário</strong> do menu lateral.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. MAPA INTERATIVO -->
+    <section class="mapa-section" id="mapaEscola" aria-labelledby="mapa-titulo">
+        <div class="container">
+            <div class="mapa-topo">
+                <h2 id="mapa-titulo"><i class="fas fa-map-marked-alt" aria-hidden="true"></i> Como Chegar</h2>
+                <div class="mapa-controles">
+                    <button type="button" class="btn-mapa active" data-layer="satelite">
+                        <i class="fas fa-satellite" aria-hidden="true"></i> Satélite
+                    </button>
+                    <button type="button" class="btn-mapa" data-layer="ruas">
+                        <i class="fas fa-road" aria-hidden="true"></i> Mapa de Ruas
+                    </button>
+                    <button type="button" class="btn-mapa" id="btnCentralizarMapa">
+                        <i class="fas fa-crosshairs" aria-hidden="true"></i> Centralizar
+                    </button>
+                </div>
+            </div>
+
+            <div class="mapa-wrapper">
+                <div id="map" role="region" aria-label="Mapa da localização da escola"></div>
+                <div class="mapa-legenda">
+                    <p><i class="fas fa-info-circle" aria-hidden="true"></i> Localizada no centro de Luís Gomes - RN, próximo ao Ginásio Pedro Germano da Silva.</p>
+                    <a href="https://maps.google.com/maps?q=-6.415931806025811,-38.386494279584966&z=19&t=k"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="btn-rota">
+                        <i class="fas fa-directions" aria-hidden="true"></i> Abrir rota no Google Maps
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</div>

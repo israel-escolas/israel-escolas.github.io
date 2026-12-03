@@ -1,0 +1,185 @@
+<!-- pages/documentos.html -->
+<div class="documentos-page">
+
+    <!-- HERO -->
+    <section class="page-hero">
+        <div class="container">
+            <h1><i class="fas fa-file-alt" aria-hidden="true"></i> Solicitação de Documentos</h1>
+            <p>Escolha o documento desejado, preencha seus dados e envie o requerimento direto para a Secretaria Escolar.</p>
+        </div>
+    </section>
+
+    <section class="container section docs-section">
+
+        <!-- AVISOS E PRAZOS IMPORTANTES -->
+        <div class="docs-info-grid" aria-label="Informações importantes sobre prazos e retirada">
+            <div class="docs-info-card destaque">
+                <div class="docs-info-icon"><i class="fas fa-hourglass-half"></i></div>
+                <div>
+                    <h3>Prazo de Entrega: até 15 dias úteis</h3>
+                    <p>Históricos escolares, certificados e transferências passam por conferência de pasta e assinatura da direção.</p>
+                </div>
+            </div>
+
+            <div class="docs-info-card">
+                <div class="docs-info-icon"><i class="fas fa-file-invoice"></i></div>
+                <div>
+                    <h3>Declarações Simples</h3>
+                    <p>Declaração de matrícula, frequência ou vínculo escolar ficam prontas em até <strong>2 a 3 dias úteis</strong>.</p>
+                </div>
+            </div>
+
+            <div class="docs-info-card">
+                <div class="docs-info-icon"><i class="fas fa-id-card"></i></div>
+                <div>
+                    <h3>Documentos para Retirada</h3>
+                    <p>Apresentar documento oficial com foto. Para menores de 18 anos, a retirada deve ser feita pelo responsável legal.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ÁREA PRINCIPAL: ESCOLHA + FORMULÁRIO -->
+        <div class="docs-layout">
+
+            <!-- COLUNA ESQUERDA: CATÁLOGO CLICÁVEL DE DOCUMENTOS -->
+            <div class="docs-catalogo">
+                <h2 class="docs-subtitulo">
+                    <span class="passo-badge">1</span> Selecione o documento
+                </h2>
+
+                <div class="docs-cards-lista" id="docsCardsLista" role="radiogroup" aria-label="Tipos de documentos">
+                    <button type="button" class="doc-opcao-card active" data-doc="Declaração de Matrícula / Vínculo" data-prazo="Até 3 dias úteis" data-requisitos="Documento oficial com foto do estudante ou responsável na retirada.">
+                        <div class="doc-opcao-topo">
+                            <i class="fas fa-user-check"></i>
+                            <span class="doc-prazo-pill rapido">Até 3 dias úteis</span>
+                        </div>
+                        <h3>Declaração de Matrícula</h3>
+                        <p>Comprova que o estudante está regularmente matriculado no ano letivo atual.</p>
+                    </button>
+
+                    <button type="button" class="doc-opcao-card" data-doc="Histórico Escolar" data-prazo="Até 15 dias úteis" data-requisitos="RG e CPF do estudante (e do responsável, se menor). Para ex-alunos, informar o ano de conclusão.">
+                        <div class="doc-opcao-topo">
+                            <i class="fas fa-scroll"></i>
+                            <span class="doc-prazo-pill">Até 15 dias úteis</span>
+                        </div>
+                        <h3>Histórico Escolar</h3>
+                        <p>Registro completo das notas, frequência e séries cursadas na instituição.</p>
+                    </button>
+
+                    <button type="button" class="doc-opcao-card" data-doc="Declaração de Transferência" data-prazo="Até 15 dias úteis" data-requisitos="Presença do responsável legal (para menores de 18 anos) com RG e CPF.">
+                        <div class="doc-opcao-topo">
+                            <i class="fas fa-exchange-alt"></i>
+                            <span class="doc-prazo-pill">Até 15 dias úteis</span>
+                        </div>
+                        <h3>Transferência Escolar</h3>
+                        <p>Guia de transferência e histórico parcial para mudança de unidade de ensino.</p>
+                    </button>
+
+                    <button type="button" class="doc-opcao-card" data-doc="Certificado de Conclusão do Ensino Médio" data-prazo="Até 15 dias úteis" data-requisitos="RG, CPF e Certidão de Nascimento/Casamento atualizada do concluinte.">
+                        <div class="doc-opcao-topo">
+                            <i class="fas fa-award"></i>
+                            <span class="doc-prazo-pill">Até 15 dias úteis</span>
+                        </div>
+                        <h3>Certificado de Conclusão</h3>
+                        <p>Comprovante oficial de conclusão do Ensino Médio para faculdade, concursos ou trabalho.</p>
+                    </button>
+
+                    <button type="button" class="doc-opcao-card" data-doc="Outro Documento Escolar" data-prazo="Até 15 dias úteis" data-requisitos="Especifique no campo de observações qual documento você precisa.">
+                        <div class="doc-opcao-topo">
+                            <i class="fas fa-folder-open"></i>
+                            <span class="doc-prazo-pill">Sob consulta</span>
+                        </div>
+                        <h3>Outro Documento</h3>
+                        <p>Segunda via de boletim, declaração de frequência para benefícios ou outros pedidos.</p>
+                    </button>
+                </div>
+            </div>
+
+            <!-- COLUNA DIREITA: FORMULÁRIO DE REQUERIMENTO -->
+            <div class="docs-form-wrapper">
+                <h2 class="docs-subtitulo">
+                    <span class="passo-badge">2</span> Preencha os dados para envio
+                </h2>
+
+                <div class="doc-resumo-selecionado" id="docResumoBox">
+                    <div class="doc-resumo-linha">
+                        <strong>Documento:</strong> <span id="resumoDocNome">Declaração de Matrícula / Vínculo</span>
+                    </div>
+                    <div class="doc-resumo-linha">
+                        <strong>Prazo estimado:</strong> <span id="resumoDocPrazo" class="badge-prazo-info">Até 3 dias úteis</span>
+                    </div>
+                    <p class="doc-resumo-req" id="resumoDocReq">
+                        <i class="fas fa-info-circle"></i> Documento oficial com foto do estudante ou responsável na retirada.
+                    </p>
+                </div>
+
+                <form id="formSolicitacaoDoc" class="docs-form">
+                    <input type="hidden" id="docTipoInput" value="Declaração de Matrícula / Vínculo">
+
+                    <div class="doc-campo">
+                        <label for="docNomeEstudante">Nome Completo do Estudante *</label>
+                        <input type="text" id="docNomeEstudante" placeholder="Digite o nome completo sem abreviações" required>
+                    </div>
+
+                    <div class="doc-grid-2">
+                        <div class="doc-campo">
+                            <label for="docDataNascimento">Data de Nascimento *</label>
+                            <input type="date" id="docDataNascimento" required>
+                        </div>
+
+                        <div class="doc-campo">
+                            <label for="docCpf">CPF do Estudante (opcional)</label>
+                            <input type="text" id="docCpf" placeholder="000.000.000-00" maxlength="14">
+                        </div>
+                    </div>
+
+                    <div class="doc-grid-2">
+                        <div class="doc-campo">
+                            <label for="docSituacao">Situação Atual *</label>
+                            <select id="docSituacao" required>
+                                <option value="Estudante Matriculado (2026/2027)">Estudante Matriculado</option>
+                                <option value="Ex-aluno / Concluinte">Ex-aluno / Concluinte</option>
+                                <option value="Transferido">Transferido</option>
+                            </select>
+                        </div>
+
+                        <div class="doc-campo">
+                            <label for="docTurmaAno">Série / Turma ou Ano de Conclusão *</label>
+                            <input type="text" id="docTurmaAno" placeholder="Ex: 2ª Série Matutino ou Concluiu em 2024" required>
+                        </div>
+                    </div>
+
+                    <div class="doc-campo">
+                        <label for="docSolicitante">Quem está solicitando? *</label>
+                        <select id="docSolicitante" required>
+                            <option value="O próprio estudante">O próprio estudante</option>
+                            <option value="Pai / Mãe / Responsável Legal">Pai / Mãe / Responsável Legal</option>
+                        </select>
+                    </div>
+
+                    <div class="doc-campo" id="campoNomeResponsavel" hidden>
+                        <label for="docNomeResponsavel">Nome do Responsável Legal</label>
+                        <input type="text" id="docNomeResponsavel" placeholder="Nome completo do responsável">
+                    </div>
+
+                    <div class="doc-campo">
+                        <label for="docObservacoes">Finalidade / Observações (opcional)</label>
+                        <textarea id="docObservacoes" rows="3" placeholder="Ex: Para entrega no trabalho, inscrição no ENEM, mudança de cidade..."></textarea>
+                    </div>
+
+                    <div class="doc-termo-check">
+                        <input type="checkbox" id="docCientePrazo" required>
+                        <label for="docCientePrazo">
+                            Estou ciente do prazo de confecção (até <strong>15 dias úteis</strong> para históricos/certificados) e da necessidade de apresentar documento com foto na retirada.
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn-whatsapp-doc">
+                        <i class="fab fa-whatsapp"></i> Solicitar via WhatsApp da Secretaria
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </section>
+</div>

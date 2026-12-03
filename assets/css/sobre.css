@@ -1,621 +1,508 @@
-/* Estilos para página Sobre */
-.page-description {
+/* =====================================================
+   PÁGINA SOBRE A ESCOLA – encapsulada e acessível
+   ===================================================== */
+
+.sobre-page {
+    --sob-cor: var(--mara-theme, #1351b4);
+    --sob-foco: #0a1f44;
+    --sob-borda: #d4d8de;
+}
+
+.sobre-page .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.sobre-page select:focus-visible,
+.sobre-page input:focus-visible {
+    outline: 3px solid var(--sob-foco);
+    outline-offset: 2px;
+}
+
+.sobre-page .sobre-main {
+    margin-top: 2rem;
     margin-bottom: 3rem;
-    color: #666;
-    font-size: 1.1rem;
-    text-align: justify;
-
 }
 
-.sobre-section {
-    margin-bottom: 4rem;
+.sobre-page .sobre-section {
+    margin-bottom: 3.5rem;
     padding-bottom: 3rem;
-    border-bottom: 1px solid #e9ecef;
+    border-bottom: 1px solid #e6e9ef;
 }
-.historia{
+
+.sobre-page .sobre-section:last-child {
+    border-bottom: 0;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.sobre-page .sobre-section[hidden],
+.sobre-page .historia[hidden] {
     display: none;
 }
 
-.sobre-section:last-child {
-    border-bottom: none;
-    margin-bottom: 2rem;
-}
-
-.sobre-section h2 {
-    color: #2c3e50;
-    margin-bottom: 1.5rem;
+.sobre-page .sobre-section h2 {
+    margin: 0 0 1.25rem;
+    color: #1f2933;
+    font-size: clamp(1.35rem, 3vw, 1.8rem);
     display: flex;
     align-items: center;
-    gap: 0.8rem;
-    font-size: 1.8rem;
+    gap: 0.65rem;
 }
 
-.sobre-section h2 i {
-    color: #3498db;
+.sobre-page .sobre-section h2 i {
+    color: var(--sob-cor);
 }
 
-.sobre-intro {
-    font-size: 1.2rem;
-    color: #34495e;
-    margin-bottom: 2rem;
-    text-align: center;
-    font-style: italic;
-    line-height: 1.6;
-}
-
-.section-subtitle {
-    color: #666;
-    margin-bottom: 2rem;
-    text-align: center;
-    font-size: 1.1rem;
-}
-
-/* LINHA DO TEMPO */
-.timeline {
-    position: relative;
-    max-width: 900px;
-    margin: 0 auto;
-}
-
-.timeline::before {
-    content: '';
-    position: absolute;
-    left: 50%;
-    top: 0;
-    bottom: 0;
-    width: 2px;
-    background: #3498db;
-    transform: translateX(-50%);
-}
-
-.timeline-container {
-    position: relative;
-    padding: 2rem 0;
-}
-
-.timeline-item {
-    display: flex;
-    margin-bottom: 3rem;
-    position: relative;
-    width: 100%;
-}
-
-.timeline-item:nth-child(odd) {
-    justify-content: flex-end;
-    padding-right: calc(50% + 2rem);
-    padding-left: 0;
-}
-
-.timeline-item:nth-child(even) {
-    justify-content: flex-start;
-    padding-left: calc(50% + 2rem);
-    padding-right: 0;
-}
-
-.timeline-content {
-    background: white;
-    padding: 1.5rem;
-    border-radius: 10px;
-    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
-    width: 100%;
-    max-width: 400px;
-    border-left: 4px solid #3498db;
-    position: relative;
-}
-
-.timeline-item:nth-child(even) .timeline-content {
-    border-left: none;
-    border-right: 4px solid #2ecc71;
-}
-
-.timeline-year {
-    position: absolute;
-    top: -15px;
-    background: #3498db;
-    color: white;
-    padding: 0.3rem 1rem;
-    border-radius: 20px;
-    font-weight: bold;
-    font-size: 0.9rem;
-}
-
-.timeline-item:nth-child(odd) .timeline-year {
-    left: -80px;
-}
-
-.timeline-item:nth-child(even) .timeline-year {
-    right: -80px;
-    background: #2ecc71;
-}
-
-.timeline-title {
-    font-size: 1.2rem;
-    color: #2c3e50;
-    margin-bottom: 0.5rem;
-    font-weight: 600;
-}
-
-.timeline-description {
+.sobre-page .section-subtitle {
+    margin: -0.5rem 0 1.75rem;
     color: #555;
-    line-height: 1.5;
+    font-size: 1rem;
 }
 
-/* ESTATÍSTICAS */
-.estatisticas-grid {
+/* ==================== ESTATÍSTICAS ==================== */
+.sobre-page .estatisticas-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 2rem;
-    max-width: 900px;
-    margin: 0 auto;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 1.25rem;
 }
 
-.estatistica-card {
-    background: white;
-    padding: 2rem;
-    border-radius: 10px;
+.sobre-page .estatistica-card {
+    background: #fff;
+    border: 1px solid var(--sob-borda);
+    border-top: 4px solid var(--sob-cor);
+    border-radius: 12px;
+    padding: 1.5rem 1.25rem;
     text-align: center;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-    transition: transform 0.3s;
+    box-shadow: 0 3px 10px rgba(15, 39, 71, 0.05);
+    transition: transform 0.2s ease;
 }
 
-.estatistica-card:hover {
-    transform: translateY(-5px);
+.sobre-page .estatistica-card:hover {
+    transform: translateY(-4px);
 }
 
-.estatistica-numero {
-    font-size: 2.5rem;
+.sobre-page .estatistica-numero {
+    font-size: 2.2rem;
     font-weight: 800;
-    color: #3498db;
-    margin-bottom: 0.5rem;
-    line-height: 1;
+    color: var(--sob-cor);
+    line-height: 1.1;
+    margin-bottom: 0.45rem;
 }
 
-.estatistica-label {
-    font-size: 1.1rem;
-    color: #2c3e50;
+.sobre-page .estatistica-numero i {
+    font-size: 1.5rem;
+}
+
+.sobre-page .estatistica-label {
+    font-size: 0.96rem;
     font-weight: 600;
+    color: #1f2933;
 }
 
-/* FILTRO PROFESSORES */
-.filtro-professores {
-    margin-bottom: 2rem;
+/* ==================== FILTRO PROFESSORES ==================== */
+.sobre-page .professores-toolbar {
     display: flex;
-    align-items: center;
-    gap: 1rem;
     flex-wrap: wrap;
-    justify-content: center;
-}
-
-.filtro-professores label {
-    font-weight: 600;
-    color: #2c3e50;
-}
-
-.filtro-professores select {
-    padding: 0.5rem 1rem;
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    font-size: 1rem;
-    min-width: 200px;
-    background: #f8f9fa;
-    cursor: pointer;
-    transition: border-color 0.3s;
-}
-
-.filtro-professores select:hover {
-    border-color: #3498db;
-}
-
-.filtro-professores select:focus {
-    outline: none;
-    border-color: #2980b9;
-    box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
-}
-
-/* PROFESSORES */
-.professores-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 2rem;
-}
-
-.professor-card {
-    background: white;
+    gap: 0.9rem;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.9rem 1rem;
+    background: #fff;
+    border: 1px solid var(--sob-borda);
     border-radius: 10px;
-    overflow: hidden;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-    transition: transform 0.3s, box-shadow 0.3s;
-    border: 1px solid #e9ecef;
+    margin-bottom: 1.75rem;
 }
 
-.professor-card:hover {
-    transform: translateY(-8px);
-    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
-}
-
-.professor-header {
-    background: linear-gradient(135deg, #2c3e50, #34495e);
-    color: white;
-    padding: 1.8rem 1.5rem;
-    text-align: center;
+.sobre-page .search-prof-box {
     position: relative;
-}
-
-.professor-avatar {
-    width: 90px;
-    height: 90px;
-    background: #3498db;
-    border-radius: 50%;
-    margin: 0 auto 1.2rem;
+    flex: 2 1 240px;
     display: flex;
     align-items: center;
-    justify-content: center;
-    font-size: 2.2rem;
-    color: white;
-    font-weight: 700;
-    border: 4px solid rgba(255,255,255,0.3);
-    overflow: hidden;
-    position: relative;
 }
 
-/* Estilos para foto do professor */
-.professor-avatar.has-foto {
-    background: transparent;
-    padding: 0;
+.sobre-page .search-prof-box i {
+    position: absolute;
+    left: 0.95rem;
+    color: #64748b;
+    pointer-events: none;
 }
 
-.professor-foto-real {
+.sobre-page .search-prof-box input {
     width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 50%;
-    border: 4px solid rgba(255,255,255,0.3);
-    display: block;
-}
-
-.professor-avatar.no-foto {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 2.2rem;
-    font-weight: 700;
-}
-
-.professor-nome {
-    font-size: 1.4rem;
-    font-weight: 700;
-    margin-bottom: 0.5rem;
-    color: white;
-}
-
-.professor-area {
-    font-size: 1rem;
-    opacity: 0.9;
-    font-weight: 500;
-    color: #ecf0f1;
-    margin-bottom: 0;
-}
-
-.professor-info {
-    padding: 1.8rem;
-}
-
-.professor-formacao, 
-.professor-experiencia {
-    display: flex;
-    align-items: center;
-    gap: 0.8rem;
-    margin-bottom: 1rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid #f0f0f0;
-}
-
-.professor-formacao i, 
-.professor-experiencia i {
-    color: #3498db;
-    font-size: 1.1rem;
-    min-width: 20px;
-}
-
-.professor-formacao span, 
-.professor-experiencia span {
-    color: #2c3e50;
+    height: 44px;
+    padding: 0 1rem 0 2.5rem;
+    border: 1px solid var(--sob-borda);
+    border-radius: 8px;
+    font: inherit;
     font-size: 0.95rem;
-    line-height: 1.4;
+    color: #1f2933;
 }
 
-.professor-disciplinas h4 {
-    color: #2c3e50;
-    margin-bottom: 1rem;
-    font-size: 1.1rem;
+.sobre-page .filtro-professores {
+    flex: 1 1 240px;
     display: flex;
     align-items: center;
-    gap: 0.6rem;
+    gap: 0.65rem;
 }
 
-.professor-disciplinas h4 i {
-    color: #2ecc71;
+.sobre-page .filtro-professores label {
+    font-weight: 600;
+    font-size: 0.92rem;
+    color: #1f2933;
+    white-space: nowrap;
 }
 
-.disciplinas-list {
+.sobre-page .filtro-professores select {
+    width: 100%;
+    height: 44px;
+    padding: 0 0.9rem;
+    border: 1px solid var(--sob-borda);
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.95rem;
+    color: #1f2933;
+    background: #fff;
+    cursor: pointer;
+}
+
+/* ==================== GRADE DE PROFESSORES ==================== */
+.sobre-page .professores-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+}
+
+.sobre-page .professor-card {
+    background: #fff;
+    border: 1px solid var(--sob-borda);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(15, 39, 71, 0.06);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
     display: flex;
     flex-direction: column;
-    gap: 0.7rem;
 }
 
-.disciplina-item {
-    display: flex;
-    align-items: center;
-    gap: 0.8rem;
-    padding: 0.5rem 0;
-    border-bottom: 1px dashed #eee;
-}
-
-.disciplina-item:last-child {
-    border-bottom: none;
-}
-
-.disciplina-item i {
-    color: #27ae60;
-    font-size: 0.9rem;
-}
-
-.disciplina-item span {
-    color: #34495e;
-    font-size: 0.95rem;
-}
-
-.sem-disciplinas {
-    color: #95a5a6;
-    font-style: italic;
-    text-align: center;
-    padding: 1rem 0;
-}
-
-/* DIRETORIA */
-.diretoria-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 2rem;
-    max-width: 900px;
-    margin: 0 auto;
-}
-
-.diretoria-card {
-    background: white;
-    padding: 2rem;
-    border-radius: 10px;
-    text-align: center;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-    transition: transform 0.3s;
-}
-
-.diretoria-card:hover {
+.sobre-page .professor-card:hover {
     transform: translateY(-5px);
+    box-shadow: 0 10px 24px rgba(15, 39, 71, 0.12);
 }
 
-/* Estilos para imagens dentro da diretoria */
-.diretoria-avatar {
-    width: 80px;
-    height: 80px;
-    background: #3498db;
+.sobre-page .professor-header {
+    background: linear-gradient(135deg, #1e293b, #334155);
+    color: #fff;
+    padding: 1.5rem 1.25rem;
+    text-align: center;
+}
+
+/* Cores por Área do Professor */
+.sobre-page .professor-linguas .professor-header  { background: linear-gradient(135deg, #1e293b, #1351b4); }
+.sobre-page .professor-exatas .professor-header   { background: linear-gradient(135deg, #1e293b, #b3261e); }
+.sobre-page .professor-humanas .professor-header  { background: linear-gradient(135deg, #1e293b, #1b7a3a); }
+.sobre-page .professor-ciencias .professor-header { background: linear-gradient(135deg, #1e293b, #b45309); }
+
+.sobre-page .professor-avatar {
+    width: 86px;
+    height: 86px;
     border-radius: 50%;
     margin: 0 auto 1rem;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 2rem;
-    color: white;
-    overflow: hidden; /* Importante: esconde qualquer excesso da imagem */
+    font-size: 1.85rem;
+    font-weight: 800;
+    color: #fff;
+    background: rgba(255, 255, 255, 0.18);
+    border: 3px solid rgba(255, 255, 255, 0.35);
+    overflow: hidden;
 }
 
-.diretoria-avatar img {
+.sobre-page .professor-avatar.has-foto {
+    background: transparent;
+}
+
+.sobre-page .professor-foto-real {
     width: 100%;
     height: 100%;
-    object-fit: cover; /* Faz a imagem preencher todo o círculo sem distorcer */
-    border-radius: 50%;
+    object-fit: cover;
     display: block;
 }
 
-.diretoria-card h3 {
-    color: #2c3e50;
-    margin-bottom: 0.5rem;
+.sobre-page .professor-nome {
+    margin: 0 0 0.35rem;
+    font-size: 1.18rem;
+    font-weight: 700;
+    color: #fff;
 }
 
-.diretoria-cargo {
-    color: #3498db;
+.sobre-page .professor-area {
+    margin: 0;
+    font-size: 0.85rem;
     font-weight: 600;
-    margin-bottom: 0.5rem;
+    color: rgba(255, 255, 255, 0.9);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
 }
 
-.diretoria-formacao {
-    color: #666;
-    font-style: italic;
-    margin-bottom: 0.3rem;
-    font-size: 0.9rem;
+.sobre-page .professor-info {
+    padding: 1.35rem;
+    flex: 1;
 }
 
-.diretoria-experiencia {
-    color: #95a5a6;
-    font-size: 0.9rem;
+.sobre-page .professor-formacao,
+.sobre-page .professor-experiencia {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    margin-bottom: 0.85rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid #edf2f7;
+    font-size: 0.92rem;
+    color: #334155;
 }
 
-/* VALORES */
-.valores-section {
-    background: #f8f9fa;
-    padding: 3rem;
-    border-radius: 15px;
-    margin-top: 3rem;
-}
-
-.valores-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 2rem;
-}
-
-.valor-card {
-    background: white;
-    padding: 2rem;
-    border-radius: 10px;
+.sobre-page .professor-formacao i,
+.sobre-page .professor-experiencia i {
+    color: var(--sob-cor);
+    margin-top: 3px;
+    width: 18px;
     text-align: center;
-    box-shadow: 0 3px 10px rgba(0,0,0,0.08);
 }
 
-.valor-icon {
-    width: 70px;
-    height: 70px;
-    background: #3498db;
+.sobre-page .professor-disciplinas h4 {
+    margin: 0 0 0.65rem;
+    font-size: 0.95rem;
+    color: #1f2933;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.sobre-page .professor-disciplinas h4 i {
+    color: #1b7a3a;
+}
+
+.sobre-page .disciplinas-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.sobre-page .disciplina-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: #f1f5f9;
+    color: #1f2933;
+    padding: 0.3rem 0.7rem;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.sobre-page .disciplina-item i {
+    color: #1b7a3a;
+    font-size: 0.75rem;
+}
+
+.sobre-page .sem-disciplinas {
+    color: #64748b;
+    font-style: italic;
+    font-size: 0.9rem;
+    margin: 0;
+}
+
+/* ==================== DIRETORIA E COORDENAÇÃO ==================== */
+.sobre-page .diretoria-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 1.35rem;
+}
+
+.sobre-page .diretoria-card {
+    background: #fff;
+    border: 1px solid var(--sob-borda);
+    border-radius: 12px;
+    padding: 1.5rem 1.25rem;
+    text-align: center;
+    box-shadow: 0 3px 10px rgba(15, 39, 71, 0.05);
+    transition: transform 0.2s ease;
+}
+
+.sobre-page .diretoria-card:hover {
+    transform: translateY(-4px);
+}
+
+.sobre-page .diretoria-avatar {
+    width: 84px;
+    height: 84px;
     border-radius: 50%;
-    margin: 0 auto 1.5rem;
+    background: var(--sob-cor);
+    color: #fff;
+    margin: 0 auto 0.95rem;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.8rem;
-    color: white;
+    font-size: 1.65rem;
+    font-weight: 800;
+    overflow: hidden;
+    border: 3px solid #e2e8f0;
 }
 
-.valor-card h3 {
-    color: #2c3e50;
-    margin-bottom: 1rem;
-    font-size: 1.4rem;
+.sobre-page .diretoria-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
 }
 
-.valor-card p {
-    color: #555;
+.sobre-page .diretoria-card h3 {
+    margin: 0 0 0.4rem;
+    font-size: 1.05rem;
+    color: #1f2933;
+    line-height: 1.3;
+}
+
+.sobre-page .diretoria-cargo {
+    margin: 0 0 0.45rem;
+    color: var(--sob-cor);
+    font-weight: 700;
+    font-size: 0.88rem;
+}
+
+.sobre-page .diretoria-formacao {
+    margin: 0 0 0.25rem;
+    color: #4a5568;
+    font-size: 0.85rem;
+}
+
+.sobre-page .diretoria-experiencia {
+    margin: 0;
+    color: #64748b;
+    font-size: 0.82rem;
+}
+
+/* ==================== MISSÃO, VISÃO E VALORES ==================== */
+.sobre-page .valores-section {
+    background: #f8fafc;
+    border: 1px solid var(--sob-borda);
+    padding: 2rem;
+    border-radius: 14px;
+}
+
+.sobre-page .valores-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.35rem;
+}
+
+.sobre-page .valor-card {
+    background: #fff;
+    border: 1px solid #e6e9ef;
+    padding: 1.65rem;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.sobre-page .valor-icon {
+    width: 60px;
+    height: 60px;
+    background: var(--sob-cor);
+    color: #fff;
+    border-radius: 50%;
+    margin: 0 auto 1.1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+
+.sobre-page .valor-card h3 {
+    margin: 0 0 0.75rem;
+    color: #1f2933;
+    font-size: 1.25rem;
+}
+
+.sobre-page .valor-card p {
+    margin: 0;
+    color: #4a5568;
     line-height: 1.6;
+    font-size: 0.95rem;
 }
 
-.valores-lista {
+.sobre-page .valores-lista {
     list-style: none;
     padding: 0;
     margin: 0;
     text-align: left;
 }
 
-.valores-lista li {
-    padding: 0.5rem 0;
-    color: #555;
-    border-bottom: 1px solid #eee;
+.sobre-page .valores-lista li {
+    padding: 0.45rem 0;
+    color: #334155;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 0.94rem;
+    font-weight: 500;
 }
 
-.valores-lista li:last-child {
-    border-bottom: none;
+.sobre-page .valores-lista li:last-child {
+    border-bottom: 0;
 }
 
-.valores-lista li::before {
+.sobre-page .valores-lista li::before {
     content: "✓";
-    color: #2ecc71;
-    font-weight: bold;
-    margin-right: 10px;
+    color: #1b7a3a;
+    font-weight: 800;
+    margin-right: 0.6rem;
 }
 
-/* LOADING & ERROS */
-.loading, .error, .sem-dados {
-    text-align: center;
-    padding: 3rem;
-    color: #7f8c8d;
+/* ==================== LOADING E VAZIO ==================== */
+.sobre-page .loading,
+.sobre-page .error,
+.sobre-page .sem-dados {
     grid-column: 1 / -1;
+    text-align: center;
+    padding: 3rem 1.5rem;
+    background: #fff;
+    border: 1px solid var(--sob-borda);
+    border-radius: 10px;
+    color: #555;
 }
 
-.loading i {
-    font-size: 2rem;
-    margin-bottom: 1rem;
-    color: #3498db;
+.sobre-page .loading i,
+.sobre-page .error i,
+.sobre-page .sem-dados i {
+    font-size: 2.2rem;
+    margin-bottom: 0.75rem;
+    display: block;
+    color: var(--sob-cor);
 }
 
-.error i, .sem-dados i {
-    font-size: 3rem;
-    margin-bottom: 1rem;
+.sobre-page .error i {
+    color: #b3261e;
 }
 
-.error i {
-    color: #e74c3c;
-}
-
-.sem-dados i {
-    color: #95a5a6;
-}
-
-/* RESPONSIVIDADE */
-@media (max-width: 768px) {
-    .timeline::before {
-        left: 30px;
-    }
-    
-    .timeline-item {
-        justify-content: flex-start !important;
-        padding-left: 80px !important;
-        padding-right: 0 !important;
-    }
-    
-    .timeline-item:nth-child(odd) .timeline-year,
-    .timeline-item:nth-child(even) .timeline-year {
-        left: 0 !important;
-        right: auto !important;
-    }
-    
-    .estatisticas-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-    
-    .valores-section {
-        padding: 1.5rem;
-    }
-    
-    .valores-grid {
-        grid-template-columns: 1fr;
-    }
-    
-    .professores-grid {
-        grid-template-columns: 1fr;
-    }
-}
-
-@media (max-width: 480px) {
-    .estatisticas-grid {
-        grid-template-columns: 1fr;
-    }
-    
-    .diretoria-grid {
-        grid-template-columns: 1fr;
-    }
-    
-    .professores-grid {
-        grid-template-columns: 1fr;
-    }
-    
-    .filtro-professores {
+@media (max-width: 720px) {
+    .sobre-page .professores-toolbar {
         flex-direction: column;
         align-items: stretch;
     }
-    
-    .filtro-professores select {
-        min-width: auto;
+
+    .sobre-page .search-prof-box,
+    .sobre-page .filtro-professores {
+        flex: none;
         width: 100%;
     }
-}
 
-/* CORES POR ÁREA DO PROFESSOR */
-.professor-linguas .professor-header { 
-    background: linear-gradient(135deg, #2c3e50, #3498db) !important; 
+    .sobre-page .valores-section {
+        padding: 1.25rem;
+    }
 }
-.professor-exatas .professor-header { 
-    background: linear-gradient(135deg, #2c3e50, #e74c3c) !important; 
-}
-.professor-humanas .professor-header { 
-    background: linear-gradient(135deg, #2c3e50, #2ecc71) !important; 
-}
-.professor-ciencias .professor-header { 
-    background: linear-gradient(135deg, #2c3e50, #f39c12) !important; 
-}
-
-.professor-linguas .professor-avatar:not(.has-foto) { background: #2980b9 !important; }
-.professor-exatas .professor-avatar:not(.has-foto) { background: #c0392b !important; }
-.professor-humanas .professor-avatar:not(.has-foto) { background: #27ae60 !important; }
-.professor-ciencias .professor-avatar:not(.has-foto) { background: #d35400 !important; }
-
-.professor-linguas .professor-area { color: #3498db !important; font-weight: bold; }
-.professor-exatas .professor-area { color: #e74c3c !important; font-weight: bold; }
-.professor-humanas .professor-area { color: #2ecc71 !important; font-weight: bold; }
-.professor-ciencias .professor-area { color: #f39c12 !important; font-weight: bold; }

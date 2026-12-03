@@ -1,0 +1,759 @@
+/* =========================================================
+   biblioteca.css — Catálogo Público & Gestão de Empréstimos
+   ========================================================= */
+
+.biblioteca-page {
+    --b-navy:       #071d41;
+    --b-blue:       #1351b4;
+    --b-blue-soft:  #eef4fc;
+    --b-gold:       #daa520;
+    --b-gold-light: #ffcc29;
+    --b-border:     #dce5f2;
+    --b-muted:      #5a687a;
+    padding-bottom: 3.5rem;
+}
+
+.hero-bib {
+    background: linear-gradient(135deg, var(--b-navy) 0%, var(--b-blue) 100%);
+    color: #fff;
+    text-align: center;
+    padding: 3rem 1.25rem;
+    border-bottom: 4px solid var(--b-gold);
+}
+
+.bib-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    background: rgba(255, 255, 255, 0.14);
+    color: var(--b-gold-light);
+    font-weight: 700;
+    font-size: 0.84rem;
+    padding: 0.35rem 0.9rem;
+    border-radius: 99px;
+    margin-bottom: 0.8rem;
+}
+
+.hero-bib h1 {
+    font-size: clamp(1.75rem, 3.4vw, 2.4rem);
+    margin-bottom: 0.55rem;
+}
+
+.hero-bib p {
+    max-width: 620px;
+    margin: 0 auto;
+    opacity: 0.92;
+}
+
+.bib-section { padding: 2.2rem 0; }
+
+/* Barra de Login da Equipe */
+.bib-auth-bar {
+    background: #fff;
+    border: 1px solid var(--b-border);
+    border-left: 5px solid var(--b-gold);
+    border-radius: 12px;
+    padding: 1rem 1.35rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 4px 14px rgba(7, 29, 65, 0.05);
+}
+
+.bib-auth-info {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+}
+
+.bib-auth-info i {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--b-blue-soft);
+    color: var(--b-blue);
+    display: grid;
+    place-items: center;
+    font-size: 1.15rem;
+    flex-shrink: 0;
+}
+
+.bib-auth-info strong {
+    display: block;
+    font-size: 0.96rem;
+    color: var(--b-navy);
+}
+
+.bib-auth-info span {
+    display: block;
+    font-size: 0.83rem;
+    color: var(--b-muted);
+}
+
+.bib-user-box {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    flex-wrap: wrap;
+}
+
+.bib-user-badge {
+    background: #fef3c7;
+    color: #92400e;
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 0.22rem 0.65rem;
+    border-radius: 99px;
+}
+
+.bib-user-box strong {
+    font-size: 0.92rem;
+    color: var(--b-navy);
+}
+
+.btn-bib-sair {
+    padding: 0.45rem 0.85rem;
+    border-radius: 8px;
+    border: 1.5px solid #fecaca;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-weight: 700;
+    font-size: 0.82rem;
+    cursor: pointer;
+}
+
+.btn-bib-sair:hover { background: #fee2e2; }
+
+.bib-msg {
+    display: none;
+    padding: 0.8rem 1rem;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    margin-bottom: 1.25rem;
+}
+
+.bib-msg.erro { display: block; background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; }
+.bib-msg.sucesso { display: block; background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; }
+.bib-msg.carregando { display: block; background: var(--b-blue-soft); border: 1px solid var(--b-border); color: var(--b-blue); }
+
+/* Abas */
+.bib-tabs {
+    display: flex;
+    gap: 0.65rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 2px solid var(--b-border);
+    padding-bottom: 0.65rem;
+}
+
+.bib-tab {
+    padding: 0.65rem 1.2rem;
+    border: 1.5px solid var(--b-border);
+    background: #fff;
+    color: var(--b-navy);
+    font-weight: 700;
+    font-size: 0.92rem;
+    border-radius: 10px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.2s;
+}
+
+.bib-tab:hover { border-color: var(--b-blue); color: var(--b-blue); }
+
+.bib-tab.ativo {
+    background: var(--b-navy);
+    border-color: var(--b-navy);
+    color: #fff;
+}
+
+/* Filtros do Acervo */
+.bib-filtros {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 0.85rem;
+    align-items: center;
+    background: #fff;
+    padding: 1rem 1.2rem;
+    border: 1px solid var(--b-border);
+    border-radius: 12px;
+    margin-bottom: 1rem;
+}
+
+@media (max-width: 768px) {
+    .bib-filtros { grid-template-columns: 1fr; }
+}
+
+.bib-busca-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.bib-busca-box i {
+    position: absolute;
+    left: 0.95rem;
+    color: var(--b-muted);
+}
+
+.bib-busca-box input {
+    width: 100%;
+    padding: 0.7rem 0.9rem 0.7rem 2.45rem;
+    border: 1.5px solid var(--b-border);
+    border-radius: 8px;
+    font-size: 0.94rem;
+    background: #f8fafc;
+}
+
+.bib-busca-box input:focus {
+    outline: none;
+    border-color: var(--b-blue);
+    background: #fff;
+}
+
+.bib-filtros select {
+    padding: 0.7rem 0.9rem;
+    border: 1.5px solid var(--b-border);
+    border-radius: 8px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--b-navy);
+    background: #f8fafc;
+}
+
+.bib-check-disp {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--b-navy);
+    cursor: pointer;
+    user-select: none;
+}
+
+.bib-stats {
+    font-size: 0.86rem;
+    color: var(--b-muted);
+    font-weight: 600;
+    margin-bottom: 1.1rem;
+}
+
+/* Grid de Livros */
+.bib-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+    gap: 1.2rem;
+}
+
+.bib-vazio {
+    grid-column: 1 / -1;
+    text-align: center;
+    color: var(--b-muted);
+    padding: 2.2rem 1rem;
+    background: #fff;
+    border: 1px dashed var(--b-border);
+    border-radius: 12px;
+}
+
+.livro-card {
+    background: #fff;
+    border: 1px solid var(--b-border);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 5px 16px rgba(7, 29, 65, 0.05);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.livro-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(7, 29, 65, 0.1);
+}
+
+.livro-card.indisponivel { opacity: 0.78; }
+
+.livro-capa {
+    position: relative;
+    height: 190px;
+    background: linear-gradient(135deg, #e2e8f0, #f1f5f9);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+}
+
+.livro-capa img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.livro-capa-placeholder {
+    font-size: 2.6rem;
+    color: #94a3b8;
+}
+
+.livro-status-pill {
+    position: absolute;
+    top: 0.65rem;
+    right: 0.65rem;
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 0.25rem 0.65rem;
+    border-radius: 99px;
+}
+
+.livro-status-pill.disp { background: #dcfce7; color: #166534; }
+.livro-status-pill.esgotado { background: #fee2e2; color: #991b1b; }
+
+.livro-info {
+    padding: 1.05rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.livro-cat {
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--b-blue);
+    margin-bottom: 0.3rem;
+}
+
+.livro-info h3 {
+    font-size: 1rem;
+    color: var(--b-navy);
+    line-height: 1.35;
+    margin-bottom: 0.3rem;
+}
+
+.livro-autor {
+    font-size: 0.85rem;
+    color: var(--b-muted);
+    margin-bottom: 0.9rem;
+    flex: 1;
+}
+
+.btn-card-emprestar {
+    width: 100%;
+    padding: 0.55rem 0.8rem;
+    border: 1.5px solid var(--b-blue);
+    background: var(--b-blue-soft);
+    color: var(--b-blue);
+    font-weight: 700;
+    font-size: 0.82rem;
+    border-radius: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    transition: all 0.15s;
+}
+
+.btn-card-emprestar:hover {
+    background: var(--b-blue);
+    color: #fff;
+}
+
+/* =========================================================
+   ABA DE EMPRÉSTIMOS (PROFESSOR / GESTÃO)
+   ========================================================= */
+.emp-layout {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: 1.5rem;
+    align-items: start;
+}
+
+@media (max-width: 900px) {
+    .emp-layout { grid-template-columns: 1fr; }
+}
+
+.emp-card {
+    background: #fff;
+    border: 1px solid var(--b-border);
+    border-radius: 14px;
+    padding: 1.5rem;
+    box-shadow: 0 6px 18px rgba(7, 29, 65, 0.05);
+}
+
+.emp-card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+    padding-bottom: 1rem;
+    margin-bottom: 1.2rem;
+    border-bottom: 1px solid #edf2f7;
+}
+
+.emp-card-header.emp-lista-topo {
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.emp-card-header i {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--b-blue-soft);
+    color: var(--b-blue);
+    display: grid;
+    place-items: center;
+    font-size: 1.15rem;
+    flex-shrink: 0;
+}
+
+.emp-card-header h3 { font-size: 1.1rem; color: var(--b-navy); margin-bottom: 0.15rem; }
+.emp-card-header p { font-size: 0.85rem; color: var(--b-muted); }
+
+.emp-form { display: grid; gap: 0.95rem; }
+.form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; }
+
+@media (max-width: 500px) { .form-row-2 { grid-template-columns: 1fr; } }
+
+.emp-form label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--b-navy);
+    margin-bottom: 0.35rem;
+}
+
+.emp-form input, .emp-form select, .filtro-status-emp {
+    width: 100%;
+    padding: 0.7rem 0.85rem;
+    border: 1.5px solid var(--b-border);
+    border-radius: 8px;
+    font-size: 0.93rem;
+    background: #f8fafc;
+    color: #1e293b;
+}
+
+.filtro-status-emp { width: auto; font-weight: 600; font-size: 0.84rem; }
+
+.emp-form input:focus, .emp-form select:focus {
+    outline: none;
+    border-color: var(--b-blue);
+    background: #fff;
+}
+
+.btn-emp-submit {
+    padding: 0.85rem 1.2rem;
+    border: 0;
+    border-radius: 10px;
+    background: var(--b-blue);
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    transition: background 0.2s;
+}
+
+.btn-emp-submit:hover { background: var(--b-navy); }
+.btn-emp-submit:disabled { opacity: 0.65; cursor: not-allowed; }
+
+/* Lista de Empréstimos */
+.emp-lista {
+    display: grid;
+    gap: 0.85rem;
+    max-height: 540px;
+    overflow-y: auto;
+}
+
+.emp-item {
+    background: #f8fafc;
+    border: 1px solid var(--b-border);
+    border-left: 4px solid var(--b-gold);
+    border-radius: 10px;
+    padding: 0.95rem 1.1rem;
+}
+
+.emp-item.devolvido {
+    border-left-color: #22c55e;
+    opacity: 0.82;
+}
+
+.emp-item-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.4rem;
+    font-size: 0.8rem;
+    color: var(--b-muted);
+}
+
+.emp-status-tag {
+    font-weight: 700;
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    padding: 0.18rem 0.6rem;
+    border-radius: 99px;
+}
+
+.emp-status-tag.aberto { background: #fef3c7; color: #92400e; }
+.emp-status-tag.ok { background: #dcfce7; color: #166534; }
+
+.emp-item h4 { font-size: 0.98rem; color: var(--b-navy); margin-bottom: 0.25rem; }
+.emp-item h4 small { font-weight: 600; color: var(--b-muted); }
+
+.emp-leitor {
+    font-size: 0.86rem;
+    color: #334155;
+    margin-bottom: 0.65rem;
+}
+
+.emp-item-rodape {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    padding-top: 0.6rem;
+    border-top: 1px dashed #cbd5e1;
+    font-size: 0.82rem;
+    color: var(--b-muted);
+}
+
+.btn-devolver-livro {
+    padding: 0.42rem 0.8rem;
+    border-radius: 7px;
+    border: 1.5px solid #16a34a;
+    background: #f0fdf4;
+    color: #15803d;
+    font-weight: 700;
+    font-size: 0.8rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.btn-devolver-livro:hover { background: #dcfce7; }
+/* Botão Atualizar */
+.btn-bib-refresh {
+    padding: 0.68rem 1.1rem;
+    border-radius: 10px;
+    border: 1.5px solid #cbd5e1;
+    background: #ffffff;
+    color: #1e293b;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+.btn-bib-refresh:hover { background: #f1f5f9; }
+
+/* Card de livro clicável */
+.livro-card {
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.livro-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px rgba(15, 23, 42, 0.1);
+}
+
+/* Estatísticas de Empréstimo */
+.bib-emp-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 0.9rem;
+    margin-bottom: 1.2rem;
+}
+.bib-stat-box {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 1rem 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+.bib-stat-box .stat-label {
+    font-size: 0.8rem;
+    color: #64748b;
+    font-weight: 600;
+}
+.bib-stat-box strong {
+    font-size: 1.5rem;
+    color: #0f172a;
+}
+.bib-stat-box.alerta strong { color: #dc2626; }
+
+/* Modais Interativos */
+.bib-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(3px);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+.bib-modal-overlay[hidden] { display: none; }
+
+.bib-modal-box {
+    background: #ffffff;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 560px;
+    padding: 1.6rem;
+    position: relative;
+    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+    max-height: 90vh;
+    overflow-y: auto;
+}
+.bib-modal-livro { max-width: 680px; }
+.bib-modal-auth  { max-width: 430px; text-align: center; }
+
+.bib-modal-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.1rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid #e2e8f0;
+}
+.bib-modal-topo h3 {
+    margin: 0;
+    font-size: 1.15rem;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.bib-modal-fechar {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: none;
+    background: #f1f5f9;
+    color: #475569;
+    cursor: pointer;
+    font-size: 1rem;
+}
+.bib-modal-fechar:hover { background: #e2e8f0; color: #0f172a; }
+
+/* Detalhes do Livro no Modal */
+.livro-detalhe-grid {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 1.5rem;
+    align-items: start;
+}
+.livro-detalhe-capa {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+}
+.livro-detalhe-capa img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.livro-detalhe-corpo h2 {
+    margin: 0.35rem 0 0.25rem;
+    font-size: 1.35rem;
+    color: #0f172a;
+}
+.livro-detalhe-autor {
+    color: #475569;
+    font-size: 0.95rem;
+    margin: 0 0 1rem;
+}
+.livro-meta-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.85rem;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 0.9rem;
+    margin-bottom: 1.25rem;
+}
+.livro-meta-grid small {
+    display: block;
+    font-size: 0.75rem;
+    color: #64748b;
+}
+.livro-meta-grid strong {
+    font-size: 0.92rem;
+    color: #0f172a;
+}
+
+.bib-modal-rodape {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.7rem;
+    margin-top: 0.6rem;
+}
+.btn-bib-cancelar {
+    padding: 0.75rem 1.1rem;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #475569;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* Modal de Verificação Google */
+.auth-acao-icone {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 0.8rem;
+    border-radius: 50%;
+    background: #eff6ff;
+    color: #1d4ed8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+.auth-acao-conteudo h3 {
+    margin: 0 0 0.5rem;
+    color: #0f172a;
+}
+.auth-acao-conteudo p {
+    font-size: 0.9rem;
+    color: #475569;
+    margin: 0 0 1.2rem;
+    line-height: 1.5;
+}
+.auth-google-center {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 0.8rem;
+}
+
+@media (max-width: 600px) {
+    .livro-detalhe-grid { grid-template-columns: 1fr; }
+    .livro-detalhe-capa { max-width: 170px; margin: 0 auto; }
+}

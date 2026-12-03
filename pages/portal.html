@@ -1,0 +1,437 @@
+<!-- pages/portal.html -->
+<div class="portal-page">
+
+    <!-- HERO -->
+    <section class="hero-portal" aria-labelledby="portal-titulo">
+        <div class="container">
+            <span class="portal-tag"><i class="fas fa-user-check" aria-hidden="true"></i> Portal Escolar</span>
+            <h1 id="portal-titulo">Área do Estudante &amp; Equipe</h1>
+            <p>Acesse com o seu e-mail cadastrado na escola para consultar informações e gerenciar justificativas.</p>
+        </div>
+    </section>
+
+    <section class="portal-section">
+        <div class="container">
+
+            <!-- TELA 1: LOGIN COM SELEÇÃO DE TURMA -->
+            <div class="login-card" id="portalLoginBox">
+                <div class="login-icon">
+                    <i class="fas fa-id-card" aria-hidden="true"></i>
+                </div>
+                <h2>Identifique-se com o Google</h2>
+                <p>Selecione sua turma ou perfil abaixo e entre com sua conta Google cadastrada na escola.</p>
+
+                <div class="turma-select-box">
+                    <label for="selectTurmaLogin">
+                        <i class="fas fa-users" aria-hidden="true"></i> Seu Perfil / Turma
+                    </label>
+                    <select id="selectTurmaLogin">
+                        <option value="">Buscar automaticamente (Estudante ou Equipe)</option>
+                        <option value="EQUIPE">Sou Professor(a) / Gestor(a)</option>
+                        <option value="DADOS_1_MAT">1º Ano — Matutino</option>
+                        <option value="DADOS_1_VES">1º Ano — Vespertino</option>
+                        <option value="DADOS_2_MAT">2º Ano — Matutino</option>
+                        <option value="DADOS_2_VES">2º Ano — Vespertino</option>
+                        <option value="DADOS_3_MAT">3º Ano — Matutino</option>
+                        <option value="DADOS_3_VES">3º Ano — Vespertino</option>
+                    </select>
+                </div>
+
+                <div id="googleBtnContainer" class="google-btn-wrapper"></div>
+
+                <div id="portalStatusMsg" class="portal-msg" role="status" aria-live="polite"></div>
+
+                <div class="login-ajuda">
+                    <small>E-mail desatualizado na ficha? <a href="#/contato" data-page="contato">Procure a secretaria da escola</a>.</small>
+                </div>
+            </div>
+
+            <!-- TELA 2: PAINEL LOGADO -->
+            <div class="painel-logado" id="portalDashboard" hidden>
+
+                <!-- Cabeçalho com Foto e Dados -->
+                <div class="perfil-header">
+                    <div class="perfil-info">
+                        <img id="userFoto" src="assets/img/LOGO3.png" alt="Foto do usuário" class="perfil-avatar" referrerpolicy="no-referrer">
+                        <div>
+                            <span class="perfil-badge" id="userPerfilBadge">Estudante</span>
+                            <h2 id="userNome">Nome do Usuário</h2>
+                            <p id="userDetalhes"></p>
+                        </div>
+                    </div>
+                    <div class="perfil-acoes-topo">
+                        <a id="btnPlanilhaGestao"
+                           href="https://docs.google.com/spreadsheets/d/1RxJsg1chGwimP3tEQGPagvu_WhzgiX9QKMv909x3AJ8/edit"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="btn-gestao-planilha"
+                           hidden>
+                            <i class="fas fa-table" aria-hidden="true"></i> Planilha Geral
+                        </a>
+                        <a id="btnPlanilhaAtestados"
+                           href="https://docs.google.com/spreadsheets/d/1VQj5fVOUx8hYCk-XM-5XLNph46iRaxa9z3b62R3Ns74/edit"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="btn-gestao-planilha"
+                           hidden>
+                            <i class="fas fa-file-medical" aria-hidden="true"></i> Planilha Atestados
+                        </a>
+                        <button type="button" class="btn-sair" id="btnLogoutPortal">
+                            <i class="fas fa-sign-out-alt" aria-hidden="true"></i> Sair
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- ÁREA DO ESTUDANTE                                         -->
+                <!-- ========================================================= -->
+                <div id="painelAluno" hidden>
+
+                    <div class="aluno-acoes-grid" role="tablist" aria-label="Ações do estudante">
+                        <button type="button" class="acao-btn" data-alvo="viewJustificar">
+                            <div class="acao-btn-icon"><i class="fas fa-file-medical"></i></div>
+                            <div>
+                                <strong>Justificar Falta</strong>
+                                <span>Enviar atestado ou motivo de ausência</span>
+                            </div>
+                        </button>
+
+                        <button type="button" class="acao-btn" data-alvo="viewHistorico">
+                            <div class="acao-btn-icon"><i class="fas fa-history"></i></div>
+                            <div>
+                                <strong>Minhas Justificativas</strong>
+                                <span>Ver registros já enviados</span>
+                            </div>
+                        </button>
+
+                        <button type="button" class="acao-btn" data-alvo="viewFicha">
+                            <div class="acao-btn-icon"><i class="fas fa-id-badge"></i></div>
+                            <div>
+                                <strong>Minha Ficha Escolar</strong>
+                                <span>Consultar meus dados de matrícula</span>
+                            </div>
+                        </button>
+                    </div>
+
+                    <div class="aluno-dinamico-container" id="alunoAreaDinamica" hidden>
+
+                        <!-- PAINEL A: FORMULÁRIO DE JUSTIFICATIVA -->
+                        <div id="viewJustificar" class="justificativa-card view-painel" hidden>
+                            <div class="card-titulo-flex">
+                                <div class="card-titulo">
+                                    <i class="fas fa-file-medical" aria-hidden="true"></i>
+                                    <div>
+                                        <h3>Justificar Falta</h3>
+                                        <p>Preencha os dados abaixo. O registro vai direto para a secretaria e coordenação.</p>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn-fechar-view" title="Fechar painel"><i class="fas fa-times"></i></button>
+                            </div>
+
+                            <form id="formJustificativa" class="justificativa-form">
+                                <div class="form-row-2">
+                                    <div class="form-grupo">
+                                        <label for="justData">Data da falta (ou início) *</label>
+                                        <input type="date" id="justData" required>
+                                    </div>
+
+                                    <div class="form-grupo">
+                                        <label for="justDias">Quantidade de dias *</label>
+                                        <input type="number" id="justDias" min="1" max="30" value="1" required>
+                                    </div>
+                                </div>
+
+                                <div class="form-grupo">
+                                    <label for="justMotivo">Motivo da ausência *</label>
+                                    <select id="justMotivo" required>
+                                        <option value="">Selecione o motivo...</option>
+                                        <option value="Consulta / Atestado Médico">Consulta / Atestado Médico</option>
+                                        <option value="Problema de Saúde (sem atestado)">Problema de Saúde (sem atestado)</option>
+                                        <option value="Problema de Transporte / Chuva">Problema de Transporte / Chuva</option>
+                                        <option value="Motivo Familiar / Viagem">Motivo Familiar / Viagem</option>
+                                        <option value="Participação em Evento / Competição">Participação em Evento / Competição</option>
+                                        <option value="Outro Motivo">Outro Motivo</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-grupo">
+                                    <label for="justObs">Observações / Detalhes (opcional)</label>
+                                    <textarea id="justObs" rows="3" placeholder="Ex: Entregarei o atestado médico impresso na secretaria amanhã."></textarea>
+                                </div>
+
+                                <div class="form-grupo">
+                                    <label for="justArquivo">Foto do Atestado ou Comprovante (opcional)</label>
+                                    <input type="file" id="justArquivo" accept="image/*,.pdf" class="input-arquivo">
+                                    <small class="ajuda-arquivo">Formatos aceitos: JPG, PNG ou PDF (máx. 5 MB).</small>
+                                </div>
+
+                                <div id="justFeedback" class="portal-msg" role="status" aria-live="polite"></div>
+
+                                <button type="submit" class="btn-enviar-just" id="btnEnviarJust">
+                                    <i class="fas fa-paper-plane" aria-hidden="true"></i> Enviar Justificativa
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- PAINEL B: HISTÓRICO DO ALUNO -->
+                        <div id="viewHistorico" class="justificativa-card view-painel" hidden>
+                            <div class="card-titulo-flex">
+                                <div class="card-titulo">
+                                    <i class="fas fa-history" aria-hidden="true"></i>
+                                    <div>
+                                        <h3>Minhas Justificativas Enviadas</h3>
+                                        <p>Acompanhe os registros enviados com seu nome.</p>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn-fechar-view" title="Fechar painel"><i class="fas fa-times"></i></button>
+                            </div>
+
+                            <div id="listaMinhasJustificativas" class="historico-lista">
+                                <p class="historico-vazio">Clique para carregar seus registros.</p>
+                            </div>
+                        </div>
+
+                        <!-- PAINEL C: FICHA DO ALUNO -->
+                        <div id="viewFicha" class="justificativa-card view-painel" hidden>
+                            <div class="card-titulo-flex">
+                                <div class="card-titulo">
+                                    <i class="fas fa-id-badge" aria-hidden="true"></i>
+                                    <div>
+                                        <h3>Minha Ficha Cadastral</h3>
+                                        <p>Dados registrados na secretaria escolar. Caso algo esteja incorreto, solicite atualização.</p>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn-fechar-view" title="Fechar painel"><i class="fas fa-times"></i></button>
+                            </div>
+
+                            <div id="conteudoFichaAluno">
+                                <p class="historico-vazio">Carregando dados da ficha...</p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- ÁREA DO PROFESSOR / GESTOR (RESTRITO À EQUIPE)            -->
+                <!-- ========================================================= -->
+                <div id="painelProfessor" hidden>
+
+                    <!-- Resumo Profissional (Formação, Graduações/Pós pareadas, Tempo e Disciplinas) -->
+                    <div class="equipe-perfil-card" id="equipePerfilResumo"></div>
+
+                    <!-- Navegação por Abas da Equipe -->
+                    <div class="equipe-tabs" role="tablist" aria-label="Ferramentas da equipe escolar">
+                        <button type="button" class="equipe-tab-btn ativo" data-tab="tabJustificativasEquipe">
+                            <i class="fas fa-calendar-week"></i> Quadro de Justificativas
+                        </button>
+                        <button type="button" class="equipe-tab-btn" data-tab="tabFichasEstudantes">
+                            <i class="fas fa-user-graduate"></i> Fichas dos Estudantes
+                        </button>
+                        <button type="button" class="equipe-tab-btn" data-tab="tabMinhaFichaFuncional">
+                            <i class="fas fa-id-card-alt"></i> Minha Ficha Funcional
+                        </button>
+                        <button type="button" class="equipe-tab-btn" id="btnTabGestaoEquipe" data-tab="tabCorpoDocente" hidden>
+                            <i class="fas fa-chalkboard-teacher"></i> Corpo Docente (Gestão)
+                        </button>
+                    </div>
+
+                    <!-- ABA 1: QUADRO SEMANAL DE JUSTIFICATIVAS + LANÇAMENTO PELA EQUIPE -->
+                    <div id="tabJustificativasEquipe" class="equipe-tab-painel">
+                        <div class="justificativa-card calendario-just-box">
+                            <div class="cal-header">
+                                <div class="card-titulo" style="border:0; margin:0; padding:0;">
+                                    <i class="fas fa-calendar-week" aria-hidden="true"></i>
+                                    <div>
+                                        <h3>Quadro Semanal de Justificativas</h3>
+                                        <p id="calSemanaLabel">Selecione um dia da semana para ver os estudantes ausentes</p>
+                                    </div>
+                                </div>
+
+                                <div class="cal-nav">
+                                    <button type="button" class="btn-lancar-just-equipe" id="btnAbrirFormJustEquipe">
+                                        <i class="fas fa-plus-circle"></i> Lançar Justificativa
+                                    </button>
+                                    <button type="button" class="btn-cal-nav" id="btnSemanaAnt" title="Semana anterior">
+                                        <i class="fas fa-chevron-left"></i>
+                                    </button>
+                                    <button type="button" class="btn-cal-hoje" id="btnSemanaAtual">Semana Atual</button>
+                                    <button type="button" class="btn-cal-nav" id="btnSemanaProx" title="Próxima semana">
+                                        <i class="fas fa-chevron-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Formulário de Lançamento de Justificativa por Professor/Gestor -->
+                            <div id="boxFormJustEquipe" class="equipe-nova-just-box" hidden>
+                                <div class="card-titulo-flex">
+                                    <div class="card-titulo" style="border:0; margin:0; padding:0;">
+                                        <i class="fas fa-file-medical" aria-hidden="true"></i>
+                                        <div>
+                                            <h3>Registrar Justificativa para Estudante</h3>
+                                            <p>Selecione a turma e o estudante para lançar a justificativa diretamente na planilha.</p>
+                                        </div>
+                                    </div>
+                                    <button type="button" class="btn-fechar-view" id="btnFecharFormJustEquipe" title="Fechar formulário">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+
+                                <form id="formJustEquipe" class="justificativa-form">
+                                    <div class="form-row-2">
+                                        <div class="form-grupo">
+                                            <label for="eqJustTurma">Turma do Estudante *</label>
+                                            <select id="eqJustTurma" required>
+                                                <option value="">-- Selecione a turma --</option>
+                                                <option value="DADOS_1_MAT">1º Ano — Matutino</option>
+                                                <option value="DADOS_1_VES">1º Ano — Vespertino</option>
+                                                <option value="DADOS_2_MAT">2º Ano — Matutino</option>
+                                                <option value="DADOS_2_VES">2º Ano — Vespertino</option>
+                                                <option value="DADOS_3_MAT">3º Ano — Matutino</option>
+                                                <option value="DADOS_3_VES">3º Ano — Vespertino</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="form-grupo">
+                                            <label for="eqJustAluno">Estudante *</label>
+                                            <select id="eqJustAluno" required disabled>
+                                                <option value="">Selecione a turma primeiro...</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row-2">
+                                        <div class="form-grupo">
+                                            <label for="eqJustData">Data da falta (ou início) *</label>
+                                            <input type="date" id="eqJustData" required>
+                                        </div>
+
+                                        <div class="form-grupo">
+                                            <label for="eqJustDias">Quantidade de dias *</label>
+                                            <input type="number" id="eqJustDias" min="1" max="30" value="1" required>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-grupo">
+                                        <label for="eqJustMotivo">Motivo da ausência *</label>
+                                        <select id="eqJustMotivo" required>
+                                            <option value="">Selecione o motivo...</option>
+                                            <option value="Consulta / Atestado Médico">Consulta / Atestado Médico</option>
+                                            <option value="Problema de Saúde (sem atestado)">Problema de Saúde (sem atestado)</option>
+                                            <option value="Problema de Transporte / Chuva">Problema de Transporte / Chuva</option>
+                                            <option value="Motivo Familiar / Viagem">Motivo Familiar / Viagem</option>
+                                            <option value="Participação em Evento / Competição">Participação em Evento / Competição</option>
+                                            <option value="Outro Motivo">Outro Motivo</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-grupo">
+                                        <label for="eqJustObs">Observações / Detalhes (opcional)</label>
+                                        <textarea id="eqJustObs" rows="2" placeholder="Ex: Atestado apresentado diretamente ao professor/coordenação."></textarea>
+                                    </div>
+
+                                    <div class="form-grupo">
+                                        <label for="eqJustArquivo">Foto do Atestado ou Comprovante (opcional)</label>
+                                        <input type="file" id="eqJustArquivo" accept="image/*,.pdf" class="input-arquivo">
+                                        <small class="ajuda-arquivo">Formatos aceitos: JPG, PNG ou PDF (máx. 5 MB).</small>
+                                    </div>
+
+                                    <div id="eqJustFeedback" class="portal-msg" role="status" aria-live="polite"></div>
+
+                                    <button type="submit" class="btn-enviar-just" id="btnEnviarJustEquipe">
+                                        <i class="fas fa-paper-plane" aria-hidden="true"></i> Registrar Justificativa
+                                    </button>
+                                </form>
+                            </div>
+
+                            <div class="semana-dias-grid" id="gridDiasSemana"></div>
+
+                            <div class="dia-detalhes-box">
+                                <div class="dia-detalhes-header">
+                                    <h4 id="diaSelecionadoTitulo">Justificativas do dia</h4>
+                                    <span class="badge-total-dia" id="diaSelecionadoTotal">0 registros</span>
+                                </div>
+                                <div id="listaJustificativasDia" class="lista-dia-cards">
+                                    <p class="historico-vazio">Carregando justificativas...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ABA 2: CONSULTA DE FICHAS DOS ESTUDANTES -->
+                    <div id="tabFichasEstudantes" class="equipe-tab-painel" hidden>
+                        <div class="justificativa-card">
+                            <div class="card-titulo">
+                                <i class="fas fa-user-graduate" aria-hidden="true"></i>
+                                <div>
+                                    <h3>Consulta de Ficha de Estudante</h3>
+                                    <p>Selecione uma turma e escolha o estudante para visualizar sua ficha cadastral completa.</p>
+                                </div>
+                            </div>
+
+                            <div class="busca-aluno-controles">
+                                <div class="form-grupo">
+                                    <label for="selectTurmaConsulta">Turma *</label>
+                                    <select id="selectTurmaConsulta">
+                                        <option value="">-- Selecione a turma --</option>
+                                        <option value="DADOS_1_MAT">1º Ano — Matutino</option>
+                                        <option value="DADOS_1_VES">1º Ano — Vespertino</option>
+                                        <option value="DADOS_2_MAT">2º Ano — Matutino</option>
+                                        <option value="DADOS_2_VES">2º Ano — Vespertino</option>
+                                        <option value="DADOS_3_MAT">3º Ano — Matutino</option>
+                                        <option value="DADOS_3_VES">3º Ano — Vespertino</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-grupo">
+                                    <label for="inputFiltroAluno">Filtrar pelo nome</label>
+                                    <input type="text" id="inputFiltroAluno" placeholder="Digite parte do nome..." disabled>
+                                </div>
+                            </div>
+
+                            <div id="listaAlunosTurmaBox" class="alunos-turma-chips"></div>
+
+                            <div id="fichaAlunoSelecionadoBox" class="ficha-consulta-resultado"></div>
+                        </div>
+                    </div>
+
+                    <!-- ABA 3: MINHA FICHA FUNCIONAL (PROFESSOR / GESTOR) -->
+                    <div id="tabMinhaFichaFuncional" class="equipe-tab-painel" hidden>
+                        <div class="justificativa-card">
+                            <div class="card-titulo">
+                                <i class="fas fa-id-card-alt" aria-hidden="true"></i>
+                                <div>
+                                    <h3>Minha Ficha Funcional</h3>
+                                    <p>Dados cadastrais e acadêmicos registrados na secretaria escolar.</p>
+                                </div>
+                            </div>
+
+                            <div id="conteudoFichaFuncional"></div>
+                        </div>
+                    </div>
+
+                    <!-- ABA 4: CORPO DOCENTE (EXCLUSIVO GESTÃO) -->
+                    <div id="tabCorpoDocente" class="equipe-tab-painel" hidden>
+                        <div class="justificativa-card">
+                            <div class="card-titulo">
+                                <i class="fas fa-chalkboard-teacher" aria-hidden="true"></i>
+                                <div>
+                                    <h3>Equipe Docente &amp; Gestão Cadastrada</h3>
+                                    <p>Visualização da aba PROFESSORES com formação, tempo de atuação e disciplinas.</p>
+                                </div>
+                            </div>
+
+                            <div id="listaCorpoDocente" class="docentes-grid">
+                                <p class="historico-vazio">Clique na aba para carregar a equipe.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+</div>

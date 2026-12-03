@@ -1,0 +1,76 @@
+<!-- pages/horarios.html -->
+<section class="page-hero">
+    <div class="container">
+        <h1><i class="fas fa-clock"></i> Horários de Aula</h1>
+        <p>Selecione uma turma para visualizar a grade horária individual (incluindo contraturno) ou confira a visão geral abaixo.</p>
+    </div>
+</section>
+
+<section class="container section" style="margin-top: 2rem;">
+    <!-- Seletor de turma -->
+    <div class="turma-selector">
+        <label for="selectTurma">Selecionar Turma:</label>
+        <select id="selectTurma">
+            <option value="">-- Escolha uma turma --</option>
+            <option value="1_ANO_MAT">1ª Série - Matutino</option>
+            <option value="2_ANO_MAT">2ª Série - Matutino</option>
+            <option value="3_ANO_MAT">3ª Série - Matutino</option>
+            <option value="1_ANO_VESP">1ª Série - Vespertino</option>
+            <option value="2_ANO_VESP">2ª Série - Vespertino</option>
+            <option value="3_ANO_VESP">3ª Série - Vespertino</option>
+        </select>
+        <button type="button" id="btnDownload" class="btn-download">
+            <i class="fas fa-print"></i> Imprimir / Salvar PDF
+        </button>
+    </div>
+
+    <!-- Tabela individual (Dinâmica da aba HORARIOS) -->
+    <div id="horariosContainer">
+        <div class="no-turma-selected">
+            <i class="far fa-calendar-alt fa-3x"></i>
+            <p>Selecione uma turma para visualizar os horários individuais.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ========================================== -->
+<!-- VISÃO GERAL DINÂMICA (Abas)                -->
+<!-- ========================================== -->
+<section class="container section" style="margin-top: 3rem;">
+
+    <!-- Botões das Abas -->
+    <div class="tabs-horarios">
+        <button type="button" class="tab-btn active" id="btnAbaMatutino">
+            <i class="fas fa-sun"></i> Horário Matutino
+        </button>
+        <button type="button" class="tab-btn" id="btnAbaVespertino">
+            <i class="fas fa-moon"></i> Horário Vespertino
+        </button>
+    </div>
+
+    <!-- CONTEÚDO: MATUTINO -->
+    <div id="abaMatutino" class="tab-content-horario active">
+        <h2 style="color: var(--mara-theme); padding-bottom: 10px; margin-bottom: 20px; font-size: 1.3rem;">
+            Visão Geral - Turno Matutino e Contraturno
+        </h2>
+        <div id="geralMatutinoContainer">
+            <div class="loading"><i class="fas fa-spinner fa-pulse"></i> Carregando grade do matutino...</div>
+        </div>
+        <p style="text-align: center; margin-top: 1rem; color: #666; font-style: italic;">
+            Observação: Intervalo de 20 minutos (09:30 às 09:50)
+        </p>
+    </div>
+
+    <!-- CONTEÚDO: VESPERTINO -->
+    <div id="abaVespertino" class="tab-content-horario">
+        <h2 style="color: var(--mara-theme); padding-bottom: 10px; margin-bottom: 20px; font-size: 1.3rem;">
+            Visão Geral - Turno Vespertino e Contraturno
+        </h2>
+        <div id="geralVespertinoContainer">
+            <div class="loading"><i class="fas fa-spinner fa-pulse"></i> Carregando grade do vespertino...</div>
+        </div>
+        <p style="text-align: center; margin-top: 1rem; color: #666; font-style: italic;">
+            Observação: Intervalo de 20 minutos (15:30 às 15:50)
+        </p>
+    </div>
+</section>

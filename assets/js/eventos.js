@@ -1,172 +1,215 @@
-document.addEventListener('DOMContentLoaded', async function() {
-    const container = document.getElementById('eventosContainer');
-    const filterType = document.getElementById('filterType');
-    const filterMonth = document.getElementById('filterMonth');
-    const resetBtn = document.getElementById('resetFilters');
-    
+/**
+ * eventos.js
+ * - Adaptado para arquitetura SPA (window.initEventos)
+ * - Sem innerHTML com dados externos (evita XSS vindo da planilha)
+ * - Usa <dialog> nativo para modal de detalhes e lightbox em tela cheia
+ */
+window.initEventos = function () {
+    'use strict';
+
+    const $ = (id) => document.getElementById(id);
+
+    const container      = $('eventosContainer');
+    const filterType     = $('filterType');
+    const filterMonth    = $('filterMonth');
+    const resetBtn       = $('resetFilters');
+    const statusEl       = $('eventosStatus');
+
+    // Modal de detalhes
+    const modalEl        = $('modalEvento');
+    const modalClose     = $('modalClose');
+    const modalTitulo    = $('modalTitulo');
+    const modalData      = $('modalData');
+    const modalDescricao = $('modalDescricao');
+    const badgeTipo      = $('modalTipoBadge');
+    const galeriaEl      = document.querySelector('.eventos-page .modal-galeria');
+    const galeriaImg     = $('galeriaImagem');
+    const galeriaPrev    = $('galeriaPrev');
+    const galeriaNext    = $('galeriaNext');
+    const galeriaExpand  = $('galeriaExpand');
+    const contadorFotos  = $('galeriaContador');
+
+    // Lightbox
+    const lightboxEl     = $('lightboxOverlay');
+    const lightboxClose  = $('lightboxClose');
+    const lightboxImg    = $('lightboxImg');
+    const lightboxPrev   = $('lightboxPrev');
+    const lightboxNext   = $('lightboxNext');
+    const lightboxCount  = $('lightboxCounter');
+
+    if (!container || !filterType || !filterMonth) return;
+
     let todosEventos = [];
-    let tiposUnicos = new Set();
-    
-    // Carrega eventos
-    async function carregarEventos() {
-        container.innerHTML = `
-            <div class="loading-spinner">
-                <i class="fas fa-spinner"></i>
-                <p>Carregando eventos...</p>
-            </div>
-        `;
-        
-        const eventos = await fetchData('EVENTOS', 'EVENTOS');
-        
-        // *** ORDENA OS EVENTOS: MAIS RECENTES PRIMEIRO ***
-        todosEventos = eventos.sort((a, b) => {
-            const dataA = a.INICIO ? new Date(a.INICIO) : new Date(0);
-            const dataB = b.INICIO ? new Date(b.INICIO) : new Date(0);
-            return dataB - dataA;
+    let fotosModal   = [];
+    let indexFoto    = 0;
+    let lightboxIdx  = 0;
+
+    const PLACEHOLDER_CARD  = 'https://via.placeholder.com/400x300?text=Sem+Imagem';
+    const PLACEHOLDER_MODAL = 'https://via.placeholder.com/800x500?text=Sem+Imagem';
+
+    /* =====================================================
+       AUXILIARES DOM E DATA
+       ===================================================== */
+    function el(tag, classe, texto, atributos) {
+        const n = document.createElement(tag);
+        if (classe) n.className = classe;
+        if (texto != null) n.textContent = texto;
+        if (atributos) Object.keys(atributos).forEach((k) => n.setAttribute(k, atributos[k]));
+        return n;
+    }
+
+    function parseDataLocal(valor) {
+        if (!valor) return null;
+        const s = String(valor).trim();
+        let m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
+        m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+        if (m) return new Date(+m[3], +m[2] - 1, +m[1]);
+        const d = new Date(s);
+        return isNaN(d.getTime()) ? null : d;
+    }
+
+    function textoPeriodo(inicioRaw, fimRaw) {
+        const ini = typeof window.formatarData === 'function' ? window.formatarData(inicioRaw) : String(inicioRaw || '');
+        const fim = fimRaw && typeof window.formatarData === 'function' ? window.formatarData(fimRaw) : String(fimRaw || '');
+        return fim && fim !== ini ? `${ini} até ${fim}` : ini;
+    }
+
+    function normalizarChaveTipo(tipo) {
+        return String(tipo || 'NORMAL')
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toUpperCase()
+            .trim()
+            .replace(/[^A-Z0-9]+/g, '_');
+    }
+
+    /* =====================================================
+       RENDERIZAÇÃO DOS CARDS
+       ===================================================== */
+    function mostrarCarregando() {
+        const box = el('div', 'loading-spinner');
+        box.appendChild(el('i', 'fas fa-spinner fa-spin', null, { 'aria-hidden': 'true' }));
+        box.appendChild(el('p', null, 'Carregando eventos...'));
+        container.replaceChildren(box);
+    }
+
+    function criarCardEvento(evento, idx) {
+        const tipoTexto = String(evento.TIPO || 'Evento').trim();
+        const tipoChave = normalizarChaveTipo(tipoTexto);
+        const fotos = typeof window.converterLinksDrive === 'function'
+            ? window.converterLinksDrive(evento.FOTOS || '')
+            : [];
+        const primeiraFoto = fotos[0] || PLACEHOLDER_CARD;
+
+        const card = el('article', 'evento-card', null, { 'data-tipo': tipoChave });
+
+        // Imagem + Tag
+        const imgWrap = el('div', 'evento-imagem');
+        const img = el('img', null, null, {
+            src: primeiraFoto,
+            alt: evento.EVENTO || 'Imagem do evento',
+            loading: 'lazy'
         });
-        
-        if (todosEventos.length === 0) {
-            container.innerHTML = '<p class="no-events">Nenhum evento cadastrado.</p>';
+        img.onerror = () => { img.src = PLACEHOLDER_CARD; };
+        imgWrap.appendChild(img);
+        imgWrap.appendChild(el('span', 'evento-tipo', tipoTexto));
+        card.appendChild(imgWrap);
+
+        // Informações
+        const info = el('div', 'evento-info');
+        info.appendChild(el('h3', null, evento.EVENTO || 'Evento sem título'));
+
+        const pData = el('p', 'evento-data');
+        pData.appendChild(el('i', 'far fa-calendar', null, { 'aria-hidden': 'true' }));
+        pData.appendChild(document.createTextNode(' ' + textoPeriodo(evento.INICIO, evento.FIM)));
+        info.appendChild(pData);
+
+        info.appendChild(el('p', 'evento-descricao', evento.DESCRICAO || 'Sem descrição'));
+
+        const btn = el('button', 'btn-ver-mais', null, { type: 'button' });
+        btn.appendChild(document.createTextNode('Ver detalhes '));
+        btn.appendChild(el('i', 'fas fa-arrow-right', null, { 'aria-hidden': 'true' }));
+        btn.onclick = () => abrirModalEvento(evento.ID != null ? evento.ID : idx);
+        info.appendChild(btn);
+
+        card.appendChild(info);
+        return card;
+    }
+
+    function exibirEventos(lista) {
+        if (!lista.length) {
+            container.replaceChildren(el('p', 'no-events', 'Nenhum evento encontrado com esses filtros.'));
+            if (statusEl) statusEl.textContent = 'Nenhum evento encontrado.';
             return;
         }
-        
-        // Coleta tipos únicos
-        todosEventos.forEach(evento => {
-            if (evento.TIPO) tiposUnicos.add(evento.TIPO);
-        });
-        
-        // Preenche filtro de tipos
-        filterType.innerHTML = '<option value="all">Todos os tipos</option>';
-        tiposUnicos.forEach(tipo => {
-            filterType.innerHTML += `<option value="${tipo}">${tipo}</option>`;
-        });
-        
-        exibirEventos(todosEventos);
-    }
-    
-    // Exibe eventos na tela
-    function exibirEventos(eventos) {
-        if (eventos.length === 0) {
-            container.innerHTML = '<p class="no-events">Nenhum evento encontrado com esses filtros.</p>';
-            return;
+
+        const frag = document.createDocumentFragment();
+        lista.forEach((ev, idx) => frag.appendChild(criarCardEvento(ev, idx)));
+        container.replaceChildren(frag);
+
+        if (statusEl) {
+            statusEl.textContent = `${lista.length} ${lista.length === 1 ? 'evento exibido' : 'eventos exibidos'}.`;
         }
-        
-        container.innerHTML = '';
-        
-        eventos.forEach(evento => {
-            const fotos = converterLinksDrive(evento.FOTOS || '');
-            const primeiraFoto = fotos[0] || 'https://via.placeholder.com/400x300?text=Sem+Imagem';
-            const dataInicio = formatarData(evento.INICIO);
-            const dataFim = formatarData(evento.FIM);
-            
-            const eventoHTML = `
-            <div class="evento-card" data-tipo="${evento.TIPO || 'NORMAL'}">
-                <div class="evento-imagem">
-                    <img src="${primeiraFoto}" alt="${evento.EVENTO}" loading="lazy">
-                    <span class="evento-tipo">${evento.TIPO || 'Evento'}</span>
-                </div>
-                <div class="evento-info">
-                    <h3>${evento.EVENTO}</h3>
-                    <p class="evento-data">
-                        <i class="far fa-calendar"></i> ${dataInicio} 
-                        ${dataFim && dataFim !== dataInicio ? ` até ${dataFim}` : ''}
-                    </p>
-                    <p class="evento-descricao">${evento.DESCRICAO || 'Sem descrição'}</p>
-                    <button class="btn-ver-mais" onclick="abrirModalEvento(${evento.ID})">
-                        Ver detalhes <i class="fas fa-arrow-right"></i>
-                    </button>
-                </div>
-            </div>
-            `;
-            
-            container.innerHTML += eventoHTML;
+    }
+
+    /* =====================================================
+       FILTROS
+       ===================================================== */
+    function preencherSelectTipos(eventos) {
+        const tiposMap = new Map();
+        eventos.forEach((ev) => {
+            const t = String(ev.TIPO || '').trim();
+            if (t && !tiposMap.has(t.toUpperCase())) {
+                tiposMap.set(t.toUpperCase(), t);
+            }
+        });
+
+        filterType.replaceChildren(el('option', null, 'Todos os tipos', { value: 'all' }));
+        tiposMap.forEach((label, key) => {
+            filterType.appendChild(el('option', null, label, { value: key }));
         });
     }
-    
-    // Filtra eventos
+
     function filtrarEventos() {
         let filtrados = [...todosEventos];
-        
+
         if (filterType.value !== 'all') {
-            filtrados = filtrados.filter(e => e.TIPO === filterType.value);
+            filtrados = filtrados.filter((e) => String(e.TIPO || '').trim().toUpperCase() === filterType.value);
         }
-        
+
         if (filterMonth.value) {
-            const [ano, mes] = filterMonth.value.split('-');
-            filtrados = filtrados.filter(e => {
-                if (!e.INICIO) return false;
-                const dataEvento = new Date(e.INICIO);
-                return dataEvento.getFullYear() == ano && 
-                       (dataEvento.getMonth() + 1) == mes;
+            const [ano, mes] = filterMonth.value.split('-').map(Number);
+            filtrados = filtrados.filter((e) => {
+                const d = parseDataLocal(e.INICIO);
+                return d && d.getFullYear() === ano && (d.getMonth() + 1) === mes;
             });
         }
-        
+
         exibirEventos(filtrados);
     }
-    
-    // Event Listeners dos filtros
-    filterType.addEventListener('change', filtrarEventos);
-    filterMonth.addEventListener('change', filtrarEventos);
-    resetBtn.addEventListener('click', () => {
-        filterType.value = 'all';
-        filterMonth.value = '';
-        exibirEventos(todosEventos);
-    });
-    
-    // ============================================
-    // MODAL DE DETALHES DO EVENTO
-    // ============================================
-    let fotosModal = [];
-    let indexFoto = 0;
-    const modalEl = document.getElementById("modalEvento");
-    const galeriaEl = document.querySelector(".modal-galeria");
 
-    // Cria badge de tipo
-    let badgeTipo = document.getElementById('modalTipoBadge');
-    if (!badgeTipo) {
-        badgeTipo = document.createElement('span');
-        badgeTipo.id = 'modalTipoBadge';
-        badgeTipo.className = 'modal-tipo-badge';
-        document.getElementById('modalTitulo').insertAdjacentElement('afterend', badgeTipo);
+    filterType.onchange = filtrarEventos;
+    filterMonth.onchange = filtrarEventos;
+    if (resetBtn) {
+        resetBtn.onclick = () => {
+            filterType.value = 'all';
+            filterMonth.value = '';
+            exibirEventos(todosEventos);
+        };
     }
 
-    // Cria botão de expandir (abre lightbox)
-    let btnExpandir = document.getElementById('galeriaExpand');
-    if (!btnExpandir) {
-        btnExpandir = document.createElement('button');
-        btnExpandir.id = 'galeriaExpand';
-        btnExpandir.className = 'galeria-expand';
-        btnExpandir.type = 'button';
-        btnExpandir.title = 'Ver galeria em tela cheia';
-        btnExpandir.innerHTML = '<i class="fas fa-expand"></i>';
-        galeriaEl.appendChild(btnExpandir);
-    }
-    
-    // Cria contador de fotos
-    let contadorFotos = document.getElementById('galeriaContador');
-    if (!contadorFotos) {
-        contadorFotos = document.createElement('span');
-        contadorFotos.id = 'galeriaContador';
-        contadorFotos.className = 'galeria-contador';
-        galeriaEl.appendChild(contadorFotos);
-    }
-
-    // Atualiza imagem no modal de detalhes
+    /* =====================================================
+       MODAL DE DETALHES
+       ===================================================== */
     function atualizarImagemModal() {
-        const img = document.getElementById("galeriaImagem");
-        const url = fotosModal[indexFoto] || "https://via.placeholder.com/800x500?text=Sem+Imagem";
-        
-        img.style.opacity = '0';
+        const url = fotosModal[indexFoto] || PLACEHOLDER_MODAL;
+        galeriaImg.style.opacity = '0';
         setTimeout(() => {
-            img.src = url;
-            img.style.opacity = '1';
-        }, 150);
+            galeriaImg.src = url;
+            galeriaImg.style.opacity = '1';
+        }, 120);
 
-        // Remove clique na imagem (não abre mais em nova aba)
-        img.onclick = null;
-        img.style.cursor = 'default';
-
-        // Contador
         if (fotosModal.length > 1) {
             contadorFotos.textContent = `${indexFoto + 1} / ${fotosModal.length}`;
             contadorFotos.style.display = 'block';
@@ -175,289 +218,191 @@ document.addEventListener('DOMContentLoaded', async function() {
         }
     }
 
-    // Abre modal de detalhes
-    window.abrirModalEvento = function(id) {
-        const evento = todosEventos.find(e => e.ID == id);
-        if (!evento) return;
+    function abrirModalEvento(id) {
+        const evento = todosEventos.find((e, idx) => (e.ID != null ? e.ID == id : idx == id));
+        if (!evento || !modalEl) return;
 
-        document.getElementById("modalTitulo").textContent = evento.EVENTO;
-        document.getElementById("modalDescricao").textContent = evento.DESCRICAO || "Sem descrição";
-        document.getElementById("modalData").innerHTML =
-            `<i class="far fa-calendar"></i> ${formatarData(evento.INICIO)}` +
-            (evento.FIM ? " até " + formatarData(evento.FIM) : "");
+        const tipoTexto = String(evento.TIPO || 'Evento').trim();
+        modalEl.setAttribute('data-tipo', normalizarChaveTipo(tipoTexto));
+        badgeTipo.textContent = tipoTexto;
+        modalTitulo.textContent = evento.EVENTO || 'Evento';
+        modalDescricao.textContent = evento.DESCRICAO || 'Sem descrição';
 
-        const tipo = (evento.TIPO || '').trim();
-        modalEl.setAttribute('data-tipo', tipo);
-        badgeTipo.textContent = tipo || 'Evento';
+        modalData.replaceChildren(
+            el('i', 'far fa-calendar', null, { 'aria-hidden': 'true' }),
+            document.createTextNode(' ' + textoPeriodo(evento.INICIO, evento.FIM))
+        );
 
-        fotosModal = converterLinksDrive(evento.FOTOS || '');
+        fotosModal = typeof window.converterLinksDrive === 'function'
+            ? window.converterLinksDrive(evento.FOTOS || '')
+            : [];
         indexFoto = 0;
         atualizarImagemModal();
 
-        // Mostra/esconde setas
-        const mostrarSetas = fotosModal.length > 1;
-        document.getElementById("galeriaPrev").style.display = mostrarSetas ? 'flex' : 'none';
-        document.getElementById("galeriaNext").style.display = mostrarSetas ? 'flex' : 'none';
+        const temVarias = fotosModal.length > 1;
+        galeriaPrev.style.display = temVarias ? 'flex' : 'none';
+        galeriaNext.style.display = temVarias ? 'flex' : 'none';
+        galeriaExpand.style.display = fotosModal.length > 0 ? 'flex' : 'none';
 
-        // Mostra/esconde botão expandir
-        btnExpandir.style.display = fotosModal.length > 0 ? 'flex' : 'none';
+        if (typeof modalEl.showModal === 'function') modalEl.showModal();
+        else modalEl.setAttribute('open', '');
+    }
 
-        modalEl.classList.add("active");
-        document.body.style.overflow = 'hidden';
-    };
-
-    // Fecha modal de detalhes
     function fecharModal() {
-        modalEl.classList.remove("active");
-        document.body.style.overflow = '';
+        if (!modalEl) return;
+        if (typeof modalEl.close === 'function') modalEl.close();
+        else modalEl.removeAttribute('open');
     }
 
-    // Botões de navegação da galeria no modal
-    document.getElementById("galeriaNext").onclick = function() {
-        if (fotosModal.length === 0) return;
-        indexFoto = (indexFoto + 1) % fotosModal.length;
-        atualizarImagemModal();
-    };
+    window.abrirModalEvento = abrirModalEvento;
 
-    document.getElementById("galeriaPrev").onclick = function() {
-        if (fotosModal.length === 0) return;
-        indexFoto = (indexFoto - 1 + fotosModal.length) % fotosModal.length;
-        atualizarImagemModal();
-    };
-
-    // Fechar modal de detalhes
-    document.getElementById("modalClose").onclick = fecharModal;
-    modalEl.onclick = function(e) {
-        if (e.target.id === "modalEvento") {
-            fecharModal();
-        }
-    };
-
-    // ============================================
-    // LIGHTBOX - VISUALIZAÇÃO EM TELA CHEIA
-    // ============================================
-    let lightboxFotos = [];
-    let lightboxIndex = 0;
-    let lightboxTitulo = '';
-
-    // Cria o lightbox dinamicamente
-    function criarLightbox() {
-        // Verifica se já existe
-        if (document.getElementById('lightboxOverlay')) return;
-
-        const lightboxHTML = `
-            <div id="lightboxOverlay" class="lightbox-overlay">
-                <div class="lightbox-content">
-                    <button class="lightbox-close" id="lightboxClose">&times;</button>
-                    <button class="lightbox-nav lightbox-prev" id="lightboxPrev">&#10094;</button>
-                    <img id="lightboxImg" class="lightbox-img" src="" alt="">
-                    <button class="lightbox-nav lightbox-next" id="lightboxNext">&#10095;</button>
-                    <div class="lightbox-counter" id="lightboxCounter"></div>
-                </div>
-            </div>
-        `;
-
-        document.body.insertAdjacentHTML('beforeend', lightboxHTML);
-
-        // Event listeners do lightbox
-        document.getElementById('lightboxClose').onclick = fecharLightbox;
-        document.getElementById('lightboxOverlay').onclick = function(e) {
-            if (e.target.id === 'lightboxOverlay') fecharLightbox();
+    if (galeriaNext) {
+        galeriaNext.onclick = () => {
+            if (!fotosModal.length) return;
+            indexFoto = (indexFoto + 1) % fotosModal.length;
+            atualizarImagemModal();
         };
-        document.getElementById('lightboxNext').onclick = proximaFotoLightbox;
-        document.getElementById('lightboxPrev').onclick = fotoAnteriorLightbox;
     }
 
-    // Abre o lightbox
-    function abrirLightbox(fotos, index, titulo) {
-        criarLightbox();
-        
-        lightboxFotos = fotos;
-        lightboxIndex = index;
-        lightboxTitulo = titulo;
-
-        const overlay = document.getElementById('lightboxOverlay');
-        const img = document.getElementById('lightboxImg');
-        const counter = document.getElementById('lightboxCounter');
-        const prevBtn = document.getElementById('lightboxPrev');
-        const nextBtn = document.getElementById('lightboxNext');
-
-        // Atualiza imagem
-        img.src = fotos[index];
-        
-        // Atualiza contador
-        if (fotos.length > 1) {
-            counter.textContent = `${index + 1} / ${fotos.length}`;
-            counter.style.display = 'block';
-            prevBtn.style.display = 'flex';
-            nextBtn.style.display = 'flex';
-        } else {
-            counter.style.display = 'none';
-            prevBtn.style.display = 'none';
-            nextBtn.style.display = 'none';
-        }
-
-        overlay.classList.add('active');
-        document.body.style.overflow = 'hidden';
+    if (galeriaPrev) {
+        galeriaPrev.onclick = () => {
+            if (!fotosModal.length) return;
+            indexFoto = (indexFoto - 1 + fotosModal.length) % fotosModal.length;
+            atualizarImagemModal();
+        };
     }
 
-    // Fecha o lightbox
-    function fecharLightbox() {
-        document.getElementById('lightboxOverlay').classList.remove('active');
-        document.body.style.overflow = '';
+    if (modalClose) modalClose.onclick = fecharModal;
+    if (modalEl) {
+        modalEl.onclick = (e) => { if (e.target === modalEl) fecharModal(); };
+        modalEl.onkeydown = (e) => {
+            if (lightboxEl && lightboxEl.open) return;
+            if (e.key === 'ArrowRight') galeriaNext.click();
+            if (e.key === 'ArrowLeft') galeriaPrev.click();
+        };
     }
 
-    // Navegação no lightbox
-    function proximaFotoLightbox() {
-        if (lightboxFotos.length === 0) return;
-        lightboxIndex = (lightboxIndex + 1) % lightboxFotos.length;
-        atualizarFotoLightbox();
-    }
-
-    function fotoAnteriorLightbox() {
-        if (lightboxFotos.length === 0) return;
-        lightboxIndex = (lightboxIndex - 1 + lightboxFotos.length) % lightboxFotos.length;
-        atualizarFotoLightbox();
-    }
-
+    /* =====================================================
+       LIGHTBOX EM TELA CHEIA
+       ===================================================== */
     function atualizarFotoLightbox() {
-        const img = document.getElementById('lightboxImg');
-        const counter = document.getElementById('lightboxCounter');
-        
-        img.style.opacity = '0';
+        lightboxImg.style.opacity = '0';
         setTimeout(() => {
-            img.src = lightboxFotos[lightboxIndex];
-            img.style.opacity = '1';
-        }, 150);
+            lightboxImg.src = fotosModal[lightboxIdx];
+            lightboxImg.style.opacity = '1';
+        }, 120);
 
-        if (lightboxFotos.length > 1) {
-            counter.textContent = `${lightboxIndex + 1} / ${lightboxFotos.length}`;
+        if (fotosModal.length > 1) {
+            lightboxCount.textContent = `${lightboxIdx + 1} / ${fotosModal.length}`;
         }
     }
 
-    // Botão expandir abre o lightbox
-    btnExpandir.onclick = function(e) {
-        e.stopPropagation();
-        if (fotosModal.length > 0) {
-            abrirLightbox(fotosModal, indexFoto, document.getElementById("modalTitulo").textContent);
-        }
-    };
+    function abrirLightbox(idx) {
+        if (!fotosModal.length || !lightboxEl) return;
+        lightboxIdx = idx;
+        lightboxImg.src = fotosModal[lightboxIdx];
 
-    // ============================================
-    // NAVEGAÇÃO POR TECLADO
-    // ============================================
-    document.addEventListener("keydown", function(e) {
-        const modalAtivo = modalEl.classList.contains("active");
-        const lightboxAtivo = document.getElementById('lightboxOverlay')?.classList.contains('active');
+        const temVarias = fotosModal.length > 1;
+        lightboxCount.style.display = temVarias ? 'block' : 'none';
+        lightboxPrev.style.display  = temVarias ? 'flex' : 'none';
+        lightboxNext.style.display  = temVarias ? 'flex' : 'none';
+        if (temVarias) lightboxCount.textContent = `${lightboxIdx + 1} / ${fotosModal.length}`;
 
-        // Teclado no modal de detalhes
-        if (modalAtivo && !lightboxAtivo) {
-            switch(e.key) {
-                case "Escape":
-                    fecharModal();
-                    break;
-                case "ArrowRight":
-                    document.getElementById("galeriaNext").click();
-                    break;
-                case "ArrowLeft":
-                    document.getElementById("galeriaPrev").click();
-                    break;
+        if (typeof lightboxEl.showModal === 'function') lightboxEl.showModal();
+        else lightboxEl.setAttribute('open', '');
+    }
+
+    function fecharLightbox() {
+        if (!lightboxEl) return;
+        if (typeof lightboxEl.close === 'function') lightboxEl.close();
+        else lightboxEl.removeAttribute('open');
+    }
+
+    if (galeriaExpand) {
+        galeriaExpand.onclick = (e) => {
+            e.stopPropagation();
+            abrirLightbox(indexFoto);
+        };
+    }
+
+    if (lightboxClose) lightboxClose.onclick = fecharLightbox;
+    if (lightboxEl) {
+        lightboxEl.onclick = (e) => { if (e.target === lightboxEl) fecharLightbox(); };
+        lightboxEl.onkeydown = (e) => {
+            if (e.key === 'ArrowRight') lightboxNext.click();
+            if (e.key === 'ArrowLeft') lightboxPrev.click();
+        };
+    }
+
+    if (lightboxNext) {
+        lightboxNext.onclick = () => {
+            if (!fotosModal.length) return;
+            lightboxIdx = (lightboxIdx + 1) % fotosModal.length;
+            atualizarFotoLightbox();
+        };
+    }
+
+    if (lightboxPrev) {
+        lightboxPrev.onclick = () => {
+            if (!fotosModal.length) return;
+            lightboxIdx = (lightboxIdx - 1 + fotosModal.length) % fotosModal.length;
+            atualizarFotoLightbox();
+        };
+    }
+
+    /* =====================================================
+       SUPORTE A TOUCH / SWIPE
+       ===================================================== */
+    function bindSwipe(elemento, onLeft, onRight, imgAlvo) {
+        if (!elemento) return;
+        let startX = 0;
+        elemento.ontouchstart = (e) => { startX = e.changedTouches[0].screenX; };
+        elemento.ontouchend = (e) => {
+            const diff = e.changedTouches[0].screenX - startX;
+            if (Math.abs(diff) < 50 || fotosModal.length <= 1) return;
+            const cls = diff > 0 ? 'swipe-right' : 'swipe-left';
+            imgAlvo.classList.add(cls);
+            setTimeout(() => {
+                if (diff > 0) onRight();
+                else onLeft();
+                imgAlvo.classList.remove(cls);
+            }, 180);
+        };
+    }
+
+    bindSwipe(galeriaEl, () => galeriaNext.click(), () => galeriaPrev.click(), galeriaImg);
+    bindSwipe(lightboxEl, () => lightboxNext.click(), () => lightboxPrev.click(), lightboxImg);
+
+    /* =====================================================
+       INICIALIZAÇÃO
+       ===================================================== */
+    async function carregarEventos() {
+        mostrarCarregando();
+
+        let remotos = [];
+        if (typeof window.fetchData === 'function') {
+            try {
+                const r = await window.fetchData('EVENTOS', 'EVENTOS');
+                if (Array.isArray(r)) remotos = r;
+            } catch (err) {
+                console.warn('Eventos: falha ao buscar planilha EVENTOS.', err);
             }
         }
 
-        // Teclado no lightbox
-        if (lightboxAtivo) {
-            switch(e.key) {
-                case "Escape":
-                    fecharLightbox();
-                    break;
-                case "ArrowRight":
-                    proximaFotoLightbox();
-                    break;
-                case "ArrowLeft":
-                    fotoAnteriorLightbox();
-                    break;
-            }
+        todosEventos = remotos.sort((a, b) => {
+            const dA = parseDataLocal(a.INICIO) || new Date(0);
+            const dB = parseDataLocal(b.INICIO) || new Date(0);
+            return dB - dA;
+        });
+
+        if (!todosEventos.length) {
+            container.replaceChildren(el('p', 'no-events', 'Nenhum evento cadastrado.'));
+            return;
         }
-    });
 
-    // ============================================
-    // SUPORTE A TOUCH/SWIPE
-    // ============================================
-    
-    // Touch no modal de detalhes
-    let touchStartX = 0;
-    let touchEndX = 0;
-
-    galeriaEl.addEventListener('touchstart', function(e) {
-        touchStartX = e.changedTouches[0].screenX;
-    }, { passive: true });
-
-    galeriaEl.addEventListener('touchend', function(e) {
-        touchEndX = e.changedTouches[0].screenX;
-        handleSwipeModal();
-    }, { passive: true });
-
-    function handleSwipeModal() {
-        const diffX = touchEndX - touchStartX;
-        const minSwipeDistance = 50;
-        
-        if (Math.abs(diffX) < minSwipeDistance) return;
-        if (fotosModal.length <= 1) return;
-        
-        const img = document.getElementById("galeriaImagem");
-        
-        if (diffX > 0) {
-            img.classList.add('swipe-right');
-            setTimeout(() => {
-                document.getElementById("galeriaPrev").click();
-                img.classList.remove('swipe-right');
-            }, 200);
-        } else {
-            img.classList.add('swipe-left');
-            setTimeout(() => {
-                document.getElementById("galeriaNext").click();
-                img.classList.remove('swipe-left');
-            }, 200);
-        }
+        preencherSelectTipos(todosEventos);
+        exibirEventos(todosEventos);
     }
 
-    // Touch no lightbox
-    document.addEventListener('touchstart', function(e) {
-        if (!document.getElementById('lightboxOverlay')?.classList.contains('active')) return;
-        touchStartX = e.changedTouches[0].screenX;
-    }, { passive: true });
-
-    document.addEventListener('touchend', function(e) {
-        if (!document.getElementById('lightboxOverlay')?.classList.contains('active')) return;
-        touchEndX = e.changedTouches[0].screenX;
-        handleSwipeLightbox();
-    }, { passive: true });
-
-    function handleSwipeLightbox() {
-        const diffX = touchEndX - touchStartX;
-        const minSwipeDistance = 50;
-        
-        if (Math.abs(diffX) < minSwipeDistance) return;
-        if (lightboxFotos.length <= 1) return;
-        
-        const img = document.getElementById('lightboxImg');
-        
-        if (diffX > 0) {
-            img.classList.add('swipe-right');
-            setTimeout(() => {
-                fotoAnteriorLightbox();
-                img.classList.remove('swipe-right');
-            }, 200);
-        } else {
-            img.classList.add('swipe-left');
-            setTimeout(() => {
-                proximaFotoLightbox();
-                img.classList.remove('swipe-left');
-            }, 200);
-        }
-    }
-
-    // Inicializa
     carregarEventos();
-});
+};

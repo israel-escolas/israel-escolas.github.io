@@ -1,325 +1,431 @@
-// ============================================
-// INTERATIVIDADE PARA PÁGINA INFORMAÇÕES
-// ============================================
+/**
+ * informacoes.js
+ * - Adaptado para arquitetura SPA (window.initInformacoes)
+ * - Checklist interativo de documentos necessários com contador e persistência na sessão
+ * - Quadros expansivos (acordeão) no celular para Documentos, Fardamento e Sanções
+ * - ScrollSpy sincronizado com o menu de navegação interna
+ * - FAQ acordeão com filtro de busca instantânea
+ * - Lightbox modal para fardamento + Carrossel dinâmico da estrutura
+ */
+window.initInformacoes = async function () {
+    'use strict';
 
-document.addEventListener('DOMContentLoaded', function() {
-    // FAQ Accordion
-    const faqQuestions = document.querySelectorAll('.faq-question');
-    
-    faqQuestions.forEach(question => {
-        question.addEventListener('click', () => {
-            const answer = question.nextElementSibling;
-            const isActive = question.classList.contains('active');
-            
-            // Fecha todas as outras
-            faqQuestions.forEach(q => {
-                q.classList.remove('active');
-                q.nextElementSibling.classList.remove('active');
-            });
-            
-            // Abre esta
-            if (!isActive) {
-                question.classList.add('active');
-                answer.classList.add('active');
-            }
-        });
-    });
-    
-    // Navegação suave para âncoras
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function(e) {
-            e.preventDefault();
-            
-            const targetId = this.getAttribute('href');
-            if (targetId === '#') return;
-            
-            const targetElement = document.querySelector(targetId);
-            if (targetElement) {
-                window.scrollTo({
-                    top: targetElement.offsetTop - 100,
-                    behavior: 'smooth'
-                });
-                
-                // Ativa item do menu de navegação
-                document.querySelectorAll('.info-nav-item').forEach(item => {
-                    item.classList.remove('active');
-                });
-                this.classList.add('active');
-            }
-        });
-    });
-    
-    // Destacar seção ativa ao rolar
-    window.addEventListener('scroll', () => {
-        const sections = document.querySelectorAll('.info-section');
-        const scrollPosition = window.scrollY + 150;
-        
-        sections.forEach(section => {
-            const sectionTop = section.offsetTop;
-            const sectionHeight = section.clientHeight;
-            const sectionId = section.getAttribute('id');
-            
-            if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
-                document.querySelectorAll('.info-nav-item').forEach(item => {
-                    item.classList.remove('active');
-                });
-                
-                const correspondingNav = document.querySelector(`.info-nav-item[href="#${sectionId}"]`);
-                if (correspondingNav) {
-                    correspondingNav.classList.add('active');
+    const $ = (id) => document.getElementById(id);
+    const pageRoot = document.querySelector('.informacoes-page');
+    if (!pageRoot) return;
+
+    function el(tag, classe, texto, atributos) {
+        const n = document.createElement(tag);
+        if (classe) n.className = classe;
+        if (texto != null) n.textContent = texto;
+        if (atributos) Object.keys(atributos).forEach((k) => n.setAttribute(k, atributos[k]));
+        return n;
+    }
+
+    /* =====================================================
+       0. QUADROS EXPANSIVOS NO CELULAR (DOCUMENTOS, FARDAMENTO, SANÇÕES)
+       ===================================================== */
+    function initQuadrosExpansivosMobile() {
+        const cards = Array.from(pageRoot.querySelectorAll('.info-card'));
+
+        cards.forEach((card) => {
+            const header = card.querySelector('.info-card-header');
+            const content = card.querySelector('.info-card-content');
+            if (!header || !content) return;
+
+            card.classList.add('is-collapsible');
+
+            // Cria badge "Ver / Ocultar" + seta
+            const indicator = el('span', 'card-toggle-indicator', null, { 'aria-hidden': 'true' });
+            const labelSpan = el('span', 'toggle-text', 'Ver');
+            const icon = el('i', 'fas fa-chevron-down');
+            indicator.appendChild(labelSpan);
+            indicator.appendChild(icon);
+            header.appendChild(indicator);
+
+            const sincronizarAria = () => {
+                const mobile = window.innerWidth <= 768;
+                if (mobile) {
+                    const aberto = card.classList.contains('is-expanded');
+                    header.setAttribute('role', 'button');
+                    header.setAttribute('tabindex', '0');
+                    header.setAttribute('aria-expanded', String(aberto));
+                    labelSpan.textContent = aberto ? 'Fechar' : 'Ver';
+                } else {
+                    header.removeAttribute('role');
+                    header.removeAttribute('tabindex');
+                    header.removeAttribute('aria-expanded');
                 }
-            }
-        });
-    });
-});
-// Modal para expandir imagem
-document.addEventListener('DOMContentLoaded', function() {
-    // Elementos do modal
-    const modal = document.getElementById('imageModal');
-    const modalImg = document.getElementById('modalImage');
-    const captionText = document.getElementById('modalCaption');
-    const closeBtn = document.querySelector('.modal-close');
-    
-    // Pega todas as imagens dentro de .uniform-image
-    const uniformImages = document.querySelectorAll('.uniform-image img');
-    
-    // Adiciona evento de clique em cada imagem
-    uniformImages.forEach(img => {
-        img.addEventListener('click', function() {
-            modal.style.display = 'block';
-            modalImg.src = this.src;
-            modalImg.alt = this.alt;
-            
-            // Usa o texto da imagem ou do título
-            const cardTitle = this.closest('.uniform-card').querySelector('h3');
-            captionText.innerHTML = cardTitle ? cardTitle.textContent : this.alt;
-            
-            // Previne scroll da página
-            document.body.style.overflow = 'hidden';
-        });
-    });
-    
-    // Fecha modal ao clicar no X
-    if (closeBtn) {
-        closeBtn.addEventListener('click', function() {
-            modal.style.display = 'none';
-            document.body.style.overflow = 'auto';
+            };
+
+            const alternar = (e) => {
+                if (window.innerWidth > 768) return;
+                // Evita fechar o quadro quando clicar no botão "Limpar" do checklist
+                if (e.target && e.target.closest('#docsLimparBtn')) return;
+
+                card.classList.toggle('is-expanded');
+                sincronizarAria();
+            };
+
+            header.onclick = alternar;
+            header.onkeydown = (e) => {
+                if (window.innerWidth <= 768 && (e.key === 'Enter' || e.key === ' ')) {
+                    e.preventDefault();
+                    alternar(e);
+                }
+            };
+
+            window.addEventListener('resize', sincronizarAria, { passive: true });
+            sincronizarAria();
         });
     }
-    
-    // Fecha modal ao clicar fora da imagem
-    modal.addEventListener('click', function(e) {
-        if (e.target === modal) {
-            modal.style.display = 'none';
-            document.body.style.overflow = 'auto';
-        }
-    });
-    
-    // Fecha modal com tecla ESC
-    document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape' && modal.style.display === 'block') {
-            modal.style.display = 'none';
-            document.body.style.overflow = 'auto';
-        }
-    });
-    
-    // Fecha modal ao tocar fora em mobile (touch)
-    modal.addEventListener('touchstart', function(e) {
-        if (e.target === modal) {
-            modal.style.display = 'none';
-            document.body.style.overflow = 'auto';
-        }
-    });
-});
-// ============================
-// CARROSSEL DA ESTRUTURA
-// ============================
 
-document.addEventListener('DOMContentLoaded', async () => {
-    const estruturaCarousel = document.getElementById('estruturaCarousel');
-    const estruturaIndicators = document.getElementById('estruturaIndicators');
-    const estruturaPrev = document.getElementById('estruturaPrev');
-    const estruturaNext = document.getElementById('estruturaNext');
-    const currentSlideSpan = document.getElementById('currentSlide');
-    const totalSlidesSpan = document.getElementById('totalSlides');
-    
-    // Verificar se os elementos existem
-    if (!estruturaCarousel) return;
-    
-    let currentSlide = 0;
-    let slides = [];
-    let timer;
-    
-    try {
-        // Buscar fotos da escola usando a função já existente
-        console.log('Buscando fotos da estrutura...');
-        const fotos = await buscarFotosEstrutura();
-        
-        if (fotos.length === 0) {
-            estruturaCarousel.innerHTML = `
-                <div class="carousel-loading">
-                    <i class="fas fa-camera-slash"></i>
-                    <span>Nenhuma foto disponível no momento</span>
-                </div>
-            `;
+    /* =====================================================
+       1. CHECKLIST INTERATIVO DE DOCUMENTOS NECESSÁRIOS
+       ===================================================== */
+    function initChecklistDocumentos() {
+        const checks     = Array.from(pageRoot.querySelectorAll('.doc-check'));
+        const contadorEl = $('docsContador');
+        const limparBtn  = $('docsLimparBtn');
+        const STORAGE_KEY = 'mara_docs_checklist_2026';
+
+        if (!checks.length || !contadorEl) return;
+
+        // Restaura estado salvo na sessão
+        try {
+            const salvos = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || '[]');
+            checks.forEach((chk, idx) => {
+                chk.checked = Boolean(salvos[idx]);
+                const card = chk.closest('.doc-item');
+                if (card) card.classList.toggle('checked', chk.checked);
+            });
+        } catch {
+            // Ignora erro de storage
+        }
+
+        function atualizarContador() {
+            const marcados = checks.filter((c) => c.checked).length;
+            contadorEl.textContent = `${marcados} / ${checks.length} prontos`;
+            if (limparBtn) limparBtn.hidden = marcados === 0;
+
+            try {
+                sessionStorage.setItem(STORAGE_KEY, JSON.stringify(checks.map((c) => c.checked)));
+            } catch {
+                // Ignora erro de storage
+            }
+        }
+
+        checks.forEach((chk) => {
+            chk.onchange = () => {
+                const card = chk.closest('.doc-item');
+                if (card) card.classList.toggle('checked', chk.checked);
+                atualizarContador();
+            };
+        });
+
+        if (limparBtn) {
+            limparBtn.onclick = (e) => {
+                e.stopPropagation();
+                checks.forEach((chk) => {
+                    chk.checked = false;
+                    const card = chk.closest('.doc-item');
+                    if (card) card.classList.remove('checked');
+                });
+                atualizarContador();
+            };
+        }
+
+        atualizarContador();
+    }
+
+    /* =====================================================
+       2. NAVEGAÇÃO INTERNA SUAVE + SCROLLSPY
+       ===================================================== */
+    function initNavInterna() {
+        const navItems = Array.from(pageRoot.querySelectorAll('.info-nav-item[data-scroll-target]'));
+        const sections = navItems
+            .map((item) => $(item.getAttribute('data-scroll-target')))
+            .filter(Boolean);
+
+        navItems.forEach((link) => {
+            link.onclick = (e) => {
+                e.preventDefault();
+                const targetId = link.getAttribute('data-scroll-target');
+                const targetEl = $(targetId);
+                if (!targetEl) return;
+
+                navItems.forEach((item) => item.classList.remove('active'));
+                link.classList.add('active');
+
+                const top = targetEl.getBoundingClientRect().top + window.scrollY - 88;
+                window.scrollTo({ top, behavior: 'smooth' });
+            };
+        });
+
+        const onScroll = () => {
+            if (!document.body.contains(pageRoot)) {
+                window.removeEventListener('scroll', onScroll);
+                return;
+            }
+
+            const pos = window.scrollY + 140;
+            let ativoId = sections[0] ? sections[0].id : '';
+
+            sections.forEach((sec) => {
+                if (pos >= sec.offsetTop) ativoId = sec.id;
+            });
+
+            navItems.forEach((item) => {
+                item.classList.toggle('active', item.getAttribute('data-scroll-target') === ativoId);
+            });
+        };
+
+        window.addEventListener('scroll', onScroll, { passive: true });
+    }
+
+    /* =====================================================
+       3. FAQ ACORDEÃO + BUSCA RÁPIDA
+       ===================================================== */
+    function initFaq() {
+        const items       = Array.from(pageRoot.querySelectorAll('.faq-item'));
+        const searchInput = $('faqSearchInput');
+        const emptyMsg    = $('faqEmptyMsg');
+
+        items.forEach((item) => {
+            const btn = item.querySelector('.faq-question');
+            if (!btn) return;
+
+            btn.onclick = () => {
+                const aberto = btn.getAttribute('aria-expanded') === 'true';
+                const proximo = !aberto;
+
+                items.forEach((other) => {
+                    const ob = other.querySelector('.faq-question');
+                    const oa = other.querySelector('.faq-answer');
+                    if (ob) ob.setAttribute('aria-expanded', 'false');
+                    if (oa) oa.hidden = true;
+                });
+
+                if (proximo) {
+                    btn.setAttribute('aria-expanded', 'true');
+                    const ans = btn.nextElementSibling;
+                    if (ans) ans.hidden = false;
+                }
+            };
+        });
+
+        if (searchInput) {
+            searchInput.oninput = () => {
+                const termo = searchInput.value.trim().toLowerCase();
+                let visiveis = 0;
+
+                items.forEach((item) => {
+                    const texto = item.textContent.toLowerCase();
+                    const bate = !termo || texto.includes(termo);
+                    item.hidden = !bate;
+                    if (bate) visiveis++;
+                });
+
+                if (emptyMsg) emptyMsg.hidden = visiveis > 0;
+            };
+        }
+    }
+
+    /* =====================================================
+       4. LIGHTBOX DO FARDAMENTO
+       ===================================================== */
+    function initModalFardamento() {
+        const modal     = $('imageModal');
+        const modalImg  = $('modalImage');
+        const captionEl = $('modalCaption');
+        const closeBtn  = modal ? modal.querySelector('.modal-close') : null;
+
+        if (!modal || !modalImg || !captionEl) return;
+
+        const fecharModal = () => {
+            if (typeof modal.close === 'function') modal.close();
+            else modal.removeAttribute('open');
+        };
+
+        pageRoot.querySelectorAll('.farda-btn').forEach((btn) => {
+            btn.onclick = () => {
+                const src = btn.getAttribute('data-zoom-src') || '';
+                const cap = btn.getAttribute('data-zoom-caption') || 'Fardamento Escolar';
+                modalImg.src = src;
+                modalImg.alt = cap;
+                captionEl.textContent = cap;
+
+                if (typeof modal.showModal === 'function') modal.showModal();
+                else modal.setAttribute('open', '');
+            };
+        });
+
+        if (closeBtn) closeBtn.onclick = fecharModal;
+        modal.onclick = (e) => { if (e.target === modal) fecharModal(); };
+    }
+
+    /* =====================================================
+       5. ANIMAÇÃO DE REVELAÇÃO AO ROLAR
+       ===================================================== */
+    function initRevealCards() {
+        if (typeof IntersectionObserver !== 'function') return;
+
+        const cards = pageRoot.querySelectorAll(
+            '.timeline-content, .doc-item, .uniform-card, .rule-card, .calendar-item, .estrutura-info .info-item'
+        );
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            },
+            { threshold: 0.1 }
+        );
+
+        cards.forEach((c) => {
+            c.classList.add('reveal-card');
+            observer.observe(c);
+        });
+    }
+
+    /* =====================================================
+       6. CARROSSEL DA ESTRUTURA
+       ===================================================== */
+    async function initCarrosselEstrutura() {
+        const carousel   = $('estruturaCarousel');
+        const indicators = $('estruturaIndicators');
+        const prevBtn    = $('estruturaPrev');
+        const nextBtn    = $('estruturaNext');
+        const counterBox = $('estruturaCounter');
+        const currSpan   = $('currentSlide');
+        const totalSpan  = $('totalSlides');
+
+        if (!carousel) return;
+
+        function mostrarAvisoCarrossel(icone, msg, detalhe) {
+            const box = el('div', 'carousel-loading');
+            box.appendChild(el('i', `fas ${icone}`, null, { 'aria-hidden': 'true' }));
+            box.appendChild(el('span', null, msg));
+            if (detalhe) box.appendChild(el('small', null, detalhe));
+            carousel.replaceChildren(box);
+        }
+
+        if (typeof window.buscarFotosEstrutura !== 'function') {
+            mostrarAvisoCarrossel('fa-camera-slash', 'Galeria da estrutura indisponível no momento.');
             return;
         }
-        
-        // Limitar a 10 fotos para performance
-        const fotosLimitadas = fotos;
-        
-        // Atualizar contador total
-        totalSlidesSpan.textContent = fotosLimitadas.length;
-        
-        // Limpar carregamento
-        estruturaCarousel.innerHTML = '';
-        estruturaIndicators.innerHTML = '';
-        
-        // Criar slides
-        fotosLimitadas.forEach((foto, index) => {
-            // Converter link do Google Drive
-            const linksConvertidos = converterLinksDrive(foto.LINK || '');
-            const imageUrl = linksConvertidos[0] || 'assets/img/default-school.jpg';
-            
-            // Criar slide
-            const slide = document.createElement('div');
-            slide.className = 'estrutura-slide';
-            if (index === 0) slide.classList.add('active');
-            
-            slide.innerHTML = `
-                <img src="${imageUrl}" 
-                     alt="${foto.DESCRICAO || 'Estrutura da escola'}" 
-                     loading="lazy">
-                ${foto.DESCRICAO ? `
-                <div class="slide-caption">
-                    <h3>${foto.TITULO || 'Nossa Estrutura'}</h3>
-                    <p>${foto.DESCRICAO}</p>
-                </div>
-                ` : ''}
-            `;
-            
-            estruturaCarousel.appendChild(slide);
-            
-            // Criar indicador
-            const indicator = document.createElement('div');
-            indicator.className = 'estrutura-indicator';
-            if (index === 0) indicator.classList.add('active');
-            indicator.addEventListener('click', () => goToSlide(index));
-            estruturaIndicators.appendChild(indicator);
-        });
-        
-        slides = document.querySelectorAll('.estrutura-slide');
-        const indicators = document.querySelectorAll('.estrutura-indicator');
-        
-        // Função para ir para slide específico
-        function goToSlide(index) {
-            // Remover classe active de todos os slides
-            slides.forEach(slide => slide.classList.remove('active'));
-            indicators.forEach(indicator => indicator.classList.remove('active'));
-            
-            // Adicionar classe active ao slide atual
-            currentSlide = index;
-            slides[currentSlide].classList.add('active');
-            indicators[currentSlide].classList.add('active');
-            
-            // Atualizar contador
-            currentSlideSpan.textContent = currentSlide + 1;
-            
-            // Reiniciar timer
-            resetTimer();
-        }
-        
-        // Próximo slide
-        function nextSlide() {
-            const nextIndex = (currentSlide + 1) % slides.length;
-            goToSlide(nextIndex);
-        }
-        
-        // Slide anterior
-        function prevSlide() {
-            const prevIndex = (currentSlide - 1 + slides.length) % slides.length;
-            goToSlide(prevIndex);
-        }
-        
-        // Configurar autoplay
-        function startAutoPlay() {
-            timer = setInterval(nextSlide, 5000);
-        }
-        
-        function resetTimer() {
-            clearInterval(timer);
-            startAutoPlay();
-        }
-        
-        // Pausar autoplay quando o mouse estiver sobre o carrossel
-        estruturaCarousel.addEventListener('mouseenter', () => {
-            clearInterval(timer);
-        });
-        
-        estruturaCarousel.addEventListener('mouseleave', () => {
-            startAutoPlay();
-        });
-        
-        // Event listeners para os controles
-        if (estruturaNext) {
-            estruturaNext.addEventListener('click', (e) => {
-                e.stopPropagation();
-                nextSlide();
-            });
-        }
-        
-        if (estruturaPrev) {
-            estruturaPrev.addEventListener('click', (e) => {
-                e.stopPropagation();
-                prevSlide();
-            });
-        }
-        
-        // Navegação por teclado
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'ArrowLeft') prevSlide();
-            if (e.key === 'ArrowRight') nextSlide();
-        });
-        
-        // Navegação por swipe em dispositivos móveis
-        let touchStartX = 0;
-        let touchEndX = 0;
-        
-        estruturaCarousel.addEventListener('touchstart', (e) => {
-            touchStartX = e.changedTouches[0].screenX;
-        });
-        
-        estruturaCarousel.addEventListener('touchend', (e) => {
-            touchEndX = e.changedTouches[0].screenX;
-            handleSwipe();
-        });
-        
-        function handleSwipe() {
-            const swipeThreshold = 50;
-            
-            if (touchStartX - touchEndX > swipeThreshold) {
-                // Swipe para a esquerda - próximo
-                nextSlide();
+
+        try {
+            const fotos = await window.buscarFotosEstrutura();
+            if (!Array.isArray(fotos) || fotos.length === 0) {
+                mostrarAvisoCarrossel('fa-camera-slash', 'Nenhuma foto disponível no momento.');
+                return;
             }
-            
-            if (touchEndX - touchStartX > swipeThreshold) {
-                // Swipe para a direita - anterior
-                prevSlide();
+
+            let currentIndex = 0;
+            let autoplayTimer = null;
+            const slideEls = [];
+            const indicatorEls = [];
+
+            const fragSlides = document.createDocumentFragment();
+            const fragInds   = document.createDocumentFragment();
+
+            fotos.forEach((foto, idx) => {
+                const links = typeof window.converterLinksDrive === 'function'
+                    ? window.converterLinksDrive(foto.LINK || '')
+                    : [foto.LINK];
+                const imageUrl = (links && links[0]) || 'assets/img/LOGO.png';
+
+                const slide = el('div', `estrutura-slide${idx === 0 ? ' active' : ''}`);
+                const img = el('img', null, null, {
+                    src: imageUrl,
+                    alt: foto.DESCRICAO || foto.TITULO || 'Estrutura da escola',
+                    loading: idx === 0 ? 'eager' : 'lazy'
+                });
+                slide.appendChild(img);
+
+                if (foto.TITULO || foto.DESCRICAO) {
+                    const cap = el('div', 'slide-caption');
+                    cap.appendChild(el('h3', null, foto.TITULO || 'Nossa Estrutura'));
+                    if (foto.DESCRICAO) cap.appendChild(el('p', null, foto.DESCRICAO));
+                    slide.appendChild(cap);
+                }
+
+                fragSlides.appendChild(slide);
+                slideEls.push(slide);
+
+                const ind = el('button', `estrutura-indicator${idx === 0 ? ' active' : ''}`, null, {
+                    type: 'button',
+                    'aria-label': `Ir para foto ${idx + 1}`
+                });
+                ind.onclick = () => goToSlide(idx);
+                fragInds.appendChild(ind);
+                indicatorEls.push(ind);
+            });
+
+            carousel.replaceChildren(fragSlides);
+            if (indicators) indicators.replaceChildren(fragInds);
+
+            if (totalSpan) totalSpan.textContent = String(fotos.length);
+            if (currSpan) currSpan.textContent = '1';
+            if (counterBox) counterBox.hidden = false;
+
+            function goToSlide(index) {
+                slideEls[currentIndex].classList.remove('active');
+                indicatorEls[currentIndex].classList.remove('active');
+
+                currentIndex = (index + slideEls.length) % slideEls.length;
+
+                slideEls[currentIndex].classList.add('active');
+                indicatorEls[currentIndex].classList.add('active');
+                if (currSpan) currSpan.textContent = String(currentIndex + 1);
+                startTimer();
             }
+
+            function startTimer() {
+                if (autoplayTimer) clearInterval(autoplayTimer);
+                autoplayTimer = setInterval(() => {
+                    if (!document.body.contains(carousel)) {
+                        clearInterval(autoplayTimer);
+                        return;
+                    }
+                    goToSlide(currentIndex + 1);
+                }, 5000);
+            }
+
+            if (prevBtn) prevBtn.onclick = () => goToSlide(currentIndex - 1);
+            if (nextBtn) nextBtn.onclick = () => goToSlide(currentIndex + 1);
+
+            carousel.onmouseenter = () => { if (autoplayTimer) clearInterval(autoplayTimer); };
+            carousel.onmouseleave = () => startTimer();
+
+            let touchStartX = 0;
+            carousel.ontouchstart = (e) => {
+                touchStartX = e.changedTouches[0].screenX;
+            };
+            carousel.ontouchend = (e) => {
+                const diff = touchStartX - e.changedTouches[0].screenX;
+                if (Math.abs(diff) > 50) {
+                    goToSlide(diff > 0 ? currentIndex + 1 : currentIndex - 1);
+                }
+            };
+
+            startTimer();
+        } catch (error) {
+            console.error('Informações: erro ao carregar carrossel da estrutura:', error);
+            mostrarAvisoCarrossel('fa-exclamation-triangle', 'Erro ao carregar imagens da estrutura.', error.message || '');
         }
-        
-        // Iniciar
-        startAutoPlay();
-        console.log(`Carrossel de estrutura iniciado com ${slides.length} imagens`);
-        
-    } catch (error) {
-        console.error('Erro ao carregar carrossel da estrutura:', error);
-        estruturaCarousel.innerHTML = `
-            <div class="carousel-loading">
-                <i class="fas fa-exclamation-triangle"></i>
-                <span>Erro ao carregar imagens</span>
-                <p style="font-size: 0.8rem; margin-top: 10px;">${error.message}</p>
-            </div>
-        `;
     }
-});
+
+    initQuadrosExpansivosMobile();
+    initChecklistDocumentos();
+    initNavInterna();
+    initFaq();
+    initModalFardamento();
+    initRevealCards();
+    await initCarrosselEstrutura();
+};

@@ -1,17 +1,46 @@
-document.addEventListener('DOMContentLoaded', function() {
-    const currentMonthEl = document.getElementById('currentMonth');
-    const calendarioContainer = document.getElementById('calendarioContainer');
-    const eventosLista = document.getElementById('eventosLista');
-    const prevMonthBtn = document.getElementById('prevMonth');
-    const nextMonthBtn = document.getElementById('nextMonth');
-    const todayBtn = document.getElementById('todayBtn');
-    
-    let dataAtual = new Date();
-    let eventos = [];
-    
-    // Lista de feriados escolares 2026
-    const feriadosEscolares = [
-        // FEVEREIRO
+/**
+ * calendario.js
+ * - Tabela acessível (role="grid") com navegação por setas, Home/End, PageUp/PageDown
+ * - Eventos com intervalo (INICIO..FIM) aparecem em todos os dias do período
+ * - Sem innerHTML com dados externos (evita injeção de HTML vinda da planilha)
+ */
+window.initCalendario = function () {
+    'use strict';
+
+    const $ = (id) => document.getElementById(id);
+
+    const tituloMesEl = $('currentMonth');
+    const corpoEl     = $('calendarioContainer');
+    const tabelaEl    = $('calendarioTabela');
+    const listaMesEl  = $('eventosLista');
+    const listaModalEl = $('eventosListaMobile');
+    const detalheEl   = $('detalheDia');
+    const statusEl    = $('calendarioStatus');
+    const prevBtn     = $('prevMonth');
+    const nextBtn     = $('nextMonth');
+    const todayBtn    = $('todayBtn');
+    const btnMobile   = $('btnMobileEventos');
+    const modal       = $('modalEventos');
+    const modalTitulo = $('modalTitulo');
+    const fecharModal = $('closeModalEventos');
+
+    if (!tituloMesEl || !corpoEl) return;
+
+    /* =====================================================
+       DADOS
+       ===================================================== */
+    const TIPOS = {
+        feriado:           'Feriado',
+        ponto_facultativo: 'Ponto facultativo',
+        recesso:           'Recesso',
+        jornada:           'Jornada pedagógica',
+        comemorativo:      'Data comemorativa',
+        letivo_especial:   'Dia letivo acrescido',
+        outro:             'Evento'
+    };
+
+const feriadosEscolares = [
+        // ==================== CALENDÁRIO 2026 ====================
         { data: '2026-02-10', nome: 'Jornada Pedagógica', tipo: 'jornada', descricao: 'DIREC, Equipe Gestora e Equipe Pedagógica' },
         { data: '2026-02-11', nome: 'Jornada Pedagógica', tipo: 'jornada', descricao: 'DIREC, Equipe Gestora e Equipe Pedagógica' },
         { data: '2026-02-15', nome: 'Carnaval', tipo: 'feriado', descricao: 'Ponto facultativo' },
@@ -19,391 +48,488 @@ document.addEventListener('DOMContentLoaded', function() {
         { data: '2026-02-17', nome: 'Quarta-feira de Cinzas', tipo: 'ponto_facultativo', descricao: 'Ponto facultativo até 14h' },
         { data: '2026-02-18', nome: 'Jornada Pedagógica', tipo: 'jornada', descricao: 'Escola' },
         { data: '2026-02-19', nome: 'Jornada Pedagógica', tipo: 'jornada', descricao: 'Escola' },
-        // ABRIL
         { data: '2026-04-02', nome: 'Quinta-feira Santa', tipo: 'feriado', descricao: 'Semana Santa' },
         { data: '2026-04-03', nome: 'Sexta-feira Santa', tipo: 'feriado', descricao: 'Paixão de Cristo' },
         { data: '2026-04-21', nome: 'Tiradentes', tipo: 'feriado', descricao: 'Feriado Nacional' },
         { data: '2026-04-25', nome: 'Jornada Pedagógica', tipo: 'jornada', descricao: 'Não considerar dia letivo' },
-        // MAIO
         { data: '2026-05-01', nome: 'Dia do Trabalho', tipo: 'feriado', descricao: 'Feriado Nacional' },
         { data: '2026-05-16', nome: 'Dia Letivo Acrescido', tipo: 'letivo_especial', descricao: 'Sábado letivo' },
-        // JUNHO
         { data: '2026-06-04', nome: 'Corpus Christi', tipo: 'ponto_facultativo', descricao: 'Ponto facultativo' },
-        // JULHO
         { data: '2026-07-11', nome: 'Dia Letivo Acrescido', tipo: 'letivo_especial', descricao: 'Sábado letivo' },
-        { data: '2026-07-13', nome: 'Início do Recesso', tipo: 'recesso', descricao: 'Recesso escolar' },
-        { data: '2026-07-14', nome: 'Recesso', tipo: 'recesso', descricao: 'Recesso escolar' },
-        { data: '2026-07-15', nome: 'Recesso', tipo: 'recesso', descricao: 'Recesso escolar' },
-        { data: '2026-07-16', nome: 'Recesso', tipo: 'recesso', descricao: 'Recesso escolar' },
-        { data: '2026-07-17', nome: 'Recesso', tipo: 'recesso', descricao: 'Recesso escolar' },
-        { data: '2026-07-18', nome: 'Recesso', tipo: 'recesso', descricao: 'Recesso escolar' },
-        { data: '2026-07-19', nome: 'Recesso', tipo: 'recesso', descricao: 'Recesso escolar' },
-        { data: '2026-07-20', nome: 'Recesso', tipo: 'recesso', descricao: 'Recesso escolar' },
-        { data: '2026-07-21', nome: 'Recesso', tipo: 'recesso', descricao: 'Recesso escolar' },
-        { data: '2026-07-22', nome: 'Recesso', tipo: 'recesso', descricao: 'Recesso escolar' },
-        { data: '2026-07-23', nome: 'Recesso', tipo: 'recesso', descricao: 'Recesso escolar' },
-        { data: '2026-07-24', nome: 'Recesso', tipo: 'recesso', descricao: 'Recesso escolar' },      
+        { inicio: '2026-07-13', fim: '2026-07-27', nome: 'Recesso Escolar', tipo: 'recesso', descricao: 'Recesso escolar (retorno em 27/07)' },
         { data: '2026-07-25', nome: 'Jornada Pedagógica', tipo: 'jornada', descricao: 'Não considerar dia letivo' },
-        { data: '2026-07-26', nome: 'Recesso', tipo: 'recesso', descricao: 'Recesso escolar' },
-        { data: '2026-07-27', nome: 'Término do Recesso', tipo: 'recesso', descricao: 'Retorno das aulas' },
-        // AGOSTO
         { data: '2026-08-11', nome: 'Dia do Estudante', tipo: 'comemorativo', descricao: 'Data comemorativa' },
         { data: '2026-08-22', nome: 'Dia Letivo Acrescido', tipo: 'letivo_especial', descricao: 'Sábado letivo' },
-        // SETEMBRO
         { data: '2026-09-07', nome: 'Independência do Brasil', tipo: 'feriado', descricao: 'Feriado Nacional' },
         { data: '2026-09-12', nome: 'Dia Letivo Acrescido', tipo: 'letivo_especial', descricao: 'Sábado letivo' },
         { data: '2026-09-26', nome: 'Jornada Pedagógica', tipo: 'jornada', descricao: 'Não considerar dia letivo' },
-        // OUTUBRO
         { data: '2026-10-03', nome: 'Mártires de Cunhaú e Uruaçu', tipo: 'feriado', descricao: 'Feriado Estadual RN' },
         { data: '2026-10-12', nome: 'Nossa Senhora Aparecida', tipo: 'feriado', descricao: 'Padroeira do Brasil' },
         { data: '2026-10-16', nome: 'Dia do Professor', tipo: 'comemorativo', descricao: 'Ponto facultativo' },
         { data: '2026-10-28', nome: 'Dia do Servidor Público', tipo: 'comemorativo', descricao: 'Ponto facultativo' },
-        // NOVEMBRO
         { data: '2026-11-02', nome: 'Finados', tipo: 'feriado', descricao: 'Feriado Nacional' },
         { data: '2026-11-07', nome: 'Dia Letivo Acrescido', tipo: 'letivo_especial', descricao: 'Sábado letivo' },
         { data: '2026-11-20', nome: 'Consciência Negra', tipo: 'feriado', descricao: 'Feriado Nacional' },
-        // DEZEMBRO
-        { data: '2026-12-25', nome: 'Natal', tipo: 'feriado', descricao: 'Feriado Nacional' }
+        { data: '2026-12-25', nome: 'Natal', tipo: 'feriado', descricao: 'Feriado Nacional' },
+
+        // ==================== CALENDÁRIO 2027 (Portaria-SEI Nº 9561/2026) ====================
+        // Fevereiro
+        { inicio: '2027-02-01', fim: '2027-02-05', nome: 'Jornada Pedagógica', tipo: 'jornada', descricao: 'SEEC / UNDIME / DIREC, Equipe Gestora e Equipe Pedagógica' },
+        { inicio: '2027-02-08', fim: '2027-02-09', nome: 'Carnaval', tipo: 'feriado', descricao: 'Feriado / Ponto facultativo' },
+        { data: '2027-02-10', nome: 'Quarta-feira de Cinzas', tipo: 'ponto_facultativo', descricao: 'Quarta-feira de Cinzas' },
+        { inicio: '2027-02-11', fim: '2027-02-12', nome: 'Jornada Pedagógica', tipo: 'jornada', descricao: 'Planejamento na Escola' },
+        { data: '2027-02-15', nome: 'Início do 1º Bimestre / Ano Letivo', tipo: 'letivo_especial', descricao: 'Início das aulas (1º Bimestre e 1º Semestre EM/CEJA)' },
+
+        // Março
+        { inicio: '2027-03-25', fim: '2027-03-26', nome: 'Semana Santa', tipo: 'feriado', descricao: 'Feriado: Quinta e Sexta-feira Santa' },
+
+        // Abril
+        { data: '2027-04-21', nome: 'Tiradentes', tipo: 'feriado', descricao: 'Feriado Nacional' },
+        { data: '2027-04-24', nome: 'Jornada Pedagógica', tipo: 'jornada', descricao: 'Não considerar dia letivo (hora atividade)' },
+        { data: '2027-04-30', nome: 'Término do 1º Bimestre', tipo: 'outro', descricao: 'Encerramento do 1º Bimestre (52 dias letivos)' },
+
+        // Maio
+        { data: '2027-05-01', nome: 'Dia do Trabalho', tipo: 'feriado', descricao: 'Feriado Nacional' },
+        { data: '2027-05-03', nome: 'Início do 2º Bimestre', tipo: 'letivo_especial', descricao: 'Início do 2º Bimestre letivo' },
+        { data: '2027-05-27', nome: 'Corpus Christi', tipo: 'feriado', descricao: 'Corpus Christi' },
+
+        // Junho e Julho (Recesso + 2º/3º Bimestre)
+        { inicio: '2027-06-21', fim: '2027-07-05', nome: 'Recesso Escolar', tipo: 'recesso', descricao: 'Recesso escolar de meio de ano' },
+        { data: '2027-07-23', nome: 'Término do 2º Bimestre', tipo: 'outro', descricao: 'Encerramento do 2º Bimestre (48 dias letivos) e 1º Semestre EM/CEJA' },
+        { data: '2027-07-24', nome: 'Jornada Pedagógica', tipo: 'jornada', descricao: 'Não considerar dia letivo (hora atividade)' },
+        { data: '2027-07-26', nome: 'Início do 3º Bimestre', tipo: 'letivo_especial', descricao: 'Início do 3º Bimestre letivo' },
+
+        // Agosto
+        { data: '2027-08-11', nome: 'Dia do Estudante', tipo: 'comemorativo', descricao: 'Data comemorativa' },
+        { data: '2027-08-21', nome: 'Dia Letivo Acrescido', tipo: 'letivo_especial', descricao: 'Sábado letivo' },
+
+        // Setembro
+        { data: '2027-09-07', nome: 'Independência do Brasil', tipo: 'feriado', descricao: 'Feriado Nacional' },
+
+        // Outubro
+        { data: '2027-10-01', nome: 'Término do 3º Bimestre', tipo: 'outro', descricao: 'Encerramento do 3º Bimestre (48 dias letivos)' },
+        { data: '2027-10-02', nome: 'Jornada Pedagógica', tipo: 'jornada', descricao: 'Não considerar dia letivo (hora atividade)' },
+        { data: '2027-10-03', nome: 'Mártires de Cunhaú e Uruaçu', tipo: 'feriado', descricao: 'Feriado Estadual RN' },
+        { data: '2027-10-04', nome: 'Início do 4º Bimestre', tipo: 'letivo_especial', descricao: 'Início do 4º Bimestre letivo' },
+        { data: '2027-10-12', nome: 'Padroeira do Brasil', tipo: 'feriado', descricao: 'Feriado Nacional — Nossa Senhora Aparecida' },
+        { data: '2027-10-15', nome: 'Dia do Professor', tipo: 'comemorativo', descricao: 'Data comemorativa escolar' },
+        { data: '2027-10-28', nome: 'Dia do Funcionário Público', tipo: 'ponto_facultativo', descricao: 'Servidor Público' },
+
+        // Novembro
+        { data: '2027-11-02', nome: 'Finados', tipo: 'feriado', descricao: 'Feriado Nacional' },
+        { data: '2027-11-15', nome: 'Proclamação da República', tipo: 'feriado', descricao: 'Feriado Nacional' },
+        { data: '2027-11-20', nome: 'Dia da Consciência Negra', tipo: 'feriado', descricao: 'Feriado Nacional' },
+
+        // Dezembro
+        { data: '2027-12-21', nome: 'Término do 4º Bimestre', tipo: 'outro', descricao: 'Encerramento do 4º Bimestre (52 dias letivos — Total: 200 dias)' },
+        { inicio: '2027-12-22', fim: '2027-12-23', nome: 'Exame Final', tipo: 'outro', descricao: 'Provas de Exame Final' },
+        { data: '2027-12-25', nome: 'Natal', tipo: 'feriado', descricao: 'Feriado Nacional' },
+        { data: '2027-12-27', nome: 'Resultado Final', tipo: 'outro', descricao: 'Divulgação do Resultado Final' }
     ];
-    
-    // Função auxiliar para criar data sem horário (apenas YYYY-MM-DD)
-    function criarDataSemHorario(dataString) {
-        if (!dataString) return null;
-        const partes = dataString.split('-');
-        if (partes.length === 3) {
-            // Cria data com ano, mês, dia (sem horário, usando fuso local)
-            return new Date(parseInt(partes[0]), parseInt(partes[1]) - 1, parseInt(partes[2]));
-        }
+
+    /* =====================================================
+       AUXILIARES DE DATA E TEXTO
+       ===================================================== */
+    const pad = (n) => String(n).padStart(2, '0');
+    const paraISO = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const capitalizar = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+    const semAcento = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+    const fmtMesAno = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' });
+    const fmtLonga  = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+    function hoje() {
+        const d = new Date();
+        return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    }
+
+    /** Aceita "2026-02-10" (com ou sem hora) e "10/02/2026". */
+    function parseData(valor) {
+        if (!valor) return null;
+        const s = String(valor).trim();
+        let m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
+        m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+        if (m) return new Date(+m[3], +m[2] - 1, +m[1]);
         return null;
     }
-    
-    // Inicialização
-    async function init() {
-        await carregarEventos();
-        
-        // Adiciona os feriados ao array eventos
-        feriadosEscolares.forEach(feriado => {
-            const jaExiste = eventos.some(e => {
-                if (!e || !e.INICIO) return false;
-                return e.INICIO === feriado.data;
-            });
-            
-            if (!jaExiste) {
+
+    const somarDias = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+
+    function somarMeses(d, n) {
+        const alvo = new Date(d.getFullYear(), d.getMonth() + n, 1);
+        const ultimo = new Date(alvo.getFullYear(), alvo.getMonth() + 1, 0).getDate();
+        return new Date(alvo.getFullYear(), alvo.getMonth(), Math.min(d.getDate(), ultimo));
+    }
+
+    const mesmoMes = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth();
+
+    function normalizarTipo(tipo) {
+        const k = semAcento(tipo).replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+        return TIPOS[k] ? k : 'outro';
+    }
+
+    /** Cria um elemento sem usar innerHTML. */
+    function el(tag, classe, texto, atributos) {
+        const n = document.createElement(tag);
+        if (classe) n.className = classe;
+        if (texto != null) n.textContent = texto;
+        if (atributos) Object.keys(atributos).forEach((k) => n.setAttribute(k, atributos[k]));
+        return n;
+    }
+
+    /* =====================================================
+       ESTADO
+       ===================================================== */
+    let mesVisivel  = new Date(hoje().getFullYear(), hoje().getMonth(), 1);
+    let focoData    = hoje();     // dia que recebe o foco do teclado (roving tabindex)
+    let selecionada = null;       // dia tocado/clicado (ISO)
+    let eventos     = [];
+    let ultimoFoco  = null;
+
+    function focoPadrao() {
+        const h = hoje();
+        return mesmoMes(h, mesVisivel) ? h : new Date(mesVisivel.getFullYear(), mesVisivel.getMonth(), 1);
+    }
+
+    /* =====================================================
+       EVENTOS
+       ===================================================== */
+    function normalizarEventos(lista) {
+        return lista.map((e, i) => {
+            if (!e) return null;
+            const inicio = parseData(e.INICIO);
+            if (!inicio) return null;
+            let fim = parseData(e.FIM) || inicio;
+            if (fim < inicio) fim = inicio;
+            return {
+                id: e.ID != null ? e.ID : `ev_${i}`,
+                titulo: String(e.EVENTO || 'Evento'),
+                inicio, fim,
+                tipo: normalizarTipo(e.TIPO),
+                descricao: String(e.DESCRICAO || '').trim()
+            };
+        }).filter(Boolean);
+    }
+
+    function adicionarFeriadosEscolares() {
+        feriadosEscolares.forEach((f, idx) => {
+            const inicio = parseData(f.inicio || f.data);
+            if (!inicio) return;
+            let fim = parseData(f.fim) || inicio;
+            if (fim < inicio) fim = inicio;
+
+            const duplicado = eventos.some((e) =>
+                e.inicio.getTime() === inicio.getTime() && semAcento(e.titulo) === semAcento(f.nome));
+            if (!duplicado) {
                 eventos.push({
-                    ID: `escolar_${feriado.data.replace(/-/g, '_')}`,
-                    EVENTO: feriado.nome,
-                    INICIO: feriado.data,
-                    FIM: feriado.data,
-                    TIPO: feriado.tipo,
-                    DESCRICAO: feriado.descricao
+                    id: `escolar_${paraISO(inicio)}_${idx}`,
+                    titulo: f.nome,
+                    inicio,
+                    fim,
+                    tipo: normalizarTipo(f.tipo),
+                    descricao: f.descricao || ''
                 });
             }
         });
-        
-        console.log(`✅ Feriados escolares 2026 adicionados! Total de eventos: ${eventos.length}`);
-        
-        renderizarCalendario();
-        renderizarListaEventos();
+        eventos.sort((a, b) => a.inicio - b.inicio || a.titulo.localeCompare(b.titulo, 'pt-BR'));
     }
-    
-    // Carrega eventos da planilha
-    async function carregarEventos() {
-        try {
-            // Verifica se a função fetchData existe globalmente
-            if (typeof window.fetchData === 'function') {
-                eventos = await window.fetchData('EVENTOS', 'EVENTOS');
-                console.log('Eventos carregados:', eventos);
-            } else {
-                console.log('⚠️ Função fetchData não encontrada, usando apenas feriados escolares');
-                eventos = [];
-            }
-        } catch (error) {
-            console.error('Erro ao carregar eventos:', error);
-            eventos = [];
-        }
+
+    /** Eventos que "passam" pelo dia (inclui dias do meio de um período). */
+    function eventosNoDia(data) {
+        const t = data.getTime();
+        return eventos.filter((e) => t >= e.inicio.getTime() && t <= e.fim.getTime());
     }
-    
-    // Filtra eventos apenas para início e fim (CORRIGIDO)
-    function filtrarEventosPorInicioFim(data) {
-        const dataComparar = new Date(data.getFullYear(), data.getMonth(), data.getDate());
-        dataComparar.setHours(0, 0, 0, 0);
-        
-        return eventos.filter(evento => {
-            if (!evento.INICIO || !evento.FIM) return false;
-            
-            const dataInicio = criarDataSemHorario(evento.INICIO);
-            const dataFim = criarDataSemHorario(evento.FIM);
-            
-            if (!dataInicio || !dataFim) return false;
-            
-            dataInicio.setHours(0, 0, 0, 0);
-            dataFim.setHours(0, 0, 0, 0);
-            
-            return dataComparar.getTime() === dataInicio.getTime() || 
-                   dataComparar.getTime() === dataFim.getTime();
+
+    function eventosNoMes() {
+        const ini = new Date(mesVisivel.getFullYear(), mesVisivel.getMonth(), 1).getTime();
+        const fim = new Date(mesVisivel.getFullYear(), mesVisivel.getMonth() + 1, 0).getTime();
+        return eventos.filter((e) => e.inicio.getTime() <= fim && e.fim.getTime() >= ini);
+    }
+
+    /* =====================================================
+       CONSTRUÇÃO DO DOM
+       ===================================================== */
+    function rotuloDia(data, evs, ehHoje) {
+        const base = capitalizar(fmtLonga.format(data)) + (ehHoje ? ', hoje' : '');
+        if (!evs.length) return `${base}. Sem eventos.`;
+        return `${base}. ${evs.map((e) => `${e.titulo} (${TIPOS[e.tipo]})`).join('; ')}.`;
+    }
+
+    function criarChips(evs) {
+        const wrap = el('span', 'dia-eventos', null, { 'aria-hidden': 'true' });
+        evs.slice(0, 3).forEach((e) => {
+            const chip = el('span', `chip tipo-${e.tipo}`);
+            chip.appendChild(el('span', 'marca'));
+            chip.appendChild(el('span', 'chip-texto', e.titulo));
+            wrap.appendChild(chip);
         });
+        if (evs.length > 3) wrap.appendChild(el('span', 'mais', `+${evs.length - 3}`));
+        return wrap;
     }
-    
-    // Renderiza o calendário
+
+    function criarCelula(data, foraDoMes) {
+        const td = el('td', 'dia-calendario');
+
+        if (foraDoMes) {
+            td.classList.add('outro-mes');
+            td.appendChild(el('span', 'numero-dia', String(data.getDate()), { 'aria-hidden': 'true' }));
+            return td;
+        }
+
+        const iso = paraISO(data);
+        const evs = eventosNoDia(data);
+        const ehHoje = iso === paraISO(hoje());
+
+        if (ehHoje) td.classList.add('hoje');
+        if (evs.length) td.classList.add('com-eventos');
+        td.setAttribute('aria-selected', iso === selecionada ? 'true' : 'false');
+
+        const btn = el('button', 'dia-btn', null, {
+            type: 'button',
+            'data-data': iso,
+            tabindex: iso === paraISO(focoData) ? '0' : '-1',
+            'aria-label': rotuloDia(data, evs, ehHoje)
+        });
+        if (ehHoje) btn.setAttribute('aria-current', 'date');
+
+        btn.appendChild(el('span', 'numero-dia', String(data.getDate())));
+        if (evs.length) btn.appendChild(criarChips(evs));
+
+        td.appendChild(btn);
+        return td;
+    }
+
     function renderizarCalendario() {
-        const ano = dataAtual.getFullYear();
-        const mes = dataAtual.getMonth();
-        
-        // Atualiza título do mês
-        currentMonthEl.textContent = formatarMesAno(dataAtual);
-        
-        // Limpa o calendário
-        calendarioContainer.innerHTML = '';
-        
-        // Adiciona cabeçalhos dos dias da semana
-        const diasSemana = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-        diasSemana.forEach(dia => {
-            const diaEl = document.createElement('div');
-            diaEl.className = 'dia-semana';
-            diaEl.textContent = dia;
-            calendarioContainer.appendChild(diaEl);
-        });
-        
-        // Primeiro dia do mês
-        const primeiroDia = new Date(ano, mes, 1);
-        // Último dia do mês
-        const ultimoDia = new Date(ano, mes + 1, 0);
-        // Dia da semana do primeiro dia (0 = Domingo, 1 = Segunda, etc.)
-        const primeiroDiaSemana = primeiroDia.getDay();
-        // Total de dias no mês
-        const totalDias = ultimoDia.getDate();
-        
-        // Dias do mês anterior (para preencher início)
-        for (let i = 0; i < primeiroDiaSemana; i++) {
-            const dia = new Date(ano, mes, -i);
-            criarDiaCalendario(dia, true);
-        }
-        
-        // Dias do mês atual
-        for (let dia = 1; dia <= totalDias; dia++) {
-            const data = new Date(ano, mes, dia);
-            criarDiaCalendario(data, false);
-        }
-        
-        // Dias do próximo mês (para completar grid)
-        const diasRestantes = 42 - (primeiroDiaSemana + totalDias);
-        for (let i = 1; i <= diasRestantes; i++) {
-            const dia = new Date(ano, mes + 1, i);
-            criarDiaCalendario(dia, true);
+        if (!mesmoMes(focoData, mesVisivel)) focoData = focoPadrao();
+
+        tituloMesEl.textContent = capitalizar(fmtMesAno.format(mesVisivel));
+
+        const ano = mesVisivel.getFullYear();
+        const mes = mesVisivel.getMonth();
+        const primeiroDiaSemana = new Date(ano, mes, 1).getDay();
+        const diasNoMes = new Date(ano, mes + 1, 0).getDate();
+        const semanas = Math.ceil((primeiroDiaSemana + diasNoMes) / 7);
+
+        corpoEl.replaceChildren();
+        let dia = 1 - primeiroDiaSemana;
+        for (let s = 0; s < semanas; s++) {
+            const tr = el('tr');
+            for (let c = 0; c < 7; c++) {
+                const data = new Date(ano, mes, dia++);
+                tr.appendChild(criarCelula(data, data.getMonth() !== mes));
+            }
+            corpoEl.appendChild(tr);
         }
     }
-    
-    // Cria um dia no calendário (CORRIGIDO)
-    function criarDiaCalendario(data, isOutroMes) {
-        const diaEl = document.createElement('div');
-        diaEl.className = 'dia-calendario';
-        
-        if (isOutroMes) {
-            diaEl.classList.add('outro-mes');
+
+    function textoPeriodo(e) {
+        const a = e.inicio.toLocaleDateString('pt-BR');
+        return e.fim.getTime() === e.inicio.getTime() ? a : `${a} a ${e.fim.toLocaleDateString('pt-BR')}`;
+    }
+
+    function criarItemEvento(e, opcoes) {
+        const comData = !opcoes || opcoes.comData !== false;
+        const li = el('li', `evento-item tipo-${e.tipo}`);
+
+        li.appendChild(el('p', 'evento-titulo', e.titulo));
+
+        if (comData) {
+            const p = el('p', 'evento-data');
+            p.appendChild(el('i', 'far fa-calendar', null, { 'aria-hidden': 'true' }));
+            p.appendChild(document.createTextNode(' '));
+            p.appendChild(el('time', null, textoPeriodo(e), { datetime: paraISO(e.inicio) }));
+            li.appendChild(p);
         }
-        
-        // Verifica se é hoje (comparando data sem horário)
-        const hoje = new Date();
-        const hojeSemHorario = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
-        const dataSemHorario = new Date(data.getFullYear(), data.getMonth(), data.getDate());
-        
-        if (dataSemHorario.getTime() === hojeSemHorario.getTime()) {
-            diaEl.classList.add('hoje');
-        }
-        
-        // Número do dia
-        const numeroEl = document.createElement('div');
-        numeroEl.className = 'numero-dia';
-        numeroEl.textContent = data.getDate();
-        diaEl.appendChild(numeroEl);
-        
-        // Eventos deste dia (apenas início e fim)
-        const eventosDia = filtrarEventosPorInicioFim(data);
-        
-        // Adiciona eventos ao dia
-        eventosDia.forEach(evento => {
-            const eventoEl = document.createElement('div');
-            eventoEl.className = `evento-dia ${evento.TIPO?.toLowerCase() || 'normal'}`;
-            
-            // Verifica se é início ou fim para adicionar indicador visual
-            const dataInicio = criarDataSemHorario(evento.INICIO);
-            const dataFim = criarDataSemHorario(evento.FIM);
-            const dataComparar = new Date(data.getFullYear(), data.getMonth(), data.getDate());
-            dataComparar.setHours(0, 0, 0, 0);
-            
-            if (dataInicio && dataFim) {
-                dataInicio.setHours(0, 0, 0, 0);
-                dataFim.setHours(0, 0, 0, 0);
-                
-                if (dataComparar.getTime() === dataInicio.getTime() && 
-                    dataComparar.getTime() === dataFim.getTime()) {
-                    eventoEl.textContent = `📅 ${evento.EVENTO || 'Evento'}`;
-                } else if (dataComparar.getTime() === dataInicio.getTime()) {
-                    eventoEl.textContent = `▶ ${evento.EVENTO || 'Evento'}`;
-                } else if (dataComparar.getTime() === dataFim.getTime()) {
-                    eventoEl.textContent = `⏹ ${evento.EVENTO || 'Evento'}`;
-                } else {
-                    eventoEl.textContent = evento.EVENTO || 'Evento';
-                }
+
+        const tipo = el('p', 'evento-tipo');
+        tipo.appendChild(el('span', 'marca', null, { 'aria-hidden': 'true' }));
+        tipo.appendChild(document.createTextNode(TIPOS[e.tipo]));
+        li.appendChild(tipo);
+
+        if (e.descricao) li.appendChild(el('p', 'evento-descricao', e.descricao));
+        return li;
+    }
+
+    function renderizarListas() {
+        const lista = eventosNoMes();
+        [listaMesEl, listaModalEl].forEach((ul) => {
+            if (!ul) return;
+            ul.replaceChildren();
+            if (!lista.length) {
+                ul.appendChild(el('li', 'sem-eventos', 'Nenhum evento este mês.'));
             } else {
-                eventoEl.textContent = evento.EVENTO || 'Evento';
-            }
-            
-            // Adiciona informações de data no tooltip
-            const dataInicioStr = formatarData(evento.INICIO);
-            const dataFimStr = formatarData(evento.FIM);
-            eventoEl.title = `${evento.EVENTO}\nInício: ${dataInicioStr}\nFim: ${dataFimStr}\n${evento.DESCRICAO || ''}`;
-            
-            diaEl.appendChild(eventoEl);
-        });
-        
-        calendarioContainer.appendChild(diaEl);
-    }
-    
-    // Renderiza lista de eventos do mês (CORRIGIDO)
-    function renderizarListaEventos() {
-        eventosLista.innerHTML = '';
-        
-        const primeiroDiaMes = new Date(dataAtual.getFullYear(), dataAtual.getMonth(), 1);
-        const ultimoDiaMes = new Date(dataAtual.getFullYear(), dataAtual.getMonth() + 1, 0);
-        primeiroDiaMes.setHours(0, 0, 0, 0);
-        ultimoDiaMes.setHours(23, 59, 59, 999);
-        
-        const eventosMes = eventos.filter(evento => {
-            if (!evento.INICIO || !evento.FIM) return false;
-            
-            const dataInicio = criarDataSemHorario(evento.INICIO);
-            const dataFim = criarDataSemHorario(evento.FIM);
-            
-            if (!dataInicio || !dataFim) return false;
-            
-            dataInicio.setHours(0, 0, 0, 0);
-            dataFim.setHours(23, 59, 59, 999);
-            
-            return (dataInicio >= primeiroDiaMes && dataInicio <= ultimoDiaMes) ||
-                   (dataFim >= primeiroDiaMes && dataFim <= ultimoDiaMes);
-        });
-        
-        const eventosUnicos = new Map();
-        eventosMes.forEach(evento => {
-            if (!eventosUnicos.has(evento.ID)) {
-                eventosUnicos.set(evento.ID, evento);
+                lista.forEach((e) => ul.appendChild(criarItemEvento(e)));
             }
         });
-        
-        const eventosListaArray = Array.from(eventosUnicos.values());
-        eventosListaArray.sort((a, b) => {
-            const dataA = criarDataSemHorario(a.INICIO);
-            const dataB = criarDataSemHorario(b.INICIO);
-            return dataA - dataB;
-        });
-        
-        if (eventosListaArray.length === 0) {
-            eventosLista.innerHTML = '<p class="sem-eventos">Nenhum evento este mês.</p>';
-            return;
+        if (modalTitulo) modalTitulo.textContent = `Eventos de ${fmtMesAno.format(mesVisivel)}`;
+    }
+
+    /* ---------- detalhe do dia (região aria-live) ---------- */
+    function resetarDetalhe() {
+        if (!detalheEl) return;
+        detalheEl.replaceChildren(el('p', 'detalhe-dica', 'Toque em um dia para ver os eventos.'));
+    }
+
+    function mostrarDetalhe(data) {
+        if (!detalheEl) return;
+        const evs = eventosNoDia(data);
+        const itens = [el('h3', 'detalhe-titulo', capitalizar(fmtLonga.format(data)))];
+
+        if (!evs.length) {
+            itens.push(el('p', 'sem-eventos', 'Nenhum evento neste dia.'));
+        } else {
+            const ul = el('ul', 'eventos-lista');
+            evs.forEach((e) => ul.appendChild(criarItemEvento(e, { comData: e.fim.getTime() !== e.inicio.getTime() })));
+            itens.push(ul);
         }
-        
-        eventosListaArray.forEach(evento => {
-            const eventoEl = document.createElement('div');
-            eventoEl.className = `evento-item ${evento.TIPO?.toLowerCase() || 'normal'}`;
-            
-            const dataInicio = formatarData(evento.INICIO);
-            const dataFim = formatarData(evento.FIM);
-            const periodo = dataInicio === dataFim ? dataInicio : `${dataInicio} até ${dataFim}`;
-            
-            eventoEl.innerHTML = `
-                <div class="evento-data">
-                    <i class="far fa-calendar"></i>
-                    ${periodo}
-                </div>
-                <div class="evento-titulo">${evento.EVENTO || 'Evento'}</div>
-                <div class="evento-descricao">${evento.DESCRICAO || 'Sem descrição'}</div>
-            `;
-            
-            eventosLista.appendChild(eventoEl);
+        detalheEl.replaceChildren(...itens);
+    }
+
+    function renderizarTudo() {
+        renderizarCalendario();
+        renderizarListas();
+    }
+
+    function anunciarMes() {
+        if (!statusEl) return;
+        const n = eventosNoMes().length;
+        statusEl.textContent =
+            `${capitalizar(fmtMesAno.format(mesVisivel))}. ` +
+            (n ? `${n} ${n === 1 ? 'evento' : 'eventos'} neste mês.` : 'Nenhum evento neste mês.');
+    }
+
+    /* =====================================================
+       FOCO E SELEÇÃO
+       ===================================================== */
+    function atualizarTabindex() {
+        const alvo = paraISO(focoData);
+        corpoEl.querySelectorAll('.dia-btn').forEach((b) => {
+            b.setAttribute('tabindex', b.dataset.data === alvo ? '0' : '-1');
         });
     }
-    
-    // Formata data para exibição
-    function formatarData(dataString) {
-        if (!dataString) return '';
-        const partes = dataString.split('-');
-        if (partes.length === 3) {
-            return `${partes[2]}/${partes[1]}/${partes[0]}`;
+
+    function marcarSelecionada() {
+        corpoEl.querySelectorAll('.dia-btn').forEach((b) => {
+            b.parentElement.setAttribute('aria-selected', b.dataset.data === selecionada ? 'true' : 'false');
+        });
+    }
+
+    function focarDia() {
+        const b = corpoEl.querySelector(`.dia-btn[data-data="${paraISO(focoData)}"]`);
+        if (b) b.focus();
+    }
+
+    function irPara(data) {
+        focoData = data;
+        if (!mesmoMes(data, mesVisivel)) {
+            mesVisivel = new Date(data.getFullYear(), data.getMonth(), 1);
+            selecionada = null;
+            resetarDetalhe();
+            renderizarTudo();
+            anunciarMes();
+        } else {
+            atualizarTabindex();
         }
-        return dataString;
+        focarDia();
     }
-    
-    // Formata mês/ano para exibição
-    function formatarMesAno(data) {
-        return data.toLocaleDateString('pt-BR', { 
-            month: 'long', 
-            year: 'numeric' 
-        }).replace(/^./, c => c.toUpperCase());
+
+    function mudarMes(n) {
+        mesVisivel = new Date(mesVisivel.getFullYear(), mesVisivel.getMonth() + n, 1);
+        focoData = focoPadrao();
+        selecionada = null;
+        resetarDetalhe();
+        renderizarTudo();
+        anunciarMes();
     }
-    
-    // Navegação entre meses
-    prevMonthBtn.addEventListener('click', () => {
-        dataAtual.setMonth(dataAtual.getMonth() - 1);
-        renderizarCalendario();
-        renderizarListaEventos();
-    });
-    
-    nextMonthBtn.addEventListener('click', () => {
-        dataAtual.setMonth(dataAtual.getMonth() + 1);
-        renderizarCalendario();
-        renderizarListaEventos();
-    });
-    
-    todayBtn.addEventListener('click', () => {
-        dataAtual = new Date();
-        renderizarCalendario();
-        renderizarListaEventos();
-    });
-    
-    // Inicializa
+
+    /* =====================================================
+       EVENTOS DA INTERFACE
+       (usa onclick/onkeydown = para não duplicar se a página for recarregada)
+       ===================================================== */
+    prevBtn.onclick = () => mudarMes(-1);
+    nextBtn.onclick = () => mudarMes(1);
+    todayBtn.onclick = () => {
+        mesVisivel = new Date(hoje().getFullYear(), hoje().getMonth(), 1);
+        focoData = hoje();
+        selecionada = null;
+        resetarDetalhe();
+        renderizarTudo();
+        anunciarMes();
+    };
+
+    corpoEl.onclick = (e) => {
+        const btn = e.target.closest('.dia-btn');
+        if (!btn) return;
+        const data = parseData(btn.dataset.data);
+        focoData = data;
+        selecionada = btn.dataset.data;
+        atualizarTabindex();
+        marcarSelecionada();
+        mostrarDetalhe(data);
+    };
+
+    corpoEl.onkeydown = (e) => {
+        const btn = e.target.closest('.dia-btn');
+        if (!btn) return;
+        const atual = parseData(btn.dataset.data);
+        let alvo = null;
+
+        switch (e.key) {
+            case 'ArrowLeft':  alvo = somarDias(atual, -1); break;
+            case 'ArrowRight': alvo = somarDias(atual, 1); break;
+            case 'ArrowUp':    alvo = somarDias(atual, -7); break;
+            case 'ArrowDown':  alvo = somarDias(atual, 7); break;
+            case 'Home':       alvo = somarDias(atual, -atual.getDay()); break;
+            case 'End':        alvo = somarDias(atual, 6 - atual.getDay()); break;
+            case 'PageUp':     alvo = somarMeses(atual, e.shiftKey ? -12 : -1); break;
+            case 'PageDown':   alvo = somarMeses(atual, e.shiftKey ? 12 : 1); break;
+            default: return;
+        }
+        e.preventDefault();
+        irPara(alvo);
+    };
+
+    /* ---------- modal (celular) ---------- */
+    if (btnMobile && modal) {
+        btnMobile.onclick = () => {
+            ultimoFoco = document.activeElement;
+            if (typeof modal.showModal === 'function') modal.showModal();
+            else modal.setAttribute('open', '');
+        };
+        const fechar = () => {
+            if (typeof modal.close === 'function') modal.close();
+            else modal.removeAttribute('open');
+            if (ultimoFoco && ultimoFoco.focus) ultimoFoco.focus();
+        };
+        if (fecharModal) fecharModal.onclick = fechar;
+        modal.onclick = (e) => { if (e.target === modal) fechar(); };   // clique no fundo escuro
+    }
+
+    /* =====================================================
+       INÍCIO
+       ===================================================== */
+    async function init() {
+        tabelaEl.setAttribute('aria-busy', 'true');
+        resetarDetalhe();
+        renderizarTudo();                       // já mostra o calendário enquanto carrega
+
+        let remotos = [];
+        if (typeof window.fetchData === 'function') {
+            try {
+                const r = await window.fetchData('EVENTOS', 'EVENTOS');
+                if (Array.isArray(r)) remotos = r;
+            } catch (erro) {
+                console.warn('Calendário: não foi possível carregar EVENTOS.', erro);
+            }
+        }
+
+        eventos = normalizarEventos(remotos);
+        adicionarFeriadosEscolares();
+
+        tabelaEl.removeAttribute('aria-busy');
+        renderizarTudo();
+    }
+
     init();
-});
-
-// Adiciona estilos CSS para os novos tipos de evento
-(function adicionarEstilosFeriados() {
-    const styleFeriados = document.createElement('style');
-    styleFeriados.textContent = `
-        .evento-dia.jornada, .evento-item.jornada {
-            background: #9b59b6 !important;
-            border-left-color: #9b59b6 !important;
-        }
-        .evento-dia.recesso, .evento-item.recesso {
-            background: #3498db !important;
-            border-left-color: #3498db !important;
-        }
-        .evento-dia.letivo_especial, .evento-item.letivo_especial {
-            background: #2ecc71 !important;
-            border-left-color: #2ecc71 !important;
-        }
-        .evento-dia.comemorativo, .evento-item.comemorativo {
-            background: #f1c40f !important;
-            border-left-color: #f1c40f !important;
-            color: #2c3e50 !important;
-        }
-        .evento-dia.ponto_facultativo, .evento-item.ponto_facultativo {
-            background: #f39c12 !important;
-            border-left-color: #f39c12 !important;
-        }
-        .evento-dia.feriado, .evento-item.feriado {
-            background: #e74c3c !important;
-            border-left-color: #e74c3c !important;
-        }
-        .dia-calendario:has(.evento-dia.feriado) .numero-dia {
-            color: #e74c3c !important;
-            font-weight: bold;
-        }
-        .evento-dia[title] {
-            cursor: help;
-        }
-    `;
-    document.head.appendChild(styleFeriados);
-    console.log('🎨 Estilos dos feriados adicionados!');
-})();
-
-console.log('📅 Calendário escolar com feriados 2026 carregado!');
+};

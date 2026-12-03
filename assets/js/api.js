@@ -3,7 +3,7 @@
 // ============================================
 
 // NOVA URL DO GOOGLE APPS SCRIPT (com FOTOS ESCOLA)
-const WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwn9fKWJZyH3LaDiZqk-XkSbUdVgICnUNig4kuTGpbDFtU5WV0e2qLx6kOwgg5uBTf5yg/exec';
+const WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxnudvJpOsXFUMBsUK5gsGXAIKvTbUZwdpgO8RusfquwjpnLDNQp3ZuaYsRG9W4wDXG/exec';
 
 // ============================================
 // FUNÇÕES PRINCIPAIS

@@ -1,0 +1,86 @@
+<!-- pages/eventos.html -->
+<div class="eventos-page">
+    <section class="page-hero">
+        <div class="container">
+            <h1><i class="fas fa-images" aria-hidden="true"></i> Galeria de Eventos</h1>
+            <p>Confira os eventos, atividades e momentos realizados em nossa escola.</p>
+        </div>
+    </section>
+
+    <section class="container section eventos-section" aria-label="Lista de eventos">
+        <!-- Barra de Filtros -->
+        <div class="filters" role="region" aria-label="Filtros de eventos">
+            <div class="filter-group">
+                <label for="filterType" class="sr-only">Filtrar por tipo</label>
+                <select id="filterType">
+                    <option value="all">Todos os tipos</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="filterMonth" class="sr-only">Filtrar por mês</label>
+                <input type="month" id="filterMonth" aria-label="Filtrar por mês">
+            </div>
+
+            <button type="button" id="resetFilters" class="btn-reset">
+                <i class="fas fa-undo" aria-hidden="true"></i> Limpar filtros
+            </button>
+        </div>
+
+        <!-- Status acessível para leitores de tela -->
+        <p id="eventosStatus" class="sr-only" role="status" aria-live="polite"></p>
+
+        <!-- Grade de Eventos -->
+        <div id="eventosContainer" class="eventos-grid"></div>
+    </section>
+
+    <!-- MODAL DE DETALHES DO EVENTO (Dialog Nativo) -->
+    <dialog id="modalEvento" class="ev-dialog" aria-labelledby="modalTitulo">
+        <div class="ev-dialog-content">
+            <div class="faixa-header"></div>
+            <button type="button" class="modal-close" id="modalClose" aria-label="Fechar detalhes">
+                <i class="fas fa-times" aria-hidden="true"></i>
+            </button>
+
+            <div class="modal-header">
+                <span id="modalTipoBadge" class="modal-tipo-badge">Evento</span>
+                <h2 id="modalTitulo"></h2>
+                <p id="modalData" class="modal-data"></p>
+            </div>
+
+            <p id="modalDescricao" class="modal-descricao"></p>
+
+            <!-- Galeria -->
+            <div class="modal-galeria">
+                <span id="galeriaContador" class="galeria-contador"></span>
+                <button type="button" class="galeria-btn" id="galeriaPrev" aria-label="Foto anterior">
+                    <i class="fas fa-chevron-left" aria-hidden="true"></i>
+                </button>
+                <img id="galeriaImagem" class="galeria-img" src="" alt="Foto do evento">
+                <button type="button" class="galeria-btn" id="galeriaNext" aria-label="Próxima foto">
+                    <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="galeria-expand" id="galeriaExpand" title="Ver galeria em tela cheia" aria-label="Ampliar imagem">
+                    <i class="fas fa-expand" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- LIGHTBOX EM TELA CHEIA (Dialog Nativo) -->
+    <dialog id="lightboxOverlay" class="ev-lightbox" aria-label="Visualização em tela cheia">
+        <div class="lightbox-content">
+            <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Fechar tela cheia">
+                <i class="fas fa-times" aria-hidden="true"></i>
+            </button>
+            <div class="lightbox-counter" id="lightboxCounter"></div>
+            <button type="button" class="lightbox-nav lightbox-prev" id="lightboxPrev" aria-label="Foto anterior">
+                <i class="fas fa-chevron-left" aria-hidden="true"></i>
+            </button>
+            <img id="lightboxImg" class="lightbox-img" src="" alt="Foto ampliada">
+            <button type="button" class="lightbox-nav lightbox-next" id="lightboxNext" aria-label="Próxima foto">
+                <i class="fas fa-chevron-right" aria-hidden="true"></i>
+            </button>
+        </div>
+    </dialog>
+</div>

@@ -1,0 +1,228 @@
+<!-- pages/videos.html -->
+<div class="videos-page">
+    <section class="page-hero">
+        <div class="container">
+            <h1><i class="fas fa-video" aria-hidden="true"></i> Vídeos Educativos</h1>
+            <p>Conteúdos audiovisuais selecionados para complementar seu aprendizado e debates em sala.</p>
+        </div>
+    </section>
+
+    <section class="container section videos-section" aria-label="Catálogo de vídeos educativos">
+        <!-- Barra de Busca e Filtro -->
+        <div class="videos-toolbar" role="region" aria-label="Filtros de vídeos">
+            <div class="search-box">
+                <i class="fas fa-search" aria-hidden="true"></i>
+                <input type="text"
+                       id="searchVideos"
+                       placeholder="Buscar vídeo por título, diretor, tema ou palavra-chave..."
+                       aria-label="Buscar vídeo">
+            </div>
+
+            <div class="filter-box">
+                <label for="filterCategoriaVideo" class="sr-only">Filtrar por categoria</label>
+                <select id="filterCategoriaVideo">
+                    <option value="all">Todas as categorias</option>
+                    <option value="Animação Brasileira">Animação Brasileira</option>
+                    <option value="Documentário/Sátira">Documentário/Sátira</option>
+                </select>
+            </div>
+        </div>
+
+        <p id="videosStatus" class="sr-only" role="status" aria-live="polite"></p>
+
+        <!-- Lista de Vídeos -->
+        <div id="videosContainer" class="videos-lista">
+
+            <!-- Vídeo 1: Vida Maria -->
+            <article class="video-card" data-categoria="Animação Brasileira">
+                <div class="video-header">
+                    <h2><i class="fas fa-film" aria-hidden="true"></i> Vida Maria</h2>
+                    <span class="video-badge">Animação Brasileira</span>
+                </div>
+
+                <p class="video-description">
+                    Um emocionante curta-metragem de animação brasileiro que retrata a importância da educação
+                    e das oportunidades na vida das pessoas, especialmente das mulheres.
+                </p>
+
+                <!-- Player Otimizado (Facade) -->
+                <div class="video-container">
+                    <div class="youtube-player" data-id="yFpoG_htum4" data-title="Vida Maria"></div>
+                </div>
+
+                <!-- Botão Expandir Ficha Técnica -->
+                <div class="info-toggle">
+                    <button type="button"
+                            class="toggle-btn"
+                            data-target="vidaMariaInfo"
+                            aria-expanded="false"
+                            aria-controls="vidaMariaInfo">
+                        <span class="toggle-text">Mostrar informações do vídeo</span>
+                        <i class="fas fa-chevron-down toggle-icon" aria-hidden="true"></i>
+                    </button>
+                </div>
+
+                <!-- Ficha Técnica e Pedagógica -->
+                <div class="video-info" id="vidaMariaInfo" hidden>
+                    <div class="info-grid">
+                        <div class="info-column">
+                            <h3><i class="fas fa-info-circle" aria-hidden="true"></i> Detalhes técnicos</h3>
+                            <ul class="info-list">
+                                <li>
+                                    <i class="fas fa-user" aria-hidden="true"></i>
+                                    <div>
+                                        <strong>Diretor</strong>
+                                        <span>Márcio Ramos</span>
+                                    </div>
+                                </li>
+                                <li>
+                                    <i class="fas fa-calendar" aria-hidden="true"></i>
+                                    <div>
+                                        <strong>Ano de produção</strong>
+                                        <span>2006</span>
+                                    </div>
+                                </li>
+                                <li>
+                                    <i class="fas fa-clock" aria-hidden="true"></i>
+                                    <div>
+                                        <strong>Duração</strong>
+                                        <span>9 minutos</span>
+                                    </div>
+                                </li>
+                                <li>
+                                    <i class="fas fa-flag" aria-hidden="true"></i>
+                                    <div>
+                                        <strong>País</strong>
+                                        <span>Brasil</span>
+                                    </div>
+                                </li>
+                                <li>
+                                    <i class="fas fa-film" aria-hidden="true"></i>
+                                    <div>
+                                        <strong>Formato</strong>
+                                        <span>Animação 2D</span>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="info-column">
+                            <h3><i class="fas fa-tags" aria-hidden="true"></i> Temas abordados</h3>
+                            <div class="tags">
+                                <span class="tag">Educação</span>
+                                <span class="tag">Gênero</span>
+                                <span class="tag">Transformação Social</span>
+                                <span class="tag">Família</span>
+                                <span class="tag">Oportunidades</span>
+                            </div>
+
+                            <h3><i class="fas fa-lightbulb" aria-hidden="true"></i> Reflexão principal</h3>
+                            <blockquote class="reflection-quote">
+                                "Como a educação pode quebrar ciclos e transformar destinos?"
+                            </blockquote>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Vídeo 2: Ilha das Flores -->
+            <article class="video-card" data-categoria="Documentário/Sátira">
+                <div class="video-header">
+                    <h2><i class="fas fa-film" aria-hidden="true"></i> Ilha das Flores</h2>
+                    <span class="video-badge">Documentário/Sátira</span>
+                </div>
+
+                <p class="video-description">
+                    Uma sátira premiada e provocante que compara tomates, porcos e seres humanos,
+                    discutindo desigualdade social, consumismo e direitos humanos.
+                </p>
+
+                <!-- Player Otimizado (Facade) -->
+                <div class="video-container">
+                    <div class="youtube-player" data-id="h30BO_6kFNM" data-title="Ilha das Flores"></div>
+                </div>
+
+                <!-- Botão Expandir Ficha Técnica -->
+                <div class="info-toggle">
+                    <button type="button"
+                            class="toggle-btn"
+                            data-target="ilhaFloresInfo"
+                            aria-expanded="false"
+                            aria-controls="ilhaFloresInfo">
+                        <span class="toggle-text">Mostrar informações do vídeo</span>
+                        <i class="fas fa-chevron-down toggle-icon" aria-hidden="true"></i>
+                    </button>
+                </div>
+
+                <!-- Ficha Técnica e Pedagógica -->
+                <div class="video-info" id="ilhaFloresInfo" hidden>
+                    <div class="info-grid">
+                        <div class="info-column">
+                            <h3><i class="fas fa-info-circle" aria-hidden="true"></i> Detalhes técnicos</h3>
+                            <ul class="info-list">
+                                <li>
+                                    <i class="fas fa-user" aria-hidden="true"></i>
+                                    <div>
+                                        <strong>Diretor</strong>
+                                        <span>Jorge Furtado</span>
+                                    </div>
+                                </li>
+                                <li>
+                                    <i class="fas fa-calendar" aria-hidden="true"></i>
+                                    <div>
+                                        <strong>Ano de produção</strong>
+                                        <span>1989</span>
+                                    </div>
+                                </li>
+                                <li>
+                                    <i class="fas fa-clock" aria-hidden="true"></i>
+                                    <div>
+                                        <strong>Duração</strong>
+                                        <span>13 minutos</span>
+                                    </div>
+                                </li>
+                                <li>
+                                    <i class="fas fa-flag" aria-hidden="true"></i>
+                                    <div>
+                                        <strong>País</strong>
+                                        <span>Brasil</span>
+                                    </div>
+                                </li>
+                                <li>
+                                    <i class="fas fa-film" aria-hidden="true"></i>
+                                    <div>
+                                        <strong>Gênero</strong>
+                                        <span>Documentário/Sátira</span>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="info-column">
+                            <h3><i class="fas fa-tags" aria-hidden="true"></i> Temas abordados</h3>
+                            <div class="tags">
+                                <span class="tag">Desigualdade Social</span>
+                                <span class="tag">Consumismo</span>
+                                <span class="tag">Direitos Humanos</span>
+                                <span class="tag">Capitalismo</span>
+                                <span class="tag">Crítica Social</span>
+                            </div>
+
+                            <h3><i class="fas fa-lightbulb" aria-hidden="true"></i> Reflexão principal</h3>
+                            <blockquote class="reflection-quote">
+                                "O que realmente diferencia seres humanos de outros animais na sociedade capitalista?"
+                            </blockquote>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+        </div>
+
+        <!-- Estado vazio para filtros -->
+        <div id="videosEmptyState" class="empty-videos" hidden>
+            <i class="fas fa-video-slash" aria-hidden="true"></i>
+            <p>Nenhum vídeo encontrado com esses filtros.</p>
+        </div>
+    </section>
+</div>

@@ -1,0 +1,201 @@
+<!-- pages/sobre.html -->
+<div class="sobre-page">
+    <section class="page-hero">
+        <div class="container">
+            <h1><i class="fas fa-school-flag" aria-hidden="true"></i> Sobre a Escola</h1>
+            <p>Conheça a estrutura, a equipe pedagógica e os valores da Escola Estadual Mariana Cavalcanti.</p>
+        </div>
+    </section>
+
+    <div class="container sobre-main">
+        <!-- Seção: História (mantida oculta conforme original, pronta para ativação futura) -->
+        <section class="sobre-section historia" hidden>
+            <h2><i class="fas fa-history" aria-hidden="true"></i> Nossa História</h2>
+            <p class="sobre-intro">Há mais de 30 anos formando cidadãos conscientes para um futuro melhor.</p>
+            <div class="timeline">
+                <div id="timelineContainer" class="timeline-container"></div>
+            </div>
+        </section>
+
+        <!-- Seção: Estatísticas -->
+        <section class="sobre-section" aria-labelledby="secNumeros">
+            <h2 id="secNumeros"><i class="fas fa-chart-bar" aria-hidden="true"></i> Nossos Números</h2>
+            <div class="estatisticas-grid">
+                <article class="estatistica-card">
+                    <div class="estatistica-numero" id="numAlunos">156</div>
+                    <div class="estatistica-label">Alunos</div>
+                </article>
+                <article class="estatistica-card">
+                    <div class="estatistica-numero" id="numProfessores">11</div>
+                    <div class="estatistica-label">Professores</div>
+                </article>
+                <article class="estatistica-card">
+                    <div class="estatistica-numero" id="numSalas">5</div>
+                    <div class="estatistica-label">Salas de Aula</div>
+                </article>
+                <article class="estatistica-card">
+                    <div class="estatistica-numero" id="numBiblioteca">1</div>
+                    <div class="estatistica-label">Biblioteca</div>
+                </article>
+                <article class="estatistica-card">
+                    <div class="estatistica-numero" id="numSalasMulti">1</div>
+                    <div class="estatistica-label">Sala Multidisciplinar</div>
+                </article>
+                <article class="estatistica-card">
+                    <div class="estatistica-numero" id="numSalaRecursos"><i class="fas fa-spinner fa-spin" aria-hidden="true"></i></div>
+                    <div class="estatistica-label">Sala de Recursos</div>
+                </article>
+                <article class="estatistica-card">
+                    <div class="estatistica-numero" id="numQuadraAreia"><i class="fas fa-spinner fa-spin" aria-hidden="true"></i></div>
+                    <div class="estatistica-label">Quadra de Areia</div>
+                </article>
+            </div>
+        </section>
+
+        <!-- Seção: Professores -->
+        <section class="sobre-section" aria-labelledby="secProfessores">
+            <h2 id="secProfessores"><i class="fas fa-chalkboard-teacher" aria-hidden="true"></i> Nossos Professores</h2>
+            <p class="section-subtitle">Profissionais qualificados e dedicados ao ensino.</p>
+
+            <!-- Barra de Filtro e Busca -->
+            <div class="professores-toolbar" role="region" aria-label="Filtros de professores">
+                <div class="search-prof-box">
+                    <i class="fas fa-search" aria-hidden="true"></i>
+                    <input type="text"
+                           id="searchProfessor"
+                           placeholder="Buscar professor por nome..."
+                           aria-label="Buscar professor por nome">
+                </div>
+
+                <div class="filtro-professores">
+                    <label for="filtroDisciplina">Disciplina:</label>
+                    <select id="filtroDisciplina">
+                        <option value="all">Todas as disciplinas</option>
+                    </select>
+                </div>
+            </div>
+
+            <p id="professoresStatus" class="sr-only" role="status" aria-live="polite"></p>
+
+            <!-- Grid de professores -->
+            <div id="professoresContainer" class="professores-grid"></div>
+        </section>
+
+        <!-- Seção: Diretoria e Coordenação -->
+        <section class="sobre-section" aria-labelledby="secDiretoria">
+            <h2 id="secDiretoria"><i class="fas fa-users" aria-hidden="true"></i> Diretoria e Coordenação</h2>
+            <div class="diretoria-grid">
+                <article class="diretoria-card">
+                    <div class="diretoria-avatar" data-iniciais="AM">
+                        <img src="assets/img/coordenacao/MARIICELIA.jpg" alt="Prof(a). Ana Maricélia de Oliveira" loading="lazy">
+                    </div>
+                    <h3>Prof(a). Ana Maricélia de Oliveira</h3>
+                    <p class="diretoria-cargo">Diretora Geral</p>
+                    <p class="diretoria-formacao">Especialista em Psicopedagogia</p>
+                    <p class="diretoria-experiencia">11 anos na instituição</p>
+                </article>
+
+                <article class="diretoria-card">
+                    <div class="diretoria-avatar" data-iniciais="IL">
+                        <img src="assets/img/coordenacao/ISRAELL.jpeg" alt="Prof. Israel Lázaro Mangueira Tavares" loading="lazy">
+                    </div>
+                    <h3>Prof. Israel Lázaro Mangueira Tavares</h3>
+                    <p class="diretoria-cargo">Vice-Diretor</p>
+                    <p class="diretoria-formacao">Especialista em Ensino</p>
+                    <p class="diretoria-experiencia">9 anos na instituição</p>
+                </article>
+
+                <article class="diretoria-card">
+                    <div class="diretoria-avatar" data-iniciais="MG">
+                        <img src="assets/img/coordenacao/GRACINHA.jpg" alt="Profa. Maria das Graças Cavalcante de Melo Feitoza" loading="lazy">
+                    </div>
+                    <h3>Profa. Maria das Graças Cavalcante de Melo Feitoza</h3>
+                    <p class="diretoria-cargo">Coordenadora Pedagógica</p>
+                    <p class="diretoria-formacao">Especialista em Gestão Escolar</p>
+                    <p class="diretoria-experiencia">13 anos na instituição</p>
+                </article>
+
+                <article class="diretoria-card">
+                    <div class="diretoria-avatar" data-iniciais="JR">
+                        <img src="assets/img/coordenacao/ZEFINHA.jpg" alt="Prof(a). Josefa Ramos dos Santos" loading="lazy">
+                    </div>
+                    <h3>Prof(a). Josefa Ramos dos Santos</h3>
+                    <p class="diretoria-cargo">Coordenador Administrativo</p>
+                    <p class="diretoria-formacao">Mestre em Educação</p>
+                    <p class="diretoria-experiencia">20 anos na instituição</p>
+                </article>
+
+                <article class="diretoria-card">
+                    <div class="diretoria-avatar" data-iniciais="MC">
+                        <img src="assets/img/coordenacao/cecilia.jpg" alt="Prof(a). Maria Cecilia Vieira de Morais" loading="lazy">
+                    </div>
+                    <h3>Prof(a). Maria Cecilia Vieira de Morais</h3>
+                    <p class="diretoria-cargo">Professor Regente</p>
+                    <p class="diretoria-formacao">Mestre em Letras</p>
+                    <p class="diretoria-experiencia">20 anos na instituição</p>
+                </article>
+
+                <article class="diretoria-card">
+                    <div class="diretoria-avatar" data-iniciais="CS">
+                        <img src="assets/img/coordenacao/cheila.jpg" alt="Prof(a). Cristiany Sheyla Bento Nunes Morais" loading="lazy">
+                    </div>
+                    <h3>Prof(a). Cristiany Sheyla Bento Nunes Morais</h3>
+                    <p class="diretoria-cargo">Professor Regente</p>
+                    <p class="diretoria-formacao">Especialista em Literatura e Estudos Culturais</p>
+                    <p class="diretoria-experiencia">16 anos na instituição</p>
+                </article>
+
+                <article class="diretoria-card">
+                    <div class="diretoria-avatar" data-iniciais="MS">
+                        <img src="assets/img/coordenacao/socorro.jpg" alt="Prof(a). Maria do Socorro Alves de Freitas" loading="lazy">
+                    </div>
+                    <h3>Prof(a). Maria do Socorro Alves de Freitas</h3>
+                    <p class="diretoria-cargo">Professor Regente</p>
+                    <p class="diretoria-formacao">Especialista em Geografia A. E. do Semiárido</p>
+                    <p class="diretoria-experiencia">20 anos na instituição</p>
+                </article>
+
+                <article class="diretoria-card">
+                    <div class="diretoria-avatar" data-iniciais="JL">
+                        <img src="assets/img/coordenacao/lamarck.jpg" alt="Prof(a). José Lamarck Araújo Campelo" loading="lazy">
+                    </div>
+                    <h3>Prof(a). José Lamarck Araújo Campelo</h3>
+                    <p class="diretoria-cargo">Coordenador Adm. Financeiro</p>
+                    <p class="diretoria-formacao">Matemático</p>
+                    <p class="diretoria-experiencia">19 anos na instituição</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- Seção: Missão, Visão, Valores -->
+        <section class="sobre-section valores-section" aria-labelledby="secValores">
+            <h2 id="secValores"><i class="fas fa-star" aria-hidden="true"></i> Missão, Visão e Valores</h2>
+            <div class="valores-grid">
+                <article class="valor-card">
+                    <div class="valor-icon"><i class="fas fa-bullseye" aria-hidden="true"></i></div>
+                    <h3>Missão</h3>
+                    <p>Nossa Escola tem por missão assegurar um ensino de qualidade, garantindo o acesso e a permanência dos alunos na escola.</p>
+                </article>
+
+                <article class="valor-card">
+                    <div class="valor-icon"><i class="fas fa-eye" aria-hidden="true"></i></div>
+                    <h3>Visão</h3>
+                    <p>Termos, de acordo com os trabalhos realizados na atualidade, a pretensão e a visão de em um futuro próximo sermos uma escola de referência dentro do Estado do Rio Grande do Norte.</p>
+                </article>
+
+                <article class="valor-card">
+                    <div class="valor-icon"><i class="fas fa-heart" aria-hidden="true"></i></div>
+                    <h3>Valores</h3>
+                    <ul class="valores-lista">
+                        <li>Ética</li>
+                        <li>Respeito</li>
+                        <li>Inovação</li>
+                        <li>Comprometimento</li>
+                        <li>Responsabilidade Social</li>
+                        <li>Excelência Acadêmica</li>
+                    </ul>
+                </article>
+            </div>
+        </section>
+    </div>
+</div>

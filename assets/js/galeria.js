@@ -1,388 +1,458 @@
-document.addEventListener('DOMContentLoaded', async function() {
-    const container = document.getElementById('albunsContainer');
-    const searchInput = document.getElementById('searchEvento');
-    const filterAno = document.getElementById('filterAno');
-    
-    let todosAlbuns = [];
-    let anosUnicos = new Set();
-    
-    async function carregarAlbuns() {
-        container.innerHTML = `
-            <div class="loading-spinner">
-                <i class="fas fa-spinner"></i>
-                <p>Carregando álbuns...</p>
-            </div>
-        `;
-        
-        try {
-            const eventos = await fetchData('EVENTOS', 'EVENTOS');
+/**
+ * galeria.js
+ * - Adaptado para arquitetura SPA (window.initGaleria)
+ * - Visualizador dinâmico em 2 modos: Grade do Álbum -> Modo Destaque com Filmstrip e fundo blur
+ * - Sem innerHTML com dados externos (proteção contra XSS)
+ */
+window.initGaleria = function () {
+    'use strict';
 
-            todosAlbuns = eventos
-                .filter(evento => {
-                    const tipo = (evento.TIPO || '').trim().toUpperCase();
-                    const tiposProibidos = ['NORMAL', 'PROVAS', 'PROVA'];
-                    if (tiposProibidos.includes(tipo)) return false;
-                    if (tipo === '') return false;
-                    if (!evento.FOTOS) return false;
-                    
-                    const fotosStr = String(evento.FOTOS).trim();
-                    if (fotosStr === '' || fotosStr === 'null' || fotosStr === 'undefined') return false;
-                    
-                    const fotosArray = converterLinksDrive(fotosStr);
-                    const fotosValidas = fotosArray.filter(url => 
-                        url && url.trim() !== '' && !url.includes('placeholder')
-                    );
-                    
-                    return fotosValidas.length > 0;
+    const $ = (id) => document.getElementById(id);
+
+    const container     = $('albunsContainer');
+    const searchInput   = $('searchEvento');
+    const filterAno     = $('filterAno');
+    const statusEl      = $('galeriaStatus');
+
+    // Elementos do Visualizador (<dialog>)
+    const modalEl       = $('albumViewerModal');
+    const viewerTitulo  = $('viewerTitulo');
+    const viewerTipo    = $('viewerTipo');
+    const viewerData    = $('viewerData');
+    const viewerTotal   = $('viewerTotal');
+    const viewerDesc    = $('viewerDescricao');
+    const btnBackGrid   = $('viewerBackToGrid');
+    const btnClose      = $('viewerClose');
+
+    // Modo 1: Grade
+    const gridView      = $('viewerGridView');
+    const thumbsGrid    = $('viewerThumbsGrid');
+
+    // Modo 2: Spotlight + Filmstrip
+    const spotlightView = $('viewerSpotlightView');
+    const spotlightStage = $('spotlightStage');
+    const spotlightBg   = $('spotlightBackdrop');
+    const spotlightImg  = $('spotlightImg');
+    const spotlightCount = $('spotlightCounter');
+    const btnPrev       = $('spotlightPrev');
+    const btnNext       = $('spotlightNext');
+    const filmstripEl   = $('spotlightFilmstrip');
+
+    if (!container || !searchInput || !filterAno) return;
+
+    let todosAlbuns = [];
+    let fotosAtuais = [];
+    let fotoIdx     = 0;
+
+    const PLACEHOLDER_CAPA = 'https://via.placeholder.com/800x600?text=Sem+Foto';
+
+    /* =====================================================
+       AUXILIARES DOM E DATA
+       ===================================================== */
+    function el(tag, classe, texto, atributos) {
+        const n = document.createElement(tag);
+        if (classe) n.className = classe;
+        if (texto != null) n.textContent = texto;
+        if (atributos) Object.keys(atributos).forEach((k) => n.setAttribute(k, atributos[k]));
+        return n;
+    }
+
+    function parseDataLocal(valor) {
+        if (!valor) return null;
+        const s = String(valor).trim();
+        let m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
+        m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+        if (m) return new Date(+m[3], +m[2] - 1, +m[1]);
+        const d = new Date(s);
+        return isNaN(d.getTime()) ? null : d;
+    }
+
+    function formatarDataBR(valor) {
+        if (!valor) return '';
+        if (typeof window.formatarData === 'function') return window.formatarData(valor);
+        const d = parseDataLocal(valor);
+        return d ? d.toLocaleDateString('pt-BR') : String(valor);
+    }
+
+    function extrairLinksValidos(raw) {
+        if (!raw || typeof window.converterLinksDrive !== 'function') return [];
+        return window.converterLinksDrive(String(raw)).filter(
+            (url) => url && url.trim() !== '' && !url.includes('placeholder')
+        );
+    }
+
+    /* =====================================================
+       RENDERIZAÇÃO DOS CARDS DE ÁLBUNS
+       ===================================================== */
+    function mostrarCarregando() {
+        const box = el('div', 'loading-spinner');
+        box.appendChild(el('i', 'fas fa-spinner fa-spin', null, { 'aria-hidden': 'true' }));
+        box.appendChild(el('p', null, 'Carregando álbuns...'));
+        container.replaceChildren(box);
+    }
+
+    function mostrarVazio(mensagem, icone = 'fa-camera') {
+        const box = el('div', 'no-albuns');
+        box.appendChild(el('i', `fas ${icone}`, null, { 'aria-hidden': 'true' }));
+        box.appendChild(el('p', null, mensagem));
+        container.replaceChildren(box);
+    }
+
+    function criarCardAlbum(album) {
+        const fotos = album._fotosArray || extrairLinksValidos(album.FOTOS || '');
+        const capa = fotos[0] || PLACEHOLDER_CAPA;
+        const total = fotos.length;
+
+        const card = el('article', 'album-card', null, { tabindex: '0', role: 'button' });
+
+        // Imagem de fundo
+        const bg = el('div', 'album-bg');
+        bg.style.backgroundImage = `url("${capa}")`;
+        card.appendChild(bg);
+
+        card.appendChild(el('div', 'album-overlay'));
+
+        // Contador com ícone específico
+        let icone = 'fa-images';
+        if (album.ID === 'nossa-escola') icone = 'fa-school';
+        else if (album.ID === 'nossa-estrutura') icone = 'fa-building';
+
+        const contador = el('span', 'album-contador');
+        contador.appendChild(el('i', `fas ${icone}`, null, { 'aria-hidden': 'true' }));
+        contador.appendChild(document.createTextNode(` ${total} foto${total !== 1 ? 's' : ''}`));
+        card.appendChild(contador);
+
+        // Badge de tipo
+        const tipoTexto = String(album.TIPO || 'Evento').trim();
+        const badgeTipo = el('span', 'album-tipo', tipoTexto);
+        if (album.ID === 'nossa-estrutura') badgeTipo.setAttribute('data-especial', 'ESTRUTURA');
+        if (album.ID === 'nossa-escola')    badgeTipo.setAttribute('data-especial', 'ESCOLA');
+        card.appendChild(badgeTipo);
+
+        // Título e data
+        const info = el('div', 'album-info');
+        info.appendChild(el('h3', null, album.EVENTO || 'Álbum sem título'));
+
+        const pData = el('p', 'album-data');
+        pData.appendChild(el('i', 'far fa-calendar', null, { 'aria-hidden': 'true' }));
+        pData.appendChild(document.createTextNode(' ' + formatarDataBR(album.INICIO)));
+        info.appendChild(pData);
+        card.appendChild(info);
+
+        // Botão de ação
+        const btn = el('button', 'album-btn', null, { type: 'button', title: 'Abrir álbum', 'aria-label': `Abrir álbum ${album.EVENTO}` });
+        btn.appendChild(el('i', 'fas fa-expand-alt', null, { 'aria-hidden': 'true' }));
+        card.appendChild(btn);
+
+        const abrir = () => abrirVisualizadorAlbum(album, fotos);
+        card.onclick = abrir;
+        card.onkeydown = (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                abrir();
+            }
+        };
+
+        return card;
+    }
+
+    function exibirAlbuns(lista) {
+        if (!lista.length) {
+            mostrarVazio('Nenhum álbum encontrado com esses filtros.', 'fa-search');
+            if (statusEl) statusEl.textContent = 'Nenhum álbum encontrado.';
+            return;
+        }
+
+        const frag = document.createDocumentFragment();
+        lista.forEach((album) => frag.appendChild(criarCardAlbum(album)));
+        container.replaceChildren(frag);
+
+        if (statusEl) {
+            statusEl.textContent = `${lista.length} ${lista.length === 1 ? 'álbum exibido' : 'álbuns exibidos'}.`;
+        }
+    }
+
+    /* =====================================================
+       VISUALIZADOR DINÂMICO (GRADE <-> SPOTLIGHT)
+       ===================================================== */
+    function alternarParaGrade() {
+        gridView.hidden = false;
+        spotlightView.hidden = true;
+        btnBackGrid.hidden = true;
+    }
+
+    function alternarParaSpotlight(idx) {
+        if (!fotosAtuais.length) return;
+        gridView.hidden = true;
+        spotlightView.hidden = false;
+        btnBackGrid.hidden = fotosAtuais.length <= 1;
+        mostrarFotoSpotlight(idx);
+    }
+
+    function mostrarFotoSpotlight(idx) {
+        fotoIdx = (idx + fotosAtuais.length) % fotosAtuais.length;
+        const url = fotosAtuais[fotoIdx];
+
+        spotlightImg.style.opacity = '0';
+        setTimeout(() => {
+            spotlightImg.src = url;
+            spotlightImg.alt = `${viewerTitulo.textContent} - foto ${fotoIdx + 1}`;
+            spotlightImg.style.opacity = '1';
+        }, 110);
+
+        if (spotlightBg) {
+            spotlightBg.style.backgroundImage = `url("${url}")`;
+        }
+
+        if (spotlightCount) {
+            spotlightCount.textContent = `${fotoIdx + 1} / ${fotosAtuais.length}`;
+        }
+
+        // Atualiza miniatura ativa na filmstrip e centraliza no scroll
+        if (filmstripEl) {
+            const itens = filmstripEl.querySelectorAll('.filmstrip-item');
+            itens.forEach((item, i) => {
+                const ativo = i === fotoIdx;
+                item.classList.toggle('active', ativo);
+                item.setAttribute('aria-selected', String(ativo));
+                if (ativo) {
+                    item.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                }
+            });
+        }
+    }
+
+    function abrirVisualizadorAlbum(album, fotos) {
+        if (!fotos || !fotos.length || !modalEl) return;
+
+        fotosAtuais = fotos;
+        fotoIdx = 0;
+
+        // Preenche cabeçalho
+        viewerTitulo.textContent = album.EVENTO || 'Álbum de Fotos';
+        viewerTipo.textContent   = String(album.TIPO || 'Evento').trim();
+        viewerDesc.textContent   = album.DESCRICAO || '';
+        viewerDesc.style.display = album.DESCRICAO ? 'block' : 'none';
+
+        viewerData.replaceChildren(
+            el('i', 'far fa-calendar', null, { 'aria-hidden': 'true' }),
+            document.createTextNode(' ' + formatarDataBR(album.INICIO))
+        );
+        viewerTotal.replaceChildren(
+            el('i', 'fas fa-images', null, { 'aria-hidden': 'true' }),
+            document.createTextNode(` ${fotos.length} foto${fotos.length !== 1 ? 's' : ''}`)
+        );
+
+        // Monta Grade de Miniaturas (Modo 1)
+        const fragGrid = document.createDocumentFragment();
+        fotos.forEach((url, i) => {
+            const tile = el('button', 'thumb-tile', null, {
+                type: 'button',
+                'aria-label': `Ampliar foto ${i + 1} de ${fotos.length}`
+            });
+            const img = el('img', null, null, {
+                src: url,
+                alt: `${album.EVENTO} - miniatura ${i + 1}`,
+                loading: 'lazy'
+            });
+            tile.appendChild(img);
+            tile.appendChild(el('span', 'thumb-index', String(i + 1)));
+            tile.onclick = () => alternarParaSpotlight(i);
+            fragGrid.appendChild(tile);
+        });
+        thumbsGrid.replaceChildren(fragGrid);
+
+        // Monta Filmstrip (Modo 2)
+        const fragStrip = document.createDocumentFragment();
+        fotos.forEach((url, i) => {
+            const btnStrip = el('button', 'filmstrip-item', null, {
+                type: 'button',
+                role: 'option',
+                'aria-selected': i === 0 ? 'true' : 'false',
+                'aria-label': `Ir para foto ${i + 1}`
+            });
+            btnStrip.appendChild(el('img', null, null, { src: url, alt: '' }));
+            btnStrip.onclick = () => mostrarFotoSpotlight(i);
+            fragStrip.appendChild(btnStrip);
+        });
+        filmstripEl.replaceChildren(fragStrip);
+
+        const temVarias = fotos.length > 1;
+        btnPrev.style.display = temVarias ? 'flex' : 'none';
+        btnNext.style.display = temVarias ? 'flex' : 'none';
+
+        // Se o álbum tiver só 1 foto, já abre direto no destaque; se tiver várias, abre na grade interativa
+        if (fotos.length === 1) {
+            alternarParaSpotlight(0);
+        } else {
+            alternarParaGrade();
+        }
+
+        if (typeof modalEl.showModal === 'function') modalEl.showModal();
+        else modalEl.setAttribute('open', '');
+    }
+
+    function fecharVisualizador() {
+        if (!modalEl) return;
+        if (typeof modalEl.close === 'function') modalEl.close();
+        else modalEl.removeAttribute('open');
+    }
+
+    window.abrirAlbum = function (titulo, fotos, index = 0) {
+        abrirVisualizadorAlbum({ EVENTO: titulo, TIPO: 'Galeria', INICIO: '' }, fotos);
+        if (index > 0) alternarParaSpotlight(index);
+    };
+
+    if (btnBackGrid) btnBackGrid.onclick = alternarParaGrade;
+    if (btnClose)    btnClose.onclick    = fecharVisualizador;
+    if (btnPrev)     btnPrev.onclick     = () => mostrarFotoSpotlight(fotoIdx - 1);
+    if (btnNext)     btnNext.onclick     = () => mostrarFotoSpotlight(fotoIdx + 1);
+
+    if (modalEl) {
+        modalEl.onclick = (e) => { if (e.target === modalEl) fecharVisualizador(); };
+        modalEl.onkeydown = (e) => {
+            if (spotlightView.hidden) return;
+            if (e.key === 'ArrowLeft')  { e.preventDefault(); mostrarFotoSpotlight(fotoIdx - 1); }
+            if (e.key === 'ArrowRight') { e.preventDefault(); mostrarFotoSpotlight(fotoIdx + 1); }
+        };
+    }
+
+    // Suporte a swipe no palco de destaque
+    if (spotlightStage) {
+        let startX = 0;
+        spotlightStage.ontouchstart = (e) => { startX = e.changedTouches[0].screenX; };
+        spotlightStage.ontouchend = (e) => {
+            const diff = e.changedTouches[0].screenX - startX;
+            if (Math.abs(diff) < 50 || fotosAtuais.length <= 1) return;
+            const cls = diff > 0 ? 'swipe-right' : 'swipe-left';
+            spotlightImg.classList.add(cls);
+            setTimeout(() => {
+                mostrarFotoSpotlight(diff > 0 ? fotoIdx - 1 : fotoIdx + 1);
+                spotlightImg.classList.remove(cls);
+            }, 180);
+        };
+    }
+
+    /* =====================================================
+       FILTROS
+       ===================================================== */
+    function filtrarAlbuns() {
+        let filtrados = [...todosAlbuns];
+        const termo = searchInput.value.toLowerCase().trim();
+
+        if (termo) {
+            filtrados = filtrados.filter((ev) =>
+                String(ev.EVENTO || '').toLowerCase().includes(termo) ||
+                String(ev.DESCRICAO || '').toLowerCase().includes(termo) ||
+                String(ev.TIPO || '').toLowerCase().includes(termo)
+            );
+        }
+
+        if (filterAno.value !== 'all') {
+            const anoSel = parseInt(filterAno.value, 10);
+            filtrados = filtrados.filter((ev) => {
+                const d = parseDataLocal(ev.INICIO);
+                return d && d.getFullYear() === anoSel;
+            });
+        }
+
+        exibirAlbuns(filtrados);
+    }
+
+    let debounceTimer = null;
+    searchInput.oninput = () => {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(filtrarAlbuns, 250);
+    };
+    filterAno.onchange = filtrarAlbuns;
+
+    /* =====================================================
+       CARREGAMENTO DOS DADOS
+       ===================================================== */
+    async function carregarAlbuns() {
+        mostrarCarregando();
+
+        if (typeof window.fetchData !== 'function') {
+            mostrarVazio('Serviço de dados indisponível no momento.', 'fa-exclamation-triangle');
+            return;
+        }
+
+        try {
+            const [eventos, escolaData, estruturaData] = await Promise.all([
+                window.fetchData('EVENTOS', 'EVENTOS').catch(() => []),
+                window.fetchData('FOTOS ESCOLA', 'FOTOS ESCOLA').catch(() => []),
+                window.fetchData('FOTOS ESCOLA', 'FOTOS ESCOLA ESTRUTURA').catch(() => [])
+            ]);
+
+            const tiposProibidos = ['NORMAL', 'PROVAS', 'PROVA'];
+
+            todosAlbuns = (eventos || [])
+                .filter((ev) => {
+                    const tipo = String(ev.TIPO || '').trim().toUpperCase();
+                    if (!tipo || tiposProibidos.includes(tipo)) return false;
+                    return extrairLinksValidos(ev.FOTOS || '').length > 0;
                 })
                 .sort((a, b) => {
-                    const dataA = a.INICIO ? new Date(a.INICIO) : new Date(0);
-                    const dataB = b.INICIO ? new Date(b.INICIO) : new Date(0);
-                    return dataB - dataA;
+                    const dA = parseDataLocal(a.INICIO) || new Date(0);
+                    const dB = parseDataLocal(b.INICIO) || new Date(0);
+                    return dB - dA;
                 });
-            
-            let fotosEscola = [];
-            try {
-                const escolaData = await fetchData('FOTOS ESCOLA', 'FOTOS ESCOLA');
-                if (escolaData && escolaData.length > 0) {
-                    escolaData.forEach(item => {
-                        const campoFotos = item.LINK || item.FOTOS || '';
-                        const links = converterLinksDrive(campoFotos);
-                        const linksValidos = links.filter(url => 
-                            url && url.trim() !== '' && !url.includes('placeholder')
-                        );
-                        fotosEscola.push(...linksValidos);
-                    });
-                }
-            } catch (err) {
-                console.log('Nenhuma foto da escola encontrada:', err);
-            }
-            
-            let fotosEstrutura = [];
-            try {
-                const estruturaData = await fetchData('FOTOS ESCOLA', 'FOTOS ESCOLA ESTRUTURA');
-                if (estruturaData && estruturaData.length > 0) {
-                    estruturaData.forEach(item => {
-                        const campoFotos = item.LINK || item.FOTOS || '';
-                        const links = converterLinksDrive(campoFotos);
-                        const linksValidos = links.filter(url => 
-                            url && url.trim() !== '' && !url.includes('placeholder')
-                        );
-                        fotosEstrutura.push(...linksValidos);
-                    });
-                }
-            } catch (err) {
-                console.log('Nenhuma foto da estrutura encontrada:', err);
-            }
-            
+
+            const fotosEstrutura = [];
+            (estruturaData || []).forEach((item) => {
+                fotosEstrutura.push(...extrairLinksValidos(item.LINK || item.FOTOS || ''));
+            });
+
             if (fotosEstrutura.length > 0) {
-                const albumEstrutura = {
+                todosAlbuns.unshift({
                     ID: 'nossa-estrutura',
                     EVENTO: 'Nossa Estrutura',
                     TIPO: 'ESTRUTURA',
                     INICIO: new Date().toISOString(),
                     DESCRICAO: 'Conheça as instalações da nossa escola',
                     _fotosArray: fotosEstrutura
-                };
-                todosAlbuns.unshift(albumEstrutura);
+                });
             }
-            
+
+            const fotosEscola = [];
+            (escolaData || []).forEach((item) => {
+                fotosEscola.push(...extrairLinksValidos(item.LINK || item.FOTOS || ''));
+            });
+
             if (fotosEscola.length > 0) {
-                const albumEscola = {
+                todosAlbuns.unshift({
                     ID: 'nossa-escola',
                     EVENTO: 'Nossa Escola',
                     TIPO: 'ESCOLA',
                     INICIO: new Date().toISOString(),
-                    DESCRICAO: 'Fotos da nossa escola e eventos',
+                    DESCRICAO: 'Fotos da nossa escola e momentos especiais',
                     _fotosArray: fotosEscola
-                };
-                todosAlbuns.unshift(albumEscola);
+                });
             }
-            
-            if (todosAlbuns.length === 0) {
-                container.innerHTML = `
-                    <div class="no-albuns">
-                        <i class="fas fa-camera" style="font-size: 3rem; color: #bdc3c7; margin-bottom: 1rem; display: block;"></i>
-                        <p>Nenhum álbum de fotos disponível no momento.</p>
-                    </div>
-                `;
+
+            if (!todosAlbuns.length) {
+                mostrarVazio('Nenhum álbum de fotos disponível no momento.');
                 return;
             }
 
-            anosUnicos.clear();
-            todosAlbuns.forEach(evento => {
-                if (evento.INICIO) {
-                    const ano = new Date(evento.INICIO).getFullYear();
-                    anosUnicos.add(ano);
-                }
+            const anosUnicos = new Set();
+            todosAlbuns.forEach((ev) => {
+                const d = parseDataLocal(ev.INICIO);
+                if (d) anosUnicos.add(d.getFullYear());
             });
 
-            filterAno.innerHTML = '<option value="all">Todos os anos</option>';
-            [...anosUnicos].sort((a, b) => b - a).forEach(ano => {
-                filterAno.innerHTML += `<option value="${ano}">${ano}</option>`;
+            filterAno.replaceChildren(el('option', null, 'Todos os anos', { value: 'all' }));
+            [...anosUnicos].sort((a, b) => b - a).forEach((ano) => {
+                filterAno.appendChild(el('option', null, String(ano), { value: String(ano) }));
             });
-            
+
             exibirAlbuns(todosAlbuns);
-            
         } catch (error) {
-            console.error('Erro ao carregar álbuns:', error);
-            container.innerHTML = `
-                <div class="no-albuns">
-                    <i class="fas fa-exclamation-triangle" style="font-size: 3rem; color: #e74c3c; margin-bottom: 1rem; display: block;"></i>
-                    <p>Erro ao carregar os álbuns. Tente novamente mais tarde.</p>
-                </div>
-            `;
+            console.error('Galeria: erro ao carregar álbuns:', error);
+            mostrarVazio('Erro ao carregar os álbuns. Tente novamente mais tarde.', 'fa-exclamation-triangle');
         }
     }
 
-    function exibirAlbuns(albuns) {
-        if (albuns.length === 0) {
-            container.innerHTML = `
-                <div class="no-albuns">
-                    <i class="fas fa-search" style="font-size: 3rem; color: #bdc3c7; margin-bottom: 1rem; display: block;"></i>
-                    <p>Nenhum álbum encontrado com esses filtros.</p>
-                </div>
-            `;
-            return;
-        }
-        
-        container.innerHTML = '';
-        
-        albuns.forEach(evento => {
-            let fotosValidas;
-            if (evento._fotosArray) {
-                fotosValidas = evento._fotosArray;
-            } else {
-                const fotos = converterLinksDrive(evento.FOTOS || '');
-                fotosValidas = fotos.filter(url => 
-                    url && url.trim() !== '' && !url.includes('placeholder')
-                );
-            }
-            
-            const capa = fotosValidas[0] || 'https://via.placeholder.com/800x600?text=Sem+Foto';
-            const dataInicio = formatarData(evento.INICIO);
-            const totalFotos = fotosValidas.length;
-            
-            let iconeAlbum = '<i class="fas fa-images"></i>';
-            if (evento.ID === 'nossa-escola') {
-                iconeAlbum = '<i class="fas fa-school"></i>';
-            } else if (evento.ID === 'nossa-estrutura') {
-                iconeAlbum = '<i class="fas fa-building"></i>';
-            }
-            
-            let tagClass = '';
-            if (evento.ID === 'nossa-estrutura') tagClass = 'style="background: #16a085;"';
-            if (evento.ID === 'nossa-escola') tagClass = 'style="background: #8e44ad;"';
-            
-            const albumHTML = `
-            <div class="album-card" data-eventoid="${evento.ID}">
-                <div class="album-bg" style="background-image: url('${capa}');"></div>
-                <div class="album-overlay"></div>
-                <span class="album-contador">
-                    ${iconeAlbum} ${totalFotos} foto${totalFotos !== 1 ? 's' : ''}
-                </span>
-                <span class="album-tipo" ${tagClass}>${evento.TIPO || 'Evento'}</span>
-                <div class="album-info">
-                    <h3>${evento.EVENTO}</h3>
-                    <p class="album-data">
-                        <i class="far fa-calendar"></i> ${dataInicio}
-                    </p>
-                </div>
-                <button class="album-btn" title="Ver álbum">
-                    <i class="fas fa-expand"></i>
-                </button>
-            </div>
-            `;
-            
-            container.insertAdjacentHTML('beforeend', albumHTML);
-            
-            const card = container.lastElementChild;
-            
-            card.addEventListener('click', function(e) {
-                if (e.target.closest('.album-btn')) return;
-                abrirAlbum(evento.EVENTO, fotosValidas, 0);
-            });
-            
-            const btn = card.querySelector('.album-btn');
-            if (btn) {
-                btn.addEventListener('click', function(e) {
-                    e.stopPropagation();
-                    abrirAlbum(evento.EVENTO, fotosValidas, 0);
-                });
-            }
-        });
-    }
-    
-    function filtrarAlbuns() {
-        let filtrados = [...todosAlbuns];
-        const termo = searchInput.value.toLowerCase().trim();
-        if (termo) {
-            filtrados = filtrados.filter(evento => 
-                evento.EVENTO.toLowerCase().includes(termo) ||
-                (evento.DESCRICAO && evento.DESCRICAO.toLowerCase().includes(termo)) ||
-                (evento.TIPO && evento.TIPO.toLowerCase().includes(termo))
-            );
-        }
-        
-        if (filterAno.value !== 'all') {
-            const anoSelecionado = parseInt(filterAno.value);
-            filtrados = filtrados.filter(evento => {
-                if (!evento.INICIO) return false;
-                return new Date(evento.INICIO).getFullYear() === anoSelecionado;
-            });
-        }
-        
-        exibirAlbuns(filtrados);
-    }
-    
-    searchInput.addEventListener('input', function() {
-        clearTimeout(this.debounceTimer);
-        this.debounceTimer = setTimeout(() => {
-            filtrarAlbuns();
-        }, 300);
-    });
-    
-    filterAno.addEventListener('change', filtrarAlbuns);
-    
-    let lightboxFotos = [];
-    let lightboxIndex = 0;
-    let lightboxTitulo = '';
-    
-    window.abrirAlbum = function(titulo, fotos, index) {
-        if (!fotos || fotos.length === 0) {
-            alert('Este álbum não possui fotos disponíveis.');
-            return;
-        }
-        
-        lightboxFotos = fotos;
-        lightboxIndex = index;
-        lightboxTitulo = titulo;
-        
-        const overlay = document.getElementById('lightboxOverlay');
-        const img = document.getElementById('lightboxImg');
-        const counter = document.getElementById('lightboxCounter');
-        const caption = document.getElementById('lightboxCaption');
-        const prevBtn = document.getElementById('lightboxPrev');
-        const nextBtn = document.getElementById('lightboxNext');
-        
-        img.style.opacity = '0';
-        setTimeout(() => {
-            img.src = fotos[index];
-            img.style.opacity = '1';
-        }, 100);
-        
-        caption.textContent = titulo;
-        
-        if (fotos.length > 1) {
-            counter.textContent = `${index + 1} / ${fotos.length}`;
-            counter.style.display = 'block';
-            prevBtn.style.display = 'flex';
-            nextBtn.style.display = 'flex';
-        } else {
-            counter.style.display = 'none';
-            prevBtn.style.display = 'none';
-            nextBtn.style.display = 'none';
-        }
-        
-        overlay.classList.add('active');
-        document.body.style.overflow = 'hidden';
-    };
-    
-    function fecharLightbox() {
-        const overlay = document.getElementById('lightboxOverlay');
-        overlay.classList.remove('active');
-        document.body.style.overflow = '';
-        setTimeout(() => {
-            document.getElementById('lightboxImg').src = '';
-        }, 300);
-    }
-    
-    function proximaFoto() {
-        if (lightboxFotos.length === 0) return;
-        lightboxIndex = (lightboxIndex + 1) % lightboxFotos.length;
-        atualizarFotoLightbox();
-    }
-    
-    function fotoAnterior() {
-        if (lightboxFotos.length === 0) return;
-        lightboxIndex = (lightboxIndex - 1 + lightboxFotos.length) % lightboxFotos.length;
-        atualizarFotoLightbox();
-    }
-    
-    function atualizarFotoLightbox() {
-        const img = document.getElementById('lightboxImg');
-        const counter = document.getElementById('lightboxCounter');
-        img.style.opacity = '0';
-        setTimeout(() => {
-            img.src = lightboxFotos[lightboxIndex];
-            img.style.opacity = '1';
-        }, 150);
-        if (lightboxFotos.length > 1) {
-            counter.textContent = `${lightboxIndex + 1} / ${lightboxFotos.length}`;
-        }
-    }
-    
-    document.getElementById('lightboxClose').addEventListener('click', fecharLightbox);
-    document.getElementById('lightboxOverlay').addEventListener('click', function(e) {
-        if (e.target.id === 'lightboxOverlay') fecharLightbox();
-    });
-    document.getElementById('lightboxNext').addEventListener('click', function(e) {
-        e.stopPropagation();
-        proximaFoto();
-    });
-    document.getElementById('lightboxPrev').addEventListener('click', function(e) {
-        e.stopPropagation();
-        fotoAnterior();
-    });
-    
-    document.addEventListener('keydown', function(e) {
-        const lightboxAtivo = document.getElementById('lightboxOverlay').classList.contains('active');
-        if (!lightboxAtivo) return;
-        switch(e.key) {
-            case 'Escape': fecharLightbox(); break;
-            case 'ArrowRight': e.preventDefault(); proximaFoto(); break;
-            case 'ArrowLeft': e.preventDefault(); fotoAnterior(); break;
-        }
-    });
-    
-    let touchStartX = 0, touchStartY = 0, touchEndX = 0, touchEndY = 0;
-    
-    document.addEventListener('touchstart', function(e) {
-        if (!document.getElementById('lightboxOverlay').classList.contains('active')) return;
-        touchStartX = e.changedTouches[0].screenX;
-        touchStartY = e.changedTouches[0].screenY;
-    }, { passive: true });
-    
-    document.addEventListener('touchend', function(e) {
-        if (!document.getElementById('lightboxOverlay').classList.contains('active')) return;
-        touchEndX = e.changedTouches[0].screenX;
-        touchEndY = e.changedTouches[0].screenY;
-        handleSwipe();
-    }, { passive: true });
-    
-    function handleSwipe() {
-        const diffX = touchEndX - touchStartX;
-        const diffY = touchEndY - touchStartY;
-        const minSwipeDistance = 50;
-        if (Math.abs(diffX) < Math.abs(diffY)) return;
-        if (Math.abs(diffX) < minSwipeDistance) return;
-        if (lightboxFotos.length <= 1) return;
-        
-        const img = document.getElementById('lightboxImg');
-        if (diffX > 0) {
-            img.classList.add('swipe-right');
-            setTimeout(() => { fotoAnterior(); img.classList.remove('swipe-right'); }, 200);
-        } else {
-            img.classList.add('swipe-left');
-            setTimeout(() => { proximaFoto(); img.classList.remove('swipe-left'); }, 200);
-        }
-    }
-    
-    document.addEventListener('wheel', function(e) {
-        if (document.getElementById('lightboxOverlay').classList.contains('active')) {
-            e.preventDefault();
-        }
-    }, { passive: false });
-    
     carregarAlbuns();
-});
+};

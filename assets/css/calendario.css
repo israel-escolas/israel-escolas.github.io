@@ -1,334 +1,205 @@
-/* Estilos para página de Calendário */
-.page-description {
-    margin-bottom: 2rem;
-    color: #666;
-    font-size: 1.1rem;
+/* =====================================================
+   PÁGINA DE CALENDÁRIO – responsiva e acessível
+   ===================================================== */
+
+/* Hero */
+.page-hero {
+    background: var(--mara-theme, #1351b4);
+    color: #fff;
     text-align: center;
+    padding: clamp(1.8rem, 5vw, 3rem) 1rem;
+}
+.page-hero h1 {
+    font-size: clamp(1.6rem, 5vw, 2.5rem);
+    margin-bottom: .75rem;
+    display: flex; flex-wrap: wrap;
+    justify-content: center; align-items: center; gap: .6rem;
 }
 
-/* Controles do calendário */
-.calendario-controls {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 1rem;
-    margin-bottom: 2rem;
-    padding: 1rem;
-    background: white;
-    border-radius: 10px;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-    flex-wrap: wrap;
+.calendario-page {
+    --cal-cor: var(--mara-theme, #1351b4);
+    --cal-foco: #0a1f44;
+    --cal-borda: #d4d8de;
+}
+.calendario-page .sr-only {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.calendario-page .calendario-section { margin-top: 1.5rem; }
+
+/* Foco visível */
+.calendario-page button:focus-visible,
+.calendario-page a:focus-visible {
+    outline: 3px solid var(--cal-foco);
+    outline-offset: 2px;
 }
 
-.calendario-controls button {
-    background: #3498db;
-    color: white;
-    border: none;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: background 0.3s;
-    flex-shrink: 0;
+/* Cores e formas dos marcadores */
+.calendario-page .tipo-feriado           { --c: #b3261e; }
+.calendario-page .tipo-ponto_facultativo { --c: #5b6770; }
+.calendario-page .tipo-recesso           { --c: #0b66a3; }
+.calendario-page .tipo-jornada           { --c: #7a3a96; }
+.calendario-page .tipo-comemorativo      { --c: #9a5b00; }
+.calendario-page .tipo-letivo_especial   { --c: #1b7a3a; }
+.calendario-page .tipo-outro             { --c: #333; }
+
+.calendario-page .marca {
+    display: inline-block; flex: none;
+    width: .75em; height: .75em; background: var(--c, #333);
+}
+.calendario-page .tipo-feriado .marca           { border-radius: 50%; }
+.calendario-page .tipo-recesso .marca           { border-radius: 0; }
+.calendario-page .tipo-jornada .marca           { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.calendario-page .tipo-comemorativo .marca      { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.calendario-page .tipo-ponto_facultativo .marca { clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0 50%); }
+.calendario-page .tipo-letivo_especial .marca   { clip-path: polygon(35% 0, 65% 0, 65% 35%, 100% 35%, 100% 65%, 65% 65%, 65% 100%, 35% 100%, 35% 65%, 0 65%, 0 35%, 35% 35%); }
+.calendario-page .tipo-outro .marca             { height: .35em; border-radius: 2px; }
+
+/* Layout */
+.calendario-page .calendario-layout {
+    display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr);
+}
+.calendario-page .calendario-coluna-esquerda,
+.calendario-page .calendario-coluna-direita { min-width: 0; }
+
+@media (min-width: 1280px) {
+    .calendario-page .calendario-layout { grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); }
+    .calendario-page .calendario-coluna-direita { position: sticky; top: 100px; align-self: start; }
 }
 
-.calendario-controls button:hover {
-    background: #2980b9;
+/* Controles */
+.calendario-page .calendario-controls {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto;
+    align-items: center; gap: .5rem; margin-bottom: 1rem; padding: .75rem;
+    background: #fff; border: 1px solid var(--cal-borda); border-radius: 10px;
+}
+.calendario-page .cal-titulo {
+    margin: 0; text-align: center; font-size: clamp(1.1rem, 4vw, 1.5rem);
+    color: var(--cal-cor); overflow-wrap: anywhere;
+}
+.calendario-page .cal-btn {
+    background: var(--cal-cor); color: #fff; border: 0; cursor: pointer;
+    width: 44px; height: 44px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center; font: inherit;
+}
+.calendario-page .btn-hoje { width: auto; padding: 0 1.2rem; border-radius: 22px; font-weight: 600; }
+
+/* Tabela */
+.calendario-page .calendario-tabela-wrap {
+    border: 1px solid var(--cal-borda); border-radius: 10px; overflow: hidden; background: #fff;
+}
+.calendario-page .calendario-tabela {
+    width: 100%; table-layout: fixed; border-collapse: collapse;
+}
+.calendario-page .calendario-tabela th {
+    background: #2c3e50; color: #fff; padding: .75rem .25rem; text-align: center;
+    font-size: .8rem; font-weight: 600; text-transform: uppercase;
+}
+.calendario-page .calendario-tabela td {
+    padding: 0; vertical-align: top; border: 1px solid #e6e8ec; background: #fff;
+}
+.calendario-page .dia-calendario.outro-mes { background: #f7f8fa; }
+.calendario-page .dia-calendario.outro-mes .numero-dia {
+    display: block; padding: .5rem; text-align: right;
+    color: #6f6f6f; font-weight: 400; font-size: .9rem;
 }
 
-.btn-hoje {
-    background: #2c3e50 !important;
-    width: auto !important;
-    padding: 0 1.2rem;
-    border-radius: 20px !important;
+/* Botão do dia */
+.calendario-page .dia-btn {
+    appearance: none; background: transparent; border: 0; margin: 0; cursor: pointer;
+    font: inherit; color: #1f2933; text-align: left;
+    width: 100%; min-height: 112px; overflow: hidden;
+    display: flex; flex-direction: column; align-items: stretch; gap: .35rem; padding: .4rem;
+}
+.calendario-page .dia-btn:hover { background: #eef3fb; }
+.calendario-page td[aria-selected="true"] .dia-btn {
+    background: #eef3fb; box-shadow: inset 0 0 0 3px var(--cal-cor);
+}
+.calendario-page .numero-dia {
+    align-self: flex-end; min-width: 1.9rem; height: 1.9rem; padding-inline: .25rem;
+    display: grid; place-items: center; border-radius: 50%; font-weight: 700; font-size: 1rem;
+}
+.calendario-page .dia-calendario.hoje .numero-dia { background: var(--cal-cor); color: #fff; }
+
+/* Eventos no dia */
+.calendario-page .dia-eventos { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.calendario-page .chip {
+    display: flex; align-items: center; gap: .3rem; min-width: 0;
+    background: var(--c); color: #fff; border-radius: 4px; padding: .15rem .35rem;
+    font-size: .72rem; line-height: 1.25;
+}
+.calendario-page .chip .marca { background: #fff; width: .6em; height: .6em; }
+.calendario-page .chip-texto { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.calendario-page .mais { font-size: .72rem; font-weight: 700; color: #444; }
+
+/* Lista de eventos */
+.calendario-page .eventos-lista { list-style: none; margin: 0; padding: 0; }
+.calendario-page .evento-item {
+    padding: .85rem 1rem; margin-bottom: .75rem;
+    border-left: 5px solid var(--c, var(--cal-cor)); background: #f6f7f9; border-radius: 0 8px 8px 0;
+}
+.calendario-page .evento-titulo { margin: 0 0 .25rem; font-weight: 700; color: #1f2933; }
+.calendario-page .evento-data   { margin: 0 0 .25rem; font-size: .88rem; color: #444; }
+
+/* Modal (Dialog) */
+.calendario-page .btn-mobile-eventos { display: none; }
+.calendario-page .cal-dialog {
+    border: 0; padding: 0; margin: auto;
+    width: 100%; max-width: min(560px, 100%);
+    max-height: 85vh; overflow-y: auto; /* Permite rolar! */
+    border-radius: 12px; color: #1f2933; background: #fff;
+}
+.calendario-page .cal-dialog::backdrop { background: rgba(0,0,0,.6); }
+.calendario-page .cal-dialog-content { padding: 1.25rem; }
+.calendario-page .cal-dialog-header {
+    display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+    padding-bottom: .9rem; margin-bottom: 1rem; border-bottom: 1px solid #e6e8ec;
+}
+.calendario-page .cal-fechar {
+    background: none; border: 0; cursor: pointer; color: #444; font-size: 1.4rem;
+    width: 44px; height: 44px; border-radius: 50%;
 }
 
-#currentMonth {
-    font-size: 1.5rem;
-    color: #2c3e50;
-    min-width: 200px;
-    text-align: center;
-    margin: 0;
-}
-
-/* Grid do calendário - Versão Responsiva */
-.calendario-grid {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 1px;
-    background: #e9ecef;
-    border: 1px solid #e9ecef;
-    border-radius: 10px;
-    overflow-x: auto;
-    margin-bottom: 2rem;
-    -webkit-overflow-scrolling: touch; /* Scroll suave no iOS */
-}
-
-/* Cabeçalho dos dias da semana */
-.dia-semana {
-    background: #2c3e50;
-    color: white;
-    padding: 1rem 0.5rem;
-    text-align: center;
-    font-weight: 600;
-    text-transform: uppercase;
-    font-size: 0.9rem;
-    white-space: nowrap;
-}
-
-/* Dias do calendário */
-.dia-calendario {
-    background: white;
-    min-height: 100px;
-    padding: 0.5rem;
-    position: relative;
-    transition: background 0.2s;
-    min-width: 80px; /* Largura mínima para cada dia */
-}
-
-.dia-calendario:hover {
-    background: #f8f9fa;
-}
-
-.dia-calendario.vazio {
-    background: #f8f9fa;
-}
-
-.dia-calendario.hoje {
-    background: #e3f2fd;
-    border: 2px solid #3498db;
-}
-
-.dia-calendario .numero-dia {
-    font-size: 1rem;
-    font-weight: 700;
-    color: #2c3e50;
-    margin-bottom: 0.5rem;
-    text-align: right;
-}
-
-.dia-calendario.hoje .numero-dia {
-    color: #3498db;
-}
-
-.dia-calendario.outro-mes {
-    background: #f8f9fa;
-    color: #adb5bd;
-}
-
-.dia-calendario.outro-mes .numero-dia {
-    color: #ced4da;
-    font-weight: 400;
-}
-
-/* Eventos dentro do dia */
-.evento-dia {
-    background: #3498db;
-    color: white;
-    padding: 0.2rem 0.3rem;
-    margin-bottom: 0.2rem;
-    border-radius: 3px;
-    font-size: 0.7rem;
-    cursor: pointer;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    transition: opacity 0.2s;
-}
-
-/* Lista de eventos do mês */
-.eventos-mes {
-    background: white;
-    border-radius: 10px;
-    padding: 1.5rem;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-    margin-top: 2rem;
-}
-
-.eventos-mes h3 {
-    color: #2c3e50;
-    margin-bottom: 1.5rem;
-    padding-bottom: 0.5rem;
-    border-bottom: 2px solid #3498db;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-}
-
-.eventos-lista {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-}
-
-.evento-item {
-    padding: 1rem;
-    border-left: 4px solid #3498db;
-    background: #f8f9fa;
-    border-radius: 0 8px 8px 0;
-    transition: transform 0.2s;
-}
-
-.evento-item:active {
-    transform: translateX(5px);
-    background: #e9ecef;
-}
-
-/* Cores dos tipos de evento */
-.evento-dia.feriado,
-.evento-item.feriado {
-    background: #e74c3c;
-    border-left-color: #e74c3c;
-}
-
-.evento-dia.prova,
-.evento-item.prova {
-    background: #f39c12;
-    border-left-color: #f39c12;
-}
-
-.evento-dia.reuniao,
-.evento-item.reuniao {
-    background: #9b59b6;
-    border-left-color: #9b59b6;
-}
-
-.evento-dia.feira,
-.evento-item.feira {
-    background: #2ecc71;
-    border-left-color: #2ecc71;
-}
-
-.evento-data {
-    font-size: 0.9rem;
-    color: #6c757d;
-    margin-bottom: 0.3rem;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-}
-
-.evento-titulo {
-    font-weight: 600;
-    color: #2c3e50;
-    margin-bottom: 0.5rem;
-}
-
-.evento-descricao {
-    font-size: 0.9rem;
-    color: #495057;
-    line-height: 1.4;
-}
-
-.sem-eventos {
-    color: #999;
-    font-style: italic;
-    text-align: center;
-    padding: 2rem;
-}
-
-/* =============================
-   RESPONSIVIDADE ESPECÍFICA
- ============================= */
-
-@media (max-width: 768px) {
-    .calendario-controls {
-        gap: 0.5rem;
+/* =====================================================
+   CELULAR (<= 720px)
+   ===================================================== */
+@media (max-width: 720px) {
+    .calendario-page .calendario-coluna-direita { display: none; }
+    .calendario-page .btn-mobile-eventos {
+        display: flex; align-items: center; justify-content: center; gap: .6rem;
+        width: 100%; min-height: 48px; margin-top: 1.25rem; padding: .8rem 1rem;
+        background: var(--cal-cor); color: #fff; border: 0; border-radius: 8px;
+        font-size: 1rem; font-weight: 600; cursor: pointer;
     }
-    
-    #currentMonth {
-        font-size: 1.2rem;
-        min-width: 150px;
-        order: -1;
-        width: 100%;
-    }
-    
-    .btn-hoje {
-        order: 1;
-    }
-    
-    /* Permite rolagem horizontal no calendário */
-    .calendario-grid {
-        grid-template-columns: repeat(7, minmax(70px, 1fr));
-        overflow-x: auto;
-        margin: 0 -15px 2rem -15px;
-        border-radius: 0;
-        width: calc(100% + 30px);
-    }
-    
-    .dia-semana {
-        padding: 0.8rem 0.3rem;
-        font-size: 0.8rem;
-    }
-    
-    .dia-calendario {
-        min-height: 80px;
-        min-width: 70px;
-        padding: 0.3rem;
-    }
-    
-    .dia-calendario .numero-dia {
-        font-size: 0.9rem;
-        margin-bottom: 0.3rem;
-    }
-    
-    .evento-dia {
-        font-size: 0.65rem;
-        padding: 0.15rem 0.25rem;
-        margin-bottom: 0.15rem;
-    }
-}
 
-@media (max-width: 480px) {
-    .calendario-grid {
-        grid-template-columns: repeat(7, minmax(65px, 1fr));
-    }
-    
-    .dia-semana {
-        font-size: 0.7rem;
-        padding: 0.5rem 0.2rem;
-    }
-    
-    .dia-calendario {
-        min-width: 65px;
-        min-height: 70px;
-    }
-    
-    .dia-calendario .numero-dia {
-        font-size: 0.8rem;
-    }
-    
-    .evento-dia {
-        font-size: 0.6rem;
-        padding: 0.1rem 0.2rem;
-        white-space: normal; /* Permite texto quebrar */
-        line-height: 1.2;
-    }
-    
-    .eventos-mes {
-        padding: 1rem;
-    }
-    
-    .evento-item {
-        padding: 0.8rem;
-    }
-    
-    .evento-titulo {
-        font-size: 0.9rem;
-    }
-}
+    /* Controles */
+    .calendario-page .calendario-controls { grid-template-columns: auto minmax(0, 1fr) auto; padding: .6rem; }
+    .calendario-page .btn-hoje { grid-column: 1 / -1; width: 100%; height: 40px; }
 
-/* Para telas muito pequenas */
-@media (max-width: 360px) {
-    .calendario-grid {
-        grid-template-columns: repeat(7, minmax(60px, 1fr));
+    .calendario-page .calendario-tabela th { padding: .5rem 0; font-size: .65rem; }
+
+    /* Quadradinhos perfeitos */
+    .calendario-page .dia-btn {
+        min-height: 0; aspect-ratio: 1 / 1;
+        align-items: center; justify-content: flex-start; gap: 2px; padding: .2rem .1rem;
     }
-    
-    .dia-calendario {
-        min-width: 60px;
-        min-height: 60px;
+    .calendario-page .numero-dia {
+        align-self: center; min-width: 1.6rem; height: 1.6rem; padding-inline: 0; font-size: .8rem;
+    }
+    .calendario-page .dia-calendario.outro-mes { aspect-ratio: 1 / 1; }
+    .calendario-page .dia-calendario.outro-mes .numero-dia { padding: .2rem 0; text-align: center; font-size: .75rem; }
+
+    /* Pontinhos de evento */
+    .calendario-page .dia-eventos { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 2px; }
+    .calendario-page .chip { background: none; padding: 0; }
+    .calendario-page .chip .marca { background: var(--c); width: .55rem; height: .55rem; }
+    .calendario-page .chip-texto { display: none; }
+    .calendario-page .mais { font-size: .6rem; line-height: .55rem; }
+
+    /* Modal vira bottom sheet e ROLA */
+    .calendario-page .cal-dialog {
+        margin: auto 0 0 0; max-width: 100%;
+        border-radius: 20px 20px 0 0;
+        max-height: 85vh; /* Garante que não vai cortar pro topo */
     }
 }

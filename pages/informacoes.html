@@ -1,0 +1,636 @@
+<!-- pages/informacoes.html -->
+<div class="informacoes-page">
+    <!-- Hero Section -->
+    <section class="page-hero">
+        <div class="container">
+            <h1><i class="fas fa-info-circle" aria-hidden="true"></i> Informações da Escola</h1>
+            <p>Tudo o que você precisa saber sobre matrículas, uniformes, regras e mais</p>
+        </div>
+    </section>
+
+    <!-- Menu de Navegação Interna -->
+    <nav class="info-nav" aria-label="Seções de informações">
+        <div class="container">
+            <div class="info-nav-grid">
+                <a href="#matriculas" data-scroll-target="matriculas" class="info-nav-item active">
+                    <i class="fas fa-file-signature" aria-hidden="true"></i>
+                    <span>Matrículas</span>
+                </a>
+                <a href="#estrutura" data-scroll-target="estrutura" class="info-nav-item">
+                    <i class="fas fa-university" aria-hidden="true"></i>
+                    <span>Estrutura</span>
+                </a>
+                <a href="#fardamento" data-scroll-target="fardamento" class="info-nav-item">
+                    <i class="fas fa-tshirt" aria-hidden="true"></i>
+                    <span>Fardamento</span>
+                </a>
+                <a href="#regras" data-scroll-target="regras" class="info-nav-item">
+                    <i class="fas fa-clipboard-list" aria-hidden="true"></i>
+                    <span>Regras</span>
+                </a>
+                <a href="#calendario-letivo" data-scroll-target="calendario-letivo" class="info-nav-item">
+                    <i class="fas fa-calendar-days" aria-hidden="true"></i>
+                    <span>Calendário</span>
+                </a>
+                <a href="#duvidas" data-scroll-target="duvidas" class="info-nav-item">
+                    <i class="fas fa-question-circle" aria-hidden="true"></i>
+                    <span>Dúvidas</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Seção de Matrículas -->
+    <section id="matriculas" class="info-section" aria-labelledby="secMatriculas">
+        <div class="container">
+            <div class="info-header">
+                <i class="fas fa-file-signature" aria-hidden="true"></i>
+                <h2 id="secMatriculas">Processo de Matrícula</h2>
+                <p>Como se matricular na nossa escola</p>
+            </div>
+
+            <div class="matricula-ano-destaque">2027</div>
+
+            <div class="info-timeline">
+                <article class="timeline-item">
+                    <div class="timeline-date">Janeiro</div>
+                    <div class="timeline-content">
+                        <h3>Reserva de vaga e Renovação de Matrícula</h3>
+                        <p>Período para alunos novos e rematrícula dos alunos antigos.</p>
+                        <ul class="info-list">
+                            <li><i class="fas fa-check-circle" aria-hidden="true"></i> Período: 22 de Dezembro de 2026 a 19 de Janeiro de 2027</li>
+                            <li><i class="fas fa-check-circle" aria-hidden="true"></i> Local: Secretaria da escola</li>
+                            <li><i class="fas fa-check-circle" aria-hidden="true"></i> Horário: 7h às 17h</li>
+                        </ul>
+                    </div>
+                </article>
+
+                <article class="timeline-item">
+                    <div class="timeline-date">Fevereiro</div>
+                    <div class="timeline-content">
+                        <h3>Matrícula de Novos Estudantes</h3>
+                        <p>Para vagas remanescentes. Sujeito à disponibilidade.</p>
+                        <ul class="info-list">
+                            <li><i class="fas fa-check-circle" aria-hidden="true"></i> Período: 9 a 18 de Fevereiro de 2027</li>
+                            <li><i class="fas fa-check-circle" aria-hidden="true"></i> Local: Secretaria da escola</li>
+                            <li><i class="fas fa-check-circle" aria-hidden="true"></i> Horário: 7h às 17h</li>
+                        </ul>
+                    </div>
+                </article>
+            </div>
+
+            <!-- Documentos Necessários com Checklist Interativo -->
+            <div class="info-card highlight">
+                <div class="info-card-header docs-header">
+                    <div class="docs-header-title">
+                        <i class="fas fa-folder-open" aria-hidden="true"></i>
+                        <div>
+                            <h3>Documentos Necessários</h3>
+                            <small>Clique nos cartões para marcar o que você já separou</small>
+                        </div>
+                    </div>
+                    <div class="docs-progresso">
+                        <span id="docsContador" class="docs-badge">0 / 4 prontos</span>
+                        <button type="button" id="docsLimparBtn" class="docs-reset-btn" hidden>Limpar</button>
+                    </div>
+                </div>
+                <div class="info-card-content">
+                    <div class="doc-grid">
+                        <label class="doc-item">
+                            <input type="checkbox" class="doc-check" aria-label="Marcar Documentos do Aluno">
+                            <div class="doc-icon-box">
+                                <i class="fas fa-id-card" aria-hidden="true"></i>
+                            </div>
+                            <div class="doc-details">
+                                <h4>Documentos do Aluno</h4>
+                                <ul>
+                                    <li>Certidão de Nascimento ou RG</li>
+                                    <li>CPF</li>
+                                    <li>Cartão do SUS</li>
+                                </ul>
+                            </div>
+                            <span class="doc-status-check" aria-hidden="true"><i class="fas fa-check"></i></span>
+                        </label>
+
+                        <label class="doc-item">
+                            <input type="checkbox" class="doc-check" aria-label="Marcar Documentos do Responsável">
+                            <div class="doc-icon-box">
+                                <i class="fas fa-user-tie" aria-hidden="true"></i>
+                            </div>
+                            <div class="doc-details">
+                                <h4>Documentos do Responsável</h4>
+                                <ul>
+                                    <li>RG e CPF</li>
+                                    <li>Comprovante de Residência</li>
+                                    <li>NIS (caso tenha)</li>
+                                </ul>
+                            </div>
+                            <span class="doc-status-check" aria-hidden="true"><i class="fas fa-check"></i></span>
+                        </label>
+
+                        <label class="doc-item">
+                            <input type="checkbox" class="doc-check" aria-label="Marcar Documentos Escolares">
+                            <div class="doc-icon-box">
+                                <i class="fas fa-graduation-cap" aria-hidden="true"></i>
+                            </div>
+                            <div class="doc-details">
+                                <h4>Documentos Escolares</h4>
+                                <ul>
+                                    <li>Histórico escolar ou declaração de transferência</li>
+                                </ul>
+                            </div>
+                            <span class="doc-status-check" aria-hidden="true"><i class="fas fa-check"></i></span>
+                        </label>
+
+                        <label class="doc-item">
+                            <input type="checkbox" class="doc-check" aria-label="Marcar Fotos">
+                            <div class="doc-icon-box">
+                                <i class="fas fa-camera" aria-hidden="true"></i>
+                            </div>
+                            <div class="doc-details">
+                                <h4>Fotos</h4>
+                                <ul>
+                                    <li>2 fotos 3x4 recentes</li>
+                                </ul>
+                            </div>
+                            <span class="doc-status-check" aria-hidden="true"><i class="fas fa-check"></i></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Seção de Estrutura -->
+    <section id="estrutura" class="info-section alt" aria-labelledby="secEstrutura">
+        <div class="container">
+            <div class="info-header">
+                <i class="fas fa-university" aria-hidden="true"></i>
+                <h2 id="secEstrutura">Nossa Estrutura</h2>
+                <p>Conheça as instalações da nossa escola</p>
+            </div>
+
+            <!-- Carrossel de Imagens da Estrutura -->
+            <div class="estrutura-carousel-container" role="region" aria-label="Galeria da estrutura da escola">
+                <div id="estruturaCarousel" class="estrutura-carousel">
+                    <div class="carousel-loading">
+                        <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+                        <span>Carregando imagens da estrutura...</span>
+                    </div>
+                </div>
+
+                <div class="estrutura-indicators" id="estruturaIndicators"></div>
+
+                <button type="button" class="estrutura-arrow left" id="estruturaPrev" aria-label="Foto anterior">
+                    <i class="fas fa-chevron-left" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="estrutura-arrow right" id="estruturaNext" aria-label="Próxima foto">
+                    <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                </button>
+
+                <div class="estrutura-counter" id="estruturaCounter" hidden>
+                    <span id="currentSlide">1</span> / <span id="totalSlides">0</span>
+                </div>
+            </div>
+
+            <!-- Descrição das instalações -->
+            <div class="estrutura-info">
+                <div class="info-grid">
+                    <div class="info-item">
+                        <i class="fas fa-snowflake" aria-hidden="true"></i>
+                        <h4>Climatizada</h4>
+                        <p>Todas as salas com ar condicionado</p>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-wifi" aria-hidden="true"></i>
+                        <h4>Internet Wi-Fi</h4>
+                        <p>Conexão em toda a escola</p>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-book" aria-hidden="true"></i>
+                        <h4>Biblioteca</h4>
+                        <p>Acervo amplo e ambiente climatizado</p>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-flask" aria-hidden="true"></i>
+                        <h4>Sala Multidisciplinar</h4>
+                        <p>Equipamentos de informática e jogos para o desenvolvimento de aulas práticas</p>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-utensils" aria-hidden="true"></i>
+                        <h4>Refeitório</h4>
+                        <p>Amplo e arejado para merenda escolar</p>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-basketball-ball" aria-hidden="true"></i>
+                        <h4>Quadra Poliesportiva de Areia</h4>
+                        <p>Para atividades físicas e eventos</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Seção de Fardamento -->
+    <section id="fardamento" class="info-section" aria-labelledby="secFardamento">
+        <div class="container">
+            <div class="info-header">
+                <i class="fas fa-tshirt" aria-hidden="true"></i>
+                <h2 id="secFardamento">Uniforme Escolar</h2>
+                <p>Padrão de vestimenta obrigatório (clique na imagem para ampliar)</p>
+            </div>
+
+            <div class="uniform-grid">
+                <article class="uniform-card">
+                    <div class="uniform-image">
+                        <button type="button" class="farda-btn" data-zoom-src="assets/img/FARDA_2026.png" data-zoom-caption="Fardamento Escolar 2026 — Frente">
+                            <img src="assets/img/FARDA_2026.png" alt="Fardamento Escolar 2026 frente" loading="lazy">
+                        </button>
+                        <button type="button" class="farda-btn" data-zoom-src="assets/img/FARDA_2026_B.png" data-zoom-caption="Fardamento Escolar 2026 — Costas">
+                            <img src="assets/img/FARDA_2026_B.png" alt="Fardamento Escolar 2026 costas" loading="lazy">
+                        </button>
+                    </div>
+                    <div class="uniform-info">
+                        <h3>Fardamento Escolar</h3>
+                        <p>Com logo da escola na frente</p>
+                        <div class="uniform-price">
+                            <span class="price">Obrigatório</span>
+                            <span class="size">Tamanhos: P ao GG</span>
+                        </div>
+                        <p class="uniform-note">São válidos os fardamentos para jogos e eventos da escola.</p>
+                    </div>
+                </article>
+
+                <article class="uniform-card">
+                    <div class="uniform-image calca">
+                        <i class="fas fa-user-graduate" aria-hidden="true"></i>
+                    </div>
+                    <div class="uniform-info">
+                        <h3>Calça Comprida</h3>
+                        <p>Complemento obrigatório do fardamento diário</p>
+                        <div class="uniform-price">
+                            <span class="price">A cargo do aluno</span>
+                            <span class="size">Modelo tradicional</span>
+                        </div>
+                        <p class="uniform-note">Em caso de impossibilidade de uso da calça, avisar previamente a escola.</p>
+                    </div>
+                </article>
+            </div>
+
+            <div class="info-card warning">
+                <div class="info-card-header">
+                    <i class="fas fa-clock" aria-hidden="true"></i>
+                    <h3>Informações sobre o Fardamento</h3>
+                </div>
+                <div class="info-card-content">
+                    <div class="schedule-grid">
+                        <div class="schedule-item">
+                            <i class="fas fa-store" aria-hidden="true"></i>
+                            <div>
+                                <h4>Onde Comprar</h4>
+                                <p>Consulte a secretaria da escola para pontos autorizados</p>
+                            </div>
+                        </div>
+                        <div class="schedule-item">
+                            <i class="fas fa-calendar-alt" aria-hidden="true"></i>
+                            <div>
+                                <h4>Uso Obrigatório</h4>
+                                <p>De segunda a sexta-feira, durante o horário escolar.</p>
+                            </div>
+                        </div>
+                        <div class="schedule-item">
+                            <i class="fas fa-money-bill-wave" aria-hidden="true"></i>
+                            <div>
+                                <h4>Formas de Pagamento</h4>
+                                <p>Dinheiro, PIX ou diretamente com a vendedora</p>
+                            </div>
+                        </div>
+                        <div class="schedule-item">
+                            <i class="fas fa-exchange-alt" aria-hidden="true"></i>
+                            <div>
+                                <h4>Período de Transição</h4>
+                                <p>De 23 de Fevereiro a 06 de Março de 2026</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Seção de Regras -->
+    <section id="regras" class="info-section alt" aria-labelledby="secRegras">
+        <div class="container">
+            <div class="info-header">
+                <i class="fas fa-clipboard-list" aria-hidden="true"></i>
+                <h2 id="secRegras">Regras e Normas</h2>
+                <p>Conduta esperada dos alunos</p>
+            </div>
+
+            <div class="rules-grid">
+                <article class="rule-card">
+                    <div class="rule-icon"><i class="fas fa-clock" aria-hidden="true"></i></div>
+                    <h3>Pontualidade</h3>
+                    <p>Os alunos devem chegar até às 7h (manhã) ou 13h (tarde).</p>
+                    <span class="rule-tag tag-obrigatorio">Obrigatório</span>
+                </article>
+
+                <article class="rule-card">
+                    <div class="rule-icon"><i class="fas fa-tshirt" aria-hidden="true"></i></div>
+                    <h3>Uniforme</h3>
+                    <p>Uso obrigatório do uniforme completo em todos os dias.</p>
+                    <span class="rule-tag tag-obrigatorio">Obrigatório</span>
+                </article>
+
+                <article class="rule-card">
+                    <div class="rule-icon"><i class="fas fa-mobile-alt" aria-hidden="true"></i></div>
+                    <h3>Celulares</h3>
+                    <p>Uso permitido apenas no intervalo, fora da sala de aula.</p>
+                    <span class="rule-tag tag-restrito">Restrito</span>
+                </article>
+
+                <article class="rule-card">
+                    <div class="rule-icon"><i class="fas fa-book" aria-hidden="true"></i></div>
+                    <h3>Material</h3>
+                    <p>Trazer material completo conforme exigência dos professores.</p>
+                    <span class="rule-tag tag-obrigatorio">Obrigatório</span>
+                </article>
+
+                <article class="rule-card">
+                    <div class="rule-icon"><i class="fas fa-handshake" aria-hidden="true"></i></div>
+                    <h3>Respeito</h3>
+                    <p>Tratar todos com educação e respeito, sem discriminação.</p>
+                    <span class="rule-tag tag-obrigatorio">Obrigatório</span>
+                </article>
+
+                <article class="rule-card">
+                    <div class="rule-icon"><i class="fas fa-ban" aria-hidden="true"></i></div>
+                    <h3>Proibições</h3>
+                    <p>Não é permitido fumar, beber ou usar drogas no ambiente escolar.</p>
+                    <span class="rule-tag tag-proibido">Proibido</span>
+                </article>
+            </div>
+
+            <div class="info-card important">
+                <div class="info-card-header">
+                    <i class="fas fa-balance-scale" aria-hidden="true"></i>
+                    <h3>Sanções Disciplinares</h3>
+                </div>
+                <div class="info-card-content">
+                    <div class="sanctions-grid">
+                        <div class="sanction-item">
+                            <div class="sanction-level level-1"><i class="fas fa-exclamation" aria-hidden="true"></i></div>
+                            <div>
+                                <h4>Advertência Verbal</h4>
+                                <p>Para infrações leves. Conversa com a coordenação.</p>
+                            </div>
+                        </div>
+                        <div class="sanction-item">
+                            <div class="sanction-level level-2"><i class="fas fa-exclamation-triangle" aria-hidden="true"></i></div>
+                            <div>
+                                <h4>Advertência Escrita</h4>
+                                <p>Infrações médias. Comunicação aos pais.</p>
+                            </div>
+                        </div>
+                        <div class="sanction-item">
+                            <div class="sanction-level level-3"><i class="fas fa-user-times" aria-hidden="true"></i></div>
+                            <div>
+                                <h4>Suspensão</h4>
+                                <p>Infrações graves. Afastamento por 1 a 3 dias.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Seção de Calendário Letivo -->
+    <section id="calendario-letivo" class="info-section" aria-labelledby="secCalendario">
+        <div class="container">
+            <div class="info-header">
+                <i class="fas fa-calendar-days" aria-hidden="true"></i>
+                <h2 id="secCalendario">Calendário Escolar 2026</h2>
+                <p>Datas importantes do ano letivo</p>
+            </div>
+
+            <div class="calendar-grid">
+                <article class="calendar-item">
+                    <div class="calendar-date">Fevereiro</div>
+                    <div class="calendar-content">
+                        <h3>Início das Aulas</h3>
+                        <p>23 de Fevereiro</p>
+                        <span class="calendar-tag">Início</span>
+                    </div>
+                </article>
+
+                <article class="calendar-item">
+                    <div class="calendar-date">Julho</div>
+                    <div class="calendar-content">
+                        <h3>Recesso Escolar</h3>
+                        <p>15 a 31 de Julho</p>
+                        <span class="calendar-tag holiday">Férias</span>
+                    </div>
+                </article>
+
+                <article class="calendar-item">
+                    <div class="calendar-date">Dezembro</div>
+                    <div class="calendar-content">
+                        <h3>Término do Ano Letivo</h3>
+                        <p>20 de Dezembro</p>
+                        <span class="calendar-tag">Término</span>
+                    </div>
+                </article>
+            </div>
+
+            <div class="text-center">
+                <a href="#/calendario" data-page="calendario" class="view-all-btn">
+                    <i class="fas fa-calendar-alt" aria-hidden="true"></i> Ver Calendário Completo
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Seção de Dúvidas Frequentes -->
+    <section id="duvidas" class="info-section alt" aria-labelledby="secDuvidas">
+        <div class="container">
+            <div class="info-header">
+                <i class="fas fa-question-circle" aria-hidden="true"></i>
+                <h2 id="secDuvidas">Perguntas Frequentes</h2>
+                <p>Encontre respostas para as dúvidas mais comuns</p>
+            </div>
+
+            <!-- Filtro rápido de FAQs -->
+            <div class="faq-search-wrap">
+                <i class="fas fa-search" aria-hidden="true"></i>
+                <input type="text"
+                       id="faqSearchInput"
+                       placeholder="Pesquisar dúvida (ex.: matrícula, horário, uniforme, merenda)..."
+                       aria-label="Pesquisar nas perguntas frequentes">
+            </div>
+
+            <p id="faqEmptyMsg" class="faq-empty" hidden>Nenhuma pergunta encontrada para essa busca.</p>
+
+            <div class="faq-container" id="faqContainer">
+                <!-- FAQ 1 -->
+                <div class="faq-item">
+                    <button type="button" class="faq-question" aria-expanded="false">
+                        <span><i class="fas fa-user-plus" aria-hidden="true"></i> Posso fazer matrícula fora do período estabelecido?</span>
+                        <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                    </button>
+                    <div class="faq-answer" hidden>
+                        <p><i class="fas fa-check-circle ic-verde" aria-hidden="true"></i> <strong>Sim, é possível</strong>, porém com as seguintes condições:</p>
+                        <ul class="faq-list">
+                            <li><strong>Vagas remanescentes:</strong> Apenas para vagas não preenchidas</li>
+                            <li><strong>Autorização necessária:</strong> Aprovação da Direção Regional de Ensino</li>
+                            <li><strong>Prazo estendido:</strong> Conforme disponibilidade no sistema</li>
+                        </ul>
+                        <div class="faq-note">
+                            <i class="fas fa-phone-alt" aria-hidden="true"></i>
+                            <span><strong>Entre em contato:</strong> Secretaria escolar para verificar disponibilidade.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ 2 -->
+                <div class="faq-item">
+                    <button type="button" class="faq-question" aria-expanded="false">
+                        <span><i class="fas fa-calendar-times" aria-hidden="true"></i> E se meu filho perder o período de matrícula?</span>
+                        <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                    </button>
+                    <div class="faq-answer" hidden>
+                        <p><i class="fas fa-exclamation-triangle ic-alerta" aria-hidden="true"></i> <strong>Não se preocupe!</strong> Siga estes passos:</p>
+                        <ol class="faq-steps">
+                            <li><strong>Contate a secretaria imediatamente:</strong> Telefone (84) 3382-2270</li>
+                            <li><strong>Verifique disponibilidade de vagas:</strong> Lista de espera e vagas remanescentes</li>
+                            <li><strong>Agende uma visita à escola:</strong> Horário comercial de 7h às 17h</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <!-- FAQ 3 -->
+                <div class="faq-item">
+                    <button type="button" class="faq-question" aria-expanded="false">
+                        <span><i class="fas fa-tshirt" aria-hidden="true"></i> O uniforme é obrigatório todos os dias?</span>
+                        <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                    </button>
+                    <div class="faq-answer" hidden>
+                        <p><i class="fas fa-check-circle ic-verde" aria-hidden="true"></i> <strong>Sim, o uso do uniforme é obrigatório</strong> em todos os dias letivos e eventos (camiseta oficial + calça comprida).</p>
+                        <p><strong>Exceções:</strong> Dias de educação física (uniforme esportivo) e eventos especiais comunicados previamente.</p>
+                    </div>
+                </div>
+
+                <!-- FAQ 4 -->
+                <div class="faq-item">
+                    <button type="button" class="faq-question" aria-expanded="false">
+                        <span><i class="fas fa-utensils" aria-hidden="true"></i> Como funciona a merenda escolar?</span>
+                        <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                    </button>
+                    <div class="faq-answer" hidden>
+                        <p><i class="fas fa-check-circle ic-verde" aria-hidden="true"></i> <strong>Merenda escolar gratuita para todos os alunos!</strong></p>
+                        <ul class="faq-list">
+                            <li><strong>Manhã:</strong> 9h30 — Intervalo</li>
+                            <li><strong>Tarde:</strong> 15h30 — Intervalo</li>
+                            <li><strong>Integral:</strong> 12h — Almoço</li>
+                            <li><strong>Cardápio balanceado:</strong> Seguindo orientação da Nutricionista da SEEC/RN, preparado na própria cozinha da escola.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- FAQ 5 -->
+                <div class="faq-item">
+                    <button type="button" class="faq-question" aria-expanded="false">
+                        <span><i class="fas fa-wifi" aria-hidden="true"></i> A escola possui acesso à internet para os alunos?</span>
+                        <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                    </button>
+                    <div class="faq-answer" hidden>
+                        <p><i class="fas fa-check-circle ic-verde" aria-hidden="true"></i> <strong>Sim!</strong> A Escola Mariana Cavalcanti oferece conectividade Wi-Fi monitorada com filtros educacionais em toda a sua estrutura (salas de aula, biblioteca e sala multidisciplinar) para atividades pedagógicas supervisionadas.</p>
+                    </div>
+                </div>
+
+                <!-- FAQ 6 -->
+                <div class="faq-item">
+                    <button type="button" class="faq-question" aria-expanded="false">
+                        <span><i class="fas fa-snowflake" aria-hidden="true"></i> A escola é climatizada? Há ar condicionado?</span>
+                        <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                    </button>
+                    <div class="faq-answer" hidden>
+                        <p><i class="fas fa-check-circle ic-verde" aria-hidden="true"></i> <strong>Sim!</strong> Todas as dependências de ensino (salas de aula, biblioteca, sala multiuso e coordenação) contam com equipamentos split para garantir conforto térmico.</p>
+                    </div>
+                </div>
+
+                <!-- FAQ 7 -->
+                <div class="faq-item">
+                    <button type="button" class="faq-question" aria-expanded="false">
+                        <span><i class="fas fa-file-signature" aria-hidden="true"></i> Como faço a matrícula do meu filho?</span>
+                        <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                    </button>
+                    <div class="faq-answer" hidden>
+                        <p><i class="fas fa-check-circle ic-verde" aria-hidden="true"></i> Realizada diretamente na <strong>secretaria da escola</strong>, de segunda a sexta-feira, das <strong>7h às 17h</strong>. Leve originais e cópias dos documentos pessoais do aluno, do responsável, comprovante de residência e histórico escolar.</p>
+                    </div>
+                </div>
+
+                <!-- FAQ 8 -->
+                <div class="faq-item">
+                    <button type="button" class="faq-question" aria-expanded="false">
+                        <span><i class="fas fa-clock" aria-hidden="true"></i> Quais são os horários de aula?</span>
+                        <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                    </button>
+                    <div class="faq-answer" hidden>
+                        <ul class="faq-list">
+                            <li><strong>Turno da Manhã:</strong> 7h às 11h30</li>
+                            <li><strong>Turno da Tarde:</strong> 13h às 17h30</li>
+                        </ul>
+                        <p>Consulte os horários detalhados de cada turma na <a href="#" data-route="horarios">página de horários</a>.</p>
+                    </div>
+                </div>
+
+                <!-- FAQ 9 -->
+                <div class="faq-item">
+                    <button type="button" class="faq-question" aria-expanded="false">
+                        <span><i class="fas fa-handshake" aria-hidden="true"></i> Como agendar uma reunião com a direção?</span>
+                        <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                    </button>
+                    <div class="faq-answer" hidden>
+                        <p><i class="fas fa-check-circle ic-verde" aria-hidden="true"></i> Ligue para <strong>(84) 3382-2270</strong> ou compareça à secretaria (Av. Senhora Santana, 09 — Centro) de segunda a sexta-feira, das 7h às 17h. O atendimento da direção ocorre mediante agendamento prévio (8h às 12h e 14h às 16h).</p>
+                    </div>
+                </div>
+
+                <!-- FAQ 10 -->
+                <div class="faq-item">
+                    <button type="button" class="faq-question" aria-expanded="false">
+                        <span><i class="fas fa-futbol" aria-hidden="true"></i> A escola oferece atividades extracurriculares?</span>
+                        <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                    </button>
+                    <div class="faq-answer" hidden>
+                        <p><i class="fas fa-check-circle ic-verde" aria-hidden="true"></i> <strong>Sim!</strong> Oferecemos aulões preparatórios para o ENEM, eventos científicos (Feira de Ciências, Olimpíadas, Feira Literária), Conselho Estudantil, oficinas culturais e atividades esportivas. Consulte a secretaria para inscrições.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="contact-box">
+                <div class="contact-icon">
+                    <i class="fas fa-headset" aria-hidden="true"></i>
+                </div>
+                <div class="contact-info">
+                    <h3>Ainda tem dúvidas?</h3>
+                    <p>Entre em contato com nossa secretaria</p>
+                    <a href="#" data-route="contato" class="contact-btn">
+                        <i class="fas fa-phone-alt" aria-hidden="true"></i> Fale Conosco
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Lightbox / Modal para imagem expandida do fardamento -->
+    <dialog id="imageModal" class="info-modal" aria-labelledby="modalCaption">
+        <div class="info-modal-box">
+            <button type="button" class="modal-close" aria-label="Fechar imagem">
+                <i class="fas fa-times" aria-hidden="true"></i>
+            </button>
+            <img class="modal-content-img" id="modalImage" src="" alt="">
+            <p id="modalCaption" class="modal-caption"></p>
+        </div>
+    </dialog>
+</div>

@@ -1,0 +1,311 @@
+/* =========================================================
+   documentos.css — Página de Solicitação de Documentos
+   ========================================================= */
+
+.documentos-page .docs-section {
+    margin-top: 2rem;
+    margin-bottom: 3rem;
+}
+
+/* Cards de Prazos e Regras no Topo */
+.docs-info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2.25rem;
+}
+
+.docs-info-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+    background: #fff;
+    border: 1px solid #dbe8fb;
+    border-radius: 12px;
+    padding: 1.15rem 1.25rem;
+    box-shadow: 0 4px 14px rgba(7, 29, 65, 0.06);
+}
+
+.docs-info-card.destaque {
+    background: #f0f5fc;
+    border-left: 5px solid #1351b4;
+}
+
+.docs-info-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: #1351b4;
+    color: #ffcc29;
+    display: grid;
+    place-items: center;
+    font-size: 1.15rem;
+    flex-shrink: 0;
+}
+
+.docs-info-card h3 {
+    margin: 0 0 0.3rem;
+    font-size: 1rem;
+    color: #071d41;
+}
+
+.docs-info-card p {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.45;
+    color: #556275;
+}
+
+/* Layout em 2 colunas */
+.docs-layout {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 2rem;
+    align-items: start;
+}
+
+@media (max-width: 920px) {
+    .docs-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+.docs-subtitulo {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-size: 1.22rem;
+    color: #071d41;
+    margin-bottom: 1.1rem;
+}
+
+.passo-badge {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #1351b4;
+    color: #ffcc29;
+    font-size: 0.9rem;
+    font-weight: 800;
+    display: inline-grid;
+    place-items: center;
+}
+
+/* Grid de Opções de Documentos */
+.docs-cards-lista {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.9rem;
+}
+
+.doc-opcao-card {
+    appearance: none;
+    text-align: left;
+    background: #fff;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 1.1rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: inherit;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+.doc-opcao-card:hover {
+    border-color: #2670e8;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(7, 29, 65, 0.08);
+}
+
+.doc-opcao-card.active {
+    border-color: #1351b4;
+    background: #f4f8ff;
+    box-shadow: 0 0 0 3px rgba(19, 81, 180, 0.14);
+}
+
+.doc-opcao-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.2rem;
+}
+
+.doc-opcao-topo i {
+    font-size: 1.25rem;
+    color: #1351b4;
+}
+
+.doc-prazo-pill {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.22rem 0.55rem;
+    border-radius: 99px;
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.doc-prazo-pill.rapido {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.doc-opcao-card h3 {
+    margin: 0;
+    font-size: 1rem;
+    color: #071d41;
+}
+
+.doc-opcao-card p {
+    margin: 0;
+    font-size: 0.84rem;
+    line-height: 1.45;
+    color: #556275;
+}
+
+/* Formulário e Caixa de Resumo */
+.docs-form-wrapper {
+    background: #fff;
+    border: 1px solid #dbe8fb;
+    border-radius: 14px;
+    padding: 1.5rem;
+    box-shadow: 0 8px 24px rgba(7, 29, 65, 0.08);
+}
+
+.doc-resumo-selecionado {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #ffcc29;
+    border-radius: 8px;
+    padding: 0.9rem 1rem;
+    margin-bottom: 1.25rem;
+    font-size: 0.9rem;
+}
+
+.doc-resumo-linha {
+    margin-bottom: 0.3rem;
+    color: #1e293b;
+}
+
+.badge-prazo-info {
+    background: #1351b4;
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.15rem 0.55rem;
+    border-radius: 6px;
+}
+
+.doc-resumo-req {
+    margin: 0.45rem 0 0;
+    font-size: 0.83rem;
+    color: #475569;
+}
+
+.doc-resumo-req i {
+    color: #1351b4;
+    margin-right: 0.25rem;
+}
+
+.docs-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.95rem;
+}
+
+.doc-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.85rem;
+}
+
+@media (max-width: 540px) {
+    .doc-grid-2 {
+        grid-template-columns: 1fr;
+    }
+}
+
+.doc-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.doc-campo label {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.doc-campo input,
+.doc-campo select,
+.doc-campo textarea {
+    width: 100%;
+    padding: 0.68rem 0.85rem;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.94rem;
+    color: #0f172a;
+    background: #fff;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.doc-campo input:focus,
+.doc-campo select:focus,
+.doc-campo textarea:focus {
+    outline: none;
+    border-color: #1351b4;
+    box-shadow: 0 0 0 3px rgba(19, 81, 180, 0.14);
+}
+
+.doc-termo-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    padding: 0.75rem 0.9rem;
+    border-radius: 8px;
+    font-size: 0.84rem;
+    color: #78350f;
+    line-height: 1.4;
+}
+
+.doc-termo-check input {
+    margin-top: 0.2rem;
+    accent-color: #1351b4;
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+.btn-whatsapp-doc {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    width: 100%;
+    padding: 0.9rem 1.2rem;
+    border: none;
+    border-radius: 10px;
+    background: #16a34a;
+    color: #fff;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(22, 163, 74, 0.25);
+    transition: background 0.2s, transform 0.2s;
+}
+
+.btn-whatsapp-doc:hover {
+    background: #15803d;
+    transform: translateY(-2px);
+}
+
+.btn-whatsapp-doc i {
+    font-size: 1.25rem;
+}

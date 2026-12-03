@@ -1,0 +1,805 @@
+/* =========================================================
+   home.css — Página Inicial (Paleta Institucional Azul & Dourado)
+   ========================================================= */
+
+:root {
+    --theme-100: #071d41;
+    --theme-80:  #1351b4;
+    --theme-60:  #2670e8;
+    --theme-20:  #dbe8fb;
+    --theme-10:  #f0f5fc;
+    --gold:      #ffcc29;
+    --gold-dark: #e6b412;
+    --text:      #1c2430;
+    --text-low:  #556275;
+    --radius:    10px;
+    --shadow:    0 6px 20px rgba(7, 29, 65, 0.08);
+}
+
+/* ---------- Utilitários ---------- */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+}
+
+.section {
+    padding: 3rem 0;
+}
+
+.section-title {
+    font-size: clamp(1.45rem, 2.5vw, 1.9rem);
+    color: var(--theme-100);
+    margin-bottom: 1.5rem;
+    position: relative;
+    padding-left: 0.9rem;
+}
+
+.section-title::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.15em;
+    bottom: 0.15em;
+    width: 4px;
+    border-radius: 4px;
+    background: var(--gold);
+}
+
+.center {
+    text-align: center;
+    margin-top: 2rem;
+}
+
+/* ---------- Botões ---------- */
+.btn-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--gold);
+    color: var(--theme-100);
+    font-weight: 700;
+    padding: 0.72rem 1.4rem;
+    border-radius: 6px;
+    text-decoration: none;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.btn-cta:hover {
+    background: var(--gold-dark);
+    transform: translateY(-2px);
+}
+
+.btn-outline {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: 2px solid var(--theme-80);
+    color: var(--theme-80);
+    font-weight: 700;
+    padding: 0.65rem 1.4rem;
+    border-radius: 6px;
+    text-decoration: none;
+    transition: background 0.2s, color 0.2s;
+}
+
+.btn-outline:hover {
+    background: var(--theme-80);
+    color: #fff;
+}
+
+/* ---------- 1. HERO ---------- */
+.hero {
+    position: relative;
+    min-height: 360px;
+    display: flex;
+    align-items:end;
+    background: var(--theme-100) var(--img) center / cover no-repeat;
+    color: #fff;
+}
+
+.hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+
+}
+
+.hero-inner {
+    position: relative;
+    z-index: 1;
+    padding: 3.5rem 0;
+    max-width: 680px;
+}
+
+.hero-inner h1 {
+    font-size: clamp(1.8rem, 3.8vw, 2.75rem);
+    line-height: 1.15;
+    margin-bottom: 1.3rem;
+    text-shadow: 2px 3px 6px rgba(0, 0, 0, 0.45);
+}
+
+/* ---------- 2. TRÊS CARDS PRINCIPAIS ---------- */
+.cards-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.25rem;
+}
+
+.cards-3 .card {
+    background: #fff;
+    border: 1px solid var(--theme-20);
+    border-radius: var(--radius);
+    padding: 1.6rem;
+    text-decoration: none;
+    color: var(--text);
+    box-shadow: var(--shadow);
+    transition: transform 0.22s, border-color 0.22s, box-shadow 0.22s;
+}
+
+.cards-3 .card:hover {
+    transform: translateY(-4px);
+    border-color: var(--theme-60);
+    box-shadow: 0 12px 28px rgba(7, 29, 65, 0.14);
+}
+
+.card-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    background: var(--theme-10);
+    color: var(--theme-80);
+    display: grid;
+    place-items: center;
+    font-size: 1.3rem;
+    margin-bottom: 1rem;
+    transition: background 0.2s, color 0.2s;
+}
+
+.cards-3 .card:hover .card-icon {
+    background: var(--theme-80);
+    color: var(--gold);
+}
+
+.cards-3 .card h2 {
+    font-size: 1.2rem;
+    color: var(--theme-100);
+    margin-bottom: 0.45rem;
+}
+
+.cards-3 .card p {
+    font-size: 0.94rem;
+    color: var(--text-low);
+    line-height: 1.55;
+}
+
+/* ---------- 3 & 5. FAIXAS ESCURAS ---------- */
+.band-dark {
+    background: var(--theme-100);
+    color: #fff;
+    padding: 1.75rem 0;
+}
+
+.quick {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1rem;
+}
+
+.quick a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    padding: 0.9rem 1rem;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    text-decoration: none;
+    font-weight: 600;
+    transition: background 0.2s, color 0.2s, transform 0.2s;
+}
+
+.quick a i {
+    color: var(--gold);
+    font-size: 1.15rem;
+}
+
+.quick a:hover {
+    background: var(--theme-80);
+    transform: translateY(-2px);
+}
+
+.band-link .highlight {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+    text-decoration: none;
+    color: #fff;
+}
+
+.highlight-label {
+    background: var(--gold);
+    color: var(--theme-100);
+    font-weight: 800;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.3rem 0.75rem;
+    border-radius: 4px;
+}
+
+.highlight-title {
+    font-size: clamp(1.05rem, 2vw, 1.3rem);
+    font-weight: 600;
+}
+
+.band-link .highlight:hover .highlight-title {
+    text-decoration: underline;
+    text-decoration-color: var(--gold);
+}
+/* ---------- Faixa de Comunicados Ativos na Home ---------- */
+.home-comunicado-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem 2rem;
+}
+
+.home-comunicado-main {
+    flex: 1 1 420px;
+    min-width: 0;
+}
+
+.home-comunicado-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+    margin-bottom: 0.5rem;
+}
+
+.home-comunicado-data {
+    font-size: 0.84rem;
+    color: rgba(255, 255, 255, 0.78);
+    font-weight: 500;
+}
+
+.home-comunicado-link {
+    display: block;
+    text-decoration: none;
+    color: #fff;
+}
+
+.home-comunicado-link:hover .highlight-title {
+    text-decoration: underline;
+    text-decoration-color: var(--gold);
+}
+
+.home-comunicado-resumo {
+    margin-top: 0.35rem;
+    font-size: 0.94rem;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.86);
+    max-width: 72ch;
+}
+
+.home-comunicado-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    flex-shrink: 0;
+}
+
+.home-comunicado-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 0.3rem 0.55rem;
+    border-radius: 8px;
+}
+
+.home-comunicado-nav[hidden] {
+    display: none;
+}
+
+.home-com-nav-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: 0;
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: background 0.2s, color 0.2s;
+}
+
+.home-com-nav-btn:hover {
+    background: var(--gold);
+    color: var(--theme-100);
+}
+
+.home-com-counter {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--gold);
+    min-width: 34px;
+    text-align: center;
+}
+
+.home-com-btn-todos {
+    white-space: nowrap;
+}
+/* ---------- 4. SLIDER DE DESTAQUES ---------- */
+.slider {
+    position: relative;
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    background: var(--theme-100);
+}
+
+.slider-viewport {
+    overflow: hidden;
+}
+
+.slider-track {
+    display: flex;
+    transition: transform 0.45s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.slide {
+    flex: 0 0 100%;
+    min-height: 320px;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    background: var(--theme-100) var(--img) center / cover no-repeat;
+    color: #fff;
+}
+
+.slide::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, rgba(7, 29, 65, 0.9) 0%, rgba(7, 29, 65, 0.25) 70%);
+}
+
+.slide-caption {
+    position: relative;
+    z-index: 1;
+    padding: 2rem 3.5rem;
+    max-width: 620px;
+}
+
+.slide-caption h2 {
+    font-size: clamp(1.35rem, 2.6vw, 1.9rem);
+    margin-bottom: 0.4rem;
+}
+
+.slide-caption p {
+    margin-bottom: 1rem;
+    opacity: 0.92;
+}
+
+.slider-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 3;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 0;
+    background: rgba(255, 255, 255, 0.9);
+    color: var(--theme-100);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: background 0.2s;
+}
+
+.slider-btn:hover { background: var(--gold); }
+.slider-btn.prev { left: 12px; }
+.slider-btn.next { right: 12px; }
+
+.slider-dots {
+    position: absolute;
+    bottom: 12px;
+    right: 18px;
+    z-index: 3;
+    display: flex;
+    gap: 7px;
+}
+
+.slider-dots button {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 0;
+    padding: 0;
+    background: rgba(255, 255, 255, 0.45);
+    cursor: pointer;
+}
+
+.slider-dots button[aria-selected="true"] {
+    background: var(--gold);
+    transform: scale(1.2);
+}
+
+/* ---------- 6. NOTÍCIAS (4 CARDS ORIGINAIS) ---------- */
+.news {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.25rem;
+}
+
+@media (max-width: 992px) {
+    .news { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 560px) {
+    .news { grid-template-columns: 1fr; }
+}
+
+.news-card {
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border: 1px solid var(--theme-20);
+    border-radius: var(--radius);
+    overflow: hidden;
+    text-decoration: none;
+    color: var(--text);
+    box-shadow: var(--shadow);
+    transition: transform 0.22s, border-color 0.22s, box-shadow 0.22s;
+}
+
+.news-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--theme-60);
+    box-shadow: 0 12px 28px rgba(7, 29, 65, 0.14);
+}
+
+.news-card .media {
+    aspect-ratio: 16 / 10;
+    background: var(--theme-10) var(--img) center / cover no-repeat;
+}
+
+.news-body {
+    padding: 1.1rem 1.15rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    flex: 1;
+}
+
+.news-body time {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--theme-60);
+}
+
+.news-body h3 {
+    font-size: 1.04rem;
+    line-height: 1.35;
+    color: var(--theme-100);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.news-body p {
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--text-low);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* ---------- MODAL DE NOTÍCIA DA HOME (SEM CORTES + MINIATURAS + TELA CHEIA) ---------- */
+.home-noticia-modal {
+    border: 0;
+    border-radius: 14px;
+    padding: 0;
+    max-width: 780px;
+    width: calc(100% - 1.5rem);
+    margin: auto;
+    background: #fff;
+    color: var(--text);
+    box-shadow: 0 24px 60px rgba(7, 29, 65, 0.38);
+    overflow: hidden;
+}
+
+.home-noticia-modal::backdrop {
+    background: rgba(7, 29, 65, 0.82);
+    backdrop-filter: blur(3px);
+}
+
+.home-modal-box {
+    position: relative;
+    max-height: 92vh;
+    overflow-y: auto;
+}
+
+.home-modal-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 15;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 0;
+    background: rgba(7, 29, 65, 0.85);
+    color: #fff;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.home-modal-close:hover {
+    background: var(--gold);
+    color: var(--theme-100);
+    transform: scale(1.06);
+}
+
+.home-modal-carousel {
+    position: relative;
+    overflow: hidden;
+    background: #0b162a;
+    height: clamp(260px, 52vh, 480px);
+    display: flex;
+    align-items: center;
+}
+
+.home-modal-track {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.home-modal-slide {
+    flex: 0 0 100%;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem;
+}
+
+.home-modal-slide img {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 6px;
+    cursor: zoom-in;
+    transition: transform 0.25s ease;
+}
+
+.home-modal-slide img:hover {
+    transform: scale(1.015);
+}
+
+.home-modal-carousel.fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    height: 100vh;
+    width: 100vw;
+    background: rgba(4, 12, 28, 0.97);
+}
+
+.home-modal-carousel.fullscreen .home-modal-slide {
+    padding: 1.5rem;
+}
+
+.home-modal-carousel.fullscreen .home-modal-slide img {
+    cursor: zoom-out;
+}
+
+.home-modal-expand {
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+    z-index: 12;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(7, 29, 65, 0.8);
+    color: #fff;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: background 0.2s;
+}
+
+.home-modal-expand:hover {
+    background: var(--gold);
+    color: var(--theme-100);
+}
+
+.home-modal-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 12;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 0;
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--theme-100);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    transition: background 0.2s, transform 0.2s;
+}
+
+.home-modal-arrow:hover {
+    background: var(--gold);
+    transform: translateY(-50%) scale(1.08);
+}
+
+.home-modal-arrow.prev { left: 12px; }
+.home-modal-arrow.next { right: 12px; }
+
+.home-modal-counter {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 12;
+    background: rgba(7, 29, 65, 0.82);
+    color: #fff;
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 0.3rem 0.75rem;
+    border-radius: 99px;
+}
+
+.home-modal-thumbs {
+    display: flex;
+    gap: 0.55rem;
+    padding: 0.75rem 1.25rem;
+    background: #f1f5f9;
+    border-bottom: 1px solid var(--theme-20);
+    overflow-x: auto;
+}
+
+.home-modal-thumbs:empty {
+    display: none;
+}
+
+.home-modal-thumb {
+    flex: 0 0 68px;
+    height: 48px;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 2px solid transparent;
+    padding: 0;
+    background: #0b162a;
+    cursor: pointer;
+    opacity: 0.65;
+    transition: opacity 0.2s, border-color 0.2s, transform 0.2s;
+}
+
+.home-modal-thumb:hover {
+    opacity: 0.95;
+}
+
+.home-modal-thumb.active {
+    opacity: 1;
+    border-color: var(--theme-60);
+    transform: scale(1.04);
+}
+
+.home-modal-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.home-modal-body {
+    padding: 1.5rem 1.75rem 1.75rem;
+}
+
+.home-modal-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    font-size: 0.88rem;
+    color: var(--text-low);
+    margin-bottom: 0.6rem;
+}
+
+.home-modal-meta i {
+    color: var(--theme-60);
+    margin-right: 0.3rem;
+}
+
+.home-modal-body h3 {
+    font-size: clamp(1.25rem, 2.5vw, 1.55rem);
+    color: var(--theme-80);
+    margin-bottom: 0.85rem;
+    line-height: 1.25;
+}
+
+.home-modal-body p {
+    color: var(--text);
+    line-height: 1.7;
+    white-space: pre-line;
+    margin-bottom: 1.35rem;
+}
+
+.home-modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+    padding-top: 1rem;
+    border-top: 1px solid #edf2f7;
+}
+
+/* ---------- 8. BANNERS DE LINKS EXTERNOS ---------- */
+.banners {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+}
+
+.banner {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 1.15rem 1.3rem;
+    border-radius: var(--radius);
+    background: var(--theme-10);
+    border: 1px solid var(--theme-20);
+    color: var(--theme-100);
+    text-decoration: none;
+    font-weight: 700;
+    transition: background 0.2s, color 0.2s, transform 0.2s;
+}
+
+.banner i {
+    font-size: 1.35rem;
+    color: var(--theme-80);
+}
+
+.banner:hover {
+    background: var(--theme-80);
+    color: #fff;
+    transform: translateY(-2px);
+}
+
+.banner:hover i {
+    color: var(--gold);
+}
+.iconCardHome{
+    width: 48px;
+    border-radius: 10px;
+    background: var(--theme-10);
+    color: var(--theme-80);
+    display: grid;
+    place-items: center;
+    font-size: 1.3rem;  
+}

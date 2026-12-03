@@ -1,0 +1,154 @@
+<!-- pages/comunicados.html -->
+<div class="comunicados-page">
+    <section class="page-hero">
+        <div class="container">
+            <h1><i class="fas fa-bullhorn" aria-hidden="true"></i> Comunicados e Notícias</h1>
+            <p>Acompanhe os avisos oficiais, informativos e novidades da escola.</p>
+        </div>
+    </section>
+
+    <section class="container section comunicados-section" aria-label="Mural de comunicados e notícias">
+        <!-- NAVEGAÇÃO POR ABAS (Organização Principal) -->
+        <div class="mural-tabs" role="tablist" aria-label="Alternar entre Comunicados e Notícias">
+            <button type="button"
+                    id="tabBtnComunicados"
+                    class="mural-tab active"
+                    role="tab"
+                    aria-selected="true"
+                    aria-controls="painelComunicados">
+                <i class="fas fa-bullhorn" aria-hidden="true"></i>
+                <span>Comunicados</span>
+                <span class="tab-badge" id="badgeCountComunicados">0</span>
+            </button>
+
+            <button type="button"
+                    id="tabBtnNoticias"
+                    class="mural-tab"
+                    role="tab"
+                    aria-selected="false"
+                    aria-controls="painelNoticias">
+                <i class="fas fa-newspaper" aria-hidden="true"></i>
+                <span>Notícias da Escola</span>
+                <span class="tab-badge" id="countTodasNoticias">0</span>
+            </button>
+        </div>
+
+        <!-- =================================================
+             PAINEL 1: COMUNICADOS OFICIAIS
+             ================================================= -->
+        <div id="painelComunicados" class="mural-panel active" role="tabpanel" aria-labelledby="tabBtnComunicados">
+            <div class="filtros-box" role="region" aria-label="Filtros de comunicados">
+                <div class="filtro-group filtro-busca">
+                    <label for="buscaComunicado">Buscar aviso</label>
+                    <div class="input-icon-wrap">
+                        <i class="fas fa-search" aria-hidden="true"></i>
+                        <input type="text" id="buscaComunicado" placeholder="Título ou palavra-chave...">
+                    </div>
+                </div>
+
+                <div class="filtro-group">
+                    <label for="filtroDestinatario">Destinatário</label>
+                    <select id="filtroDestinatario">
+                        <option value="all">Todos os públicos</option>
+                        <option value="TODOS">Geral (Todos)</option>
+                        <option value="PAIS">Pais e Responsáveis</option>
+                        <option value="ALUNOS">Alunos</option>
+                        <option value="PROFESSORES">Professores</option>
+                    </select>
+                </div>
+
+                <div class="filtro-group">
+                    <label for="filtroUrgencia">Prioridade</label>
+                    <select id="filtroUrgencia">
+                        <option value="all">Todas</option>
+                        <option value="SIM">Apenas Urgentes</option>
+                        <option value="NÃO">Normais</option>
+                    </select>
+                </div>
+
+                <div class="filtro-group">
+                    <label for="filtroStatus">Situação</label>
+                    <select id="filtroStatus">
+                        <option value="ativo" selected>Ativos (Válidos)</option>
+                        <option value="all">Todos (Histórico)</option>
+                        <option value="expirado">Expirados</option>
+                    </select>
+                </div>
+
+                <button type="button" id="limparFiltros" class="btn-limpar">
+                    <i class="fas fa-undo" aria-hidden="true"></i> Limpar
+                </button>
+            </div>
+
+            <p id="comunicadosStatus" class="sr-only" role="status" aria-live="polite"></p>
+
+            <div id="comunicadosContainer" class="comunicados-lista"></div>
+        </div>
+
+        <!-- =================================================
+             PAINEL 2: NOTÍCIAS DA ESCOLA
+             ================================================= -->
+        <div id="painelNoticias" class="mural-panel" role="tabpanel" aria-labelledby="tabBtnNoticias" hidden>
+            <div class="filtros-box noticias-toolbar">
+                <div class="noticias-resumo">
+                    <h2>Notícias e Acontecimentos</h2>
+                    <p>
+                        Histórico completo •
+                        <strong id="countRecentes">0</strong> recentes (últimas 2 semanas)
+                    </p>
+                </div>
+
+                <div class="noticias-controles">
+                    <div class="input-icon-wrap">
+                        <i class="fas fa-search" aria-hidden="true"></i>
+                        <input type="text"
+                               id="searchTodasNoticias"
+                               placeholder="Buscar notícias..."
+                               aria-label="Buscar notícias">
+                    </div>
+
+                    <button type="button" id="limparFiltrosTodas" class="btn-limpar" title="Limpar busca">
+                        <i class="fas fa-undo" aria-hidden="true"></i> Limpar
+                    </button>
+                </div>
+            </div>
+
+            <div class="todas-noticias-gallery" id="todasNoticiasContent"></div>
+        </div>
+    </section>
+
+    <!-- MODAL DE NOTÍCIA (Dialog Nativo) -->
+    <dialog class="noticia-dialog" id="noticiaModal" aria-labelledby="modalTitulo">
+        <div class="noticia-dialog-content">
+            <button type="button" class="modal-close" id="modalClose" aria-label="Fechar notícia">
+                <i class="fas fa-times" aria-hidden="true"></i>
+            </button>
+
+            <div class="modal-carousel">
+                <div class="modal-carousel-track" id="modalCarouselTrack"></div>
+
+                <button type="button" class="modal-carousel-btn prev" id="modalPrev" aria-label="Foto anterior">
+                    <i class="fas fa-chevron-left" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="modal-carousel-btn next" id="modalNext" aria-label="Próxima foto">
+                    <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                </button>
+
+                <div class="modal-carousel-counter" id="modalCounter">1 / 1</div>
+                <div class="modal-carousel-indicators" id="modalIndicators"></div>
+            </div>
+
+            <div class="modal-body">
+                <h2 id="modalTitulo">Título da notícia</h2>
+                <div class="modal-meta">
+                    <span id="modalData"><i class="far fa-calendar-alt" aria-hidden="true"></i> </span>
+                    <span id="modalLegenda"><i class="fas fa-camera" aria-hidden="true"></i> </span>
+                </div>
+                <div class="conteudo-completo" id="modalConteudo"></div>
+                <a href="#" id="modalLink" class="noticia-link" target="_blank" rel="noopener noreferrer" style="display:none;">
+                    Saiba mais <i class="fas fa-external-link-alt" aria-hidden="true"></i>
+                </a>
+            </div>
+        </div>
+    </dialog>
+</div>

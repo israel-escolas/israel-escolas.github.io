@@ -1,0 +1,86 @@
+<!-- pages/calendario.html -->
+<div class="calendario-page">
+    <section class="page-hero">
+        <div class="container">
+            <h1><i class="fas fa-calendar-alt" aria-hidden="true"></i> Calendário Escolar</h1>
+            <p>Visualize eventos, provas e feriados da escola.</p>
+        </div>
+    </section>
+
+    <section class="container section calendario-section" aria-label="Calendário escolar">
+        <div class="calendario-layout">
+            <!-- COLUNA ESQUERDA: CALENDÁRIO -->
+            <div class="calendario-coluna-esquerda">
+                <div class="calendario-controls">
+                    <button type="button" id="prevMonth" class="cal-btn" aria-label="Mês anterior">
+                        <i class="fas fa-chevron-left" aria-hidden="true"></i>
+                    </button>
+                    <h2 id="currentMonth" class="cal-titulo">Carregando...</h2>
+                    <button type="button" id="nextMonth" class="cal-btn" aria-label="Próximo mês">
+                        <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" id="todayBtn" class="cal-btn btn-hoje">Hoje</button>
+                </div>
+
+                <p id="calendarioAjuda" class="sr-only">
+                    Calendário. Use as setas do teclado para mudar de dia, Page Up e Page Down para mudar de mês.
+                    Pressione Enter ou Espaço para ver os eventos do dia.
+                </p>
+
+                <div class="calendario-tabela-wrap">
+                    <table id="calendarioTabela" class="calendario-tabela" role="grid" aria-labelledby="currentMonth" aria-describedby="calendarioAjuda">
+                        <thead>
+                            <tr>
+                                <th scope="col"><span aria-hidden="true">Dom</span><span class="sr-only">Domingo</span></th>
+                                <th scope="col"><span aria-hidden="true">Seg</span><span class="sr-only">Segunda-feira</span></th>
+                                <th scope="col"><span aria-hidden="true">Ter</span><span class="sr-only">Terça-feira</span></th>
+                                <th scope="col"><span aria-hidden="true">Qua</span><span class="sr-only">Quarta-feira</span></th>
+                                <th scope="col"><span aria-hidden="true">Qui</span><span class="sr-only">Quinta-feira</span></th>
+                                <th scope="col"><span aria-hidden="true">Sex</span><span class="sr-only">Sexta-feira</span></th>
+                                <th scope="col"><span aria-hidden="true">Sáb</span><span class="sr-only">Sábado</span></th>
+                            </tr>
+                        </thead>
+                        <tbody id="calendarioContainer"></tbody>
+                    </table>
+                </div>
+
+                <div id="detalheDia" class="detalhe-dia" aria-live="polite" aria-atomic="true">
+                    <p class="detalhe-dica">Toque em um dia para ver os eventos.</p>
+                </div>
+            </div>
+
+            <!-- COLUNA DIREITA: EVENTOS DO MÊS -->
+            <aside class="calendario-coluna-direita" aria-labelledby="tituloEventosMes">
+                <div class="eventos-mes">
+                    <h2 id="tituloEventosMes" class="eventos-mes-titulo">
+                        <i class="fas fa-list" aria-hidden="true"></i> Eventos deste mês
+                    </h2>
+                    <ul id="eventosLista" class="eventos-lista"></ul>
+                </div>
+                <a href="#/eventos" data-page="eventos" class="btn-cta btn-todos-eventos">
+                    <i class="fas fa-images" aria-hidden="true"></i> Ver todos os eventos
+                </a>
+            </aside>
+        </div>
+
+        <!-- MOBILE: botão que abre a lista -->
+        <button type="button" id="btnMobileEventos" class="btn-mobile-eventos" aria-haspopup="dialog">
+            <i class="fas fa-list" aria-hidden="true"></i> Ver eventos do mês
+        </button>
+
+        <!-- MODAL NATIVO (A MÁGICA ACONTECE AQUI) -->
+        <dialog id="modalEventos" class="cal-dialog" aria-labelledby="modalTitulo">
+            <div class="cal-dialog-content">
+                <div class="cal-dialog-header">
+                    <h2 id="modalTitulo">Eventos do mês</h2>
+                    <button type="button" id="closeModalEventos" class="cal-fechar" aria-label="Fechar">
+                        <i class="fas fa-times" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <ul id="eventosListaMobile" class="eventos-lista"></ul>
+            </div>
+        </dialog>
+
+        <p id="calendarioStatus" class="sr-only" role="status" aria-live="polite"></p>
+    </section>
+</div>
